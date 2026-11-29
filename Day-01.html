@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>CEnT-S Day 01 · Numbers and Logic</title>
+<script>
+/* apply saved theme before paint (no flash) */
+(function(){try{var t=localStorage.getItem('cents_theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();
+</script>
+<style>
+:root{
+  --bg:#eef1f7; --grid:rgba(31,58,122,.07); --card:#ffffff; --card2:#f6f8fc; --ink:#13203d; --mute:#58637d;
+  --line:#d5dbea; --maths:#2556c4; --maths-soft:#e4ecff; --reason:#7a3db0; --reason-soft:#f0e6fb;
+  --read:#0b7a6e; --read-soft:#dcf5f1; --ok:#177a45; --ok-soft:#dcf4e6; --bad:#b3302f; --bad-soft:#fbe3e2;
+  --warn:#8a5a00; --warn-soft:#fff1cf; --shadow:0 1px 2px rgba(19,32,61,.06),0 6px 18px rgba(19,32,61,.05);
+  --serif:'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif;
+  --sans:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0c1220; --grid:rgba(140,170,255,.07); --card:#151e33; --card2:#1a2540; --ink:#e8edf8; --mute:#9aa7c4;
+    --line:#2a3757; --maths:#8aaeff; --maths-soft:#1c2c55; --reason:#c9a2ff; --reason-soft:#2c1f45;
+    --read:#4fd6c4; --read-soft:#10332f; --ok:#5fd68f; --ok-soft:#133622; --bad:#ff8a86; --bad-soft:#40201f;
+    --warn:#ffd27a; --warn-soft:#3a2d0e; --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.25);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0c1220; --grid:rgba(140,170,255,.07); --card:#151e33; --card2:#1a2540; --ink:#e8edf8; --mute:#9aa7c4;
+  --line:#2a3757; --maths:#8aaeff; --maths-soft:#1c2c55; --reason:#c9a2ff; --reason-soft:#2c1f45;
+  --read:#4fd6c4; --read-soft:#10332f; --ok:#5fd68f; --ok-soft:#133622; --bad:#ff8a86; --bad-soft:#40201f;
+  --warn:#ffd27a; --warn-soft:#3a2d0e; --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--sans);-webkit-text-size-adjust:100%}
+a{color:var(--maths)}
+:focus-visible{outline:3px solid var(--maths);outline-offset:2px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+
+/* top bar */
+.bar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar-in{max-width:1000px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:10px}
+.bar-in nav{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none}
+.bar-in nav::-webkit-scrollbar{display:none}
+.bar-in nav a{white-space:nowrap;text-decoration:none;color:var(--mute);font-size:14px;padding:6px 10px;border-radius:8px}
+.bar-in nav a:hover{background:var(--card2);color:var(--ink)}
+.home{display:inline-flex;align-items:center;gap:5px;font:600 13px var(--sans);text-decoration:none;color:var(--ink);background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;white-space:nowrap;flex:none;transition:border-color .15s,background .15s,color .15s}
+.home:hover{border-color:var(--maths);background:var(--maths-soft);color:var(--maths)}
+.tbtn{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:999px;padding:6px 12px;font:600 13px var(--sans);cursor:pointer;white-space:nowrap;flex:none}
+.prog{height:4px;background:var(--line)}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--maths),var(--reason),var(--read));transition:width .4s}
+
+/* hero */
+.hero{background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;border-bottom:1px solid var(--line)}
+.hero-in{max-width:1000px;margin:0 auto;padding:44px 16px 34px;display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:end}
+.dnum{font:800 clamp(88px,18vw,168px)/0.8 var(--serif);color:var(--maths);letter-spacing:-4px;margin:0}
+.dnum small{display:block;font:600 15px var(--sans);letter-spacing:0;color:var(--mute);margin-bottom:10px}
+.hero h1{font:700 clamp(26px,4.4vw,40px)/1.15 var(--serif);margin:0 0 10px}
+.hero p{margin:0 0 14px;color:var(--mute);max-width:60ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:13px;font-weight:600;padding:4px 11px;border-radius:999px;border:1px solid transparent}
+.c-m{background:var(--maths-soft);color:var(--maths)} .c-r{background:var(--reason-soft);color:var(--reason)} .c-e{background:var(--read-soft);color:var(--read)} .c-n{background:var(--card2);color:var(--mute);border-color:var(--line)}
+@media(max-width:640px){.hero-in{grid-template-columns:1fr;gap:12px}}
+
+main{max-width:1000px;margin:0 auto;padding:22px 16px 80px}
+section{margin:36px 0}
+h2{font:700 clamp(22px,3.4vw,30px)/1.2 var(--serif);margin:0 0 6px}
+h3{font:700 19px/1.3 var(--serif);margin:26px 0 8px}
+h4{font:700 15px var(--sans);margin:16px 0 6px}
+.sub{color:var(--mute);margin:0 0 16px}
+.sec-m h2{color:var(--maths)} .sec-r h2{color:var(--reason)} .sec-e h2{color:var(--read)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow);margin:14px 0}
+.card.flat{box-shadow:none;background:var(--card2)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px}
+.note,.trap,.tip{border-left:5px solid;border-radius:10px;padding:12px 16px;margin:14px 0}
+.note{background:var(--maths-soft);border-color:var(--maths)}
+.trap{background:var(--bad-soft);border-color:var(--bad)}
+.tip{background:var(--ok-soft);border-color:var(--ok)}
+.note b:first-child,.trap b:first-child,.tip b:first-child{display:block;margin-bottom:2px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--card2);font-weight:700}
+tr:last-child td{border-bottom:0}
+code,.m{font-family:var(--mono);font-size:.93em;background:var(--card2);padding:1px 6px;border-radius:5px;border:1px solid var(--line)}
+.eq{font:italic 1.1em var(--serif);text-align:center;margin:10px 0;padding:10px;background:var(--card2);border-radius:10px}
+ul,ol{padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+
+/* worked examples */
+.ex{border:1px solid var(--line);border-radius:14px;background:var(--card);margin:14px 0;overflow:hidden}
+.ex>.exh{padding:12px 18px;background:var(--card2);font-weight:700;border-bottom:1px solid var(--line)}
+.ex>.exb{padding:14px 18px}
+.step{display:grid;grid-template-columns:28px 1fr;gap:10px;margin:8px 0}
+.step i{font-style:normal;font-weight:700;width:24px;height:24px;border-radius:50%;background:var(--maths);color:var(--card);display:grid;place-items:center;font-size:13px}
+.sec-r .step i{background:var(--reason)}
+
+/* tools */
+.tool{display:grid;gap:10px}
+.tool label{font-weight:600;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input[type=text],input[type=number]{font:16px var(--mono);padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);min-width:0;flex:1 1 160px}
+.btn{border:0;border-radius:9px;padding:9px 16px;font:600 15px var(--sans);cursor:pointer;background:var(--maths);color:var(--card)}
+.btn.sec{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
+.btn.r{background:var(--reason)} .btn.e{background:var(--read)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.out{margin-top:6px;font-size:15px}
+.out table{margin-top:6px}
+.yes{color:var(--ok);font-weight:700}.no{color:var(--bad);font-weight:700}
+svg text{fill:currentColor;font-family:var(--sans)}
+.svgbox{display:grid;place-items:center;padding:6px}
+
+/* questions */
+.qh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+.stat{font-size:14px;color:var(--mute)}
+.lvl{display:flex;align-items:center;gap:10px;margin:22px 0 6px;font:700 17px var(--serif)}
+.lvl span{font:600 12px var(--sans);padding:3px 10px;border-radius:999px;background:var(--card2);color:var(--mute);border:1px solid var(--line)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:12px 0;box-shadow:var(--shadow)}
+.q .qt{display:flex;gap:10px;align-items:flex-start;font-size:16.5px}
+.q .qid{flex:none;font:700 13px var(--mono);padding:3px 8px;border-radius:7px;background:var(--maths-soft);color:var(--maths);margin-top:2px}
+.sec-r .q .qid{background:var(--reason-soft);color:var(--reason)} .sec-e .q .qid{background:var(--read-soft);color:var(--read)}
+.opts{display:grid;gap:8px;margin:12px 0 0}
+.opt{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:center;text-align:left;width:100%;font:15.5px var(--sans);color:var(--ink);background:var(--card2);border:1.5px solid var(--line);border-radius:11px;padding:9px 12px;cursor:pointer;transition:border-color .15s,background .15s}
+.opt:hover:not(:disabled){border-color:var(--maths)}
+.opt b{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 13px var(--sans);background:var(--card);border:1.5px solid var(--line)}
+.opt.sel{border-color:var(--maths);background:var(--maths-soft)} .opt.sel b{background:var(--maths);color:var(--card);border-color:var(--maths)}
+.opt.ok{border-color:var(--ok);background:var(--ok-soft)} .opt.ok b{background:var(--ok);color:var(--card);border-color:var(--ok)}
+.opt.bad{border-color:var(--bad);background:var(--bad-soft)} .opt.bad b{background:var(--bad);color:var(--card);border-color:var(--bad)}
+.opt:disabled{cursor:default}
+.fb{display:none;margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--card2);border:1px solid var(--line);font-size:15px}
+.fb.show{display:block}
+.fb .v{font-weight:700;margin-bottom:4px}
+.fb .v.ok{color:var(--ok)} .fb .v.bad{color:var(--bad)}
+.passage{background:var(--read-soft);border:1px solid var(--line);border-radius:14px;padding:18px 20px;font:17px/1.75 var(--serif);margin:12px 0}
+
+/* timed */
+.timer{font:700 28px var(--mono);padding:6px 14px;border-radius:12px;background:var(--card2);border:1px solid var(--line)}
+.timer.low{color:var(--bad);border-color:var(--bad)}
+.result{display:none;background:var(--card);border:2px solid var(--maths);border-radius:14px;padding:18px 20px;margin:14px 0}
+.result.show{display:block}
+.big{font:800 44px/1 var(--serif);color:var(--maths)}
+
+/* checklist & mistakes */
+.chk{display:grid;gap:8px}
+.chk label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.chk input{width:20px;height:20px;margin-top:2px;accent-color:var(--maths)}
+.mist{list-style:none;padding:0}
+.mist li{padding:10px 12px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--bad);border-radius:10px;margin:8px 0;font-size:15px}
+.pager{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;margin-top:40px}
+.pager a{display:block;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);text-decoration:none;color:var(--ink);font-weight:600}
+.pager a small{display:block;color:var(--mute);font-weight:400}
+.pager a.dis{opacity:.45;pointer-events:none}
+.pager a:nth-child(3){text-align:right}
+.pager a.mid{text-align:center;align-self:stretch;display:grid;place-items:center}
+@media(max-width:640px){.pager{grid-template-columns:1fr}.pager a:nth-child(3){text-align:left}}
+footer{color:var(--mute);font-size:13px;margin-top:30px;border-top:1px solid var(--line);padding-top:14px}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="bar-in">
+    <a class="home" href="index.html" aria-label="Back to Home">&larr; Back to Home</a>
+    <nav aria-label="Sections">
+      <a href="#plan">Plan</a><a href="#mlesson">Maths lesson</a><a href="#mprac">Maths practice</a>
+      <a href="#rlesson">Logic lesson</a><a href="#rprac">Logic practice</a><a href="#read">Reading</a>
+      <a href="#timed">Timed test</a><a href="#rev">Revision</a><a href="#done">Checklist</a>
+    </nav>
+    <button class="tbtn" id="themeBtn" type="button" aria-label="Switch light or dark theme">Theme</button>
+  </div>
+  <div class="prog" aria-hidden="true"><i id="progBar"></i></div>
+</div>
+
+<header class="hero">
+  <div class="hero-in">
+    <p class="dnum"><small>Day</small>01</p>
+    <div>
+      <h1>Numbers, percentages and the language of logic</h1>
+      <p>Today you build the two skills that sit under almost every Mathematics and Reasoning question: exact work with numbers, and precise reading of statements such as “all”, “some”, “if…then”.</p>
+      <div class="chips">
+        <span class="chip c-m">Mathematics · Numbers</span>
+        <span class="chip c-r">Reasoning · Logic and deduction</span>
+        <span class="chip c-e">Reading · method drill</span>
+        <span class="chip c-n">About 3 h 50 min</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ PLAN ============ -->
+<section id="plan">
+  <h2>Today’s plan and objectives</h2>
+  <p class="sub">Official CISIA headings covered today, taken from the CEnT-S syllabus page.</p>
+  <div class="grid2">
+    <div class="card">
+      <h4>By the end of today you can</h4>
+      <ul>
+        <li>test divisibility quickly and use remainders, factors, GCD and LCM;</li>
+        <li>simplify powers, roots and rational exponents without a calculator;</li>
+        <li>handle percentages and chains of percentage changes correctly;</li>
+        <li>negate any statement, including “all”, “some” and “if…then”;</li>
+        <li>decide what <i>certainly</i> follows from given statements, and build counterexamples.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Syllabus coverage</h4>
+      <div class="tw"><table>
+        <tr><th>Section</th><th>Official topic covered</th></tr>
+        <tr><td>Mathematics</td><td>Numbers: operations and ordering; division with remainder; factorisation, divisors, multiples; powers and roots; percentage and percentage change; transforming expressions</td></tr>
+        <tr><td>Reasoning</td><td>Logic and deductive reasoning: connectives, “every/all/each/none/at least”, equivalence, negation, counterexample, necessary and sufficient conditions, sets</td></tr>
+        <tr><td>Reading</td><td>Main idea, inference, attitude (no specific preparation is required by CISIA; this is skill training)</td></tr>
+      </table></div>
+    </div>
+  </div>
+  <div class="card flat">
+    <h4>Time plan (about 3 h 50 min)</h4>
+    <div class="tw"><table>
+      <tr><th>Block</th><th>Minutes</th><th>What to do</th></tr>
+      <tr><td>Maths lesson and worked examples</td><td>50</td><td>Read, then re-do each example on paper without looking</td></tr>
+      <tr><td>Maths practice (12 questions)</td><td>50</td><td>Attempt first, then reveal. Log every miss.</td></tr>
+      <tr><td>Logic lesson and worked examples</td><td>40</td><td>Learn the negation table by heart</td></tr>
+      <tr><td>Logic practice (8 questions)</td><td>35</td><td>Same method</td></tr>
+      <tr><td>Reading drill</td><td>25</td><td>One passage, three questions</td></tr>
+      <tr><td>Timed test (8 questions)</td><td>16</td><td>Real scoring: +1, 0, −0.25</td></tr>
+      <tr><td>Error review and checklist</td><td>15</td><td>Re-do every wrong answer from scratch</td></tr>
+    </table></div>
+  </div>
+  <div class="card">
+    <h4>Question types seen in real exam papers (our versions use different numbers)</h4>
+    <ul>
+      <li>Count how many numbers in a list of six are divisible by a given number.</li>
+      <li>“What is the largest natural number smaller than log₂ of N?” (you only need powers of 2).</li>
+      <li>How many integers satisfy an absolute-value inequality such as |2x − 5| &lt; 7.</li>
+      <li>A digit puzzle: a five-digit number with two unknown digits is divisible by 6; maximise A + B.</li>
+      <li>“All the listed equalities are certainly true, except one. Which one?”</li>
+      <li>Venn-diagram and set questions about multiples, divisors and odd numbers.</li>
+    </ul>
+    <p class="stat">Our practice questions copy these patterns but are written from scratch and made a little harder, so the real ones feel easier.</p>
+  </div>
+</section>
+
+<!-- ============ MATHS LESSON ============ -->
+<section id="mlesson" class="sec-m">
+  <h2>Mathematics lesson: Numbers</h2>
+  <p class="sub">Every part below ends with the trap that real questions use.</p>
+
+  <h3>1. Kinds of numbers and how to order them</h3>
+  <div class="card">
+    <div class="svgbox">
+      <svg viewBox="0 0 560 250" width="100%" style="max-width:560px" role="img" aria-label="Nested sets: naturals inside integers inside rationals inside reals">
+        <rect x="6" y="6" width="548" height="238" rx="18" fill="var(--maths-soft)" stroke="var(--maths)" stroke-width="2"/>
+        <text x="22" y="30" font-size="15" font-weight="700">ℝ real numbers</text>
+        <text x="330" y="30" font-size="13">irrational: √2, π, 3√5 (non-repeating decimals)</text>
+        <rect x="22" y="48" width="400" height="184" rx="14" fill="var(--card)" stroke="var(--maths)" stroke-width="1.5"/>
+        <text x="36" y="72" font-size="15" font-weight="700">ℚ rational: p/q with q ≠ 0</text>
+        <text x="236" y="72" font-size="13">½, −7/3, 0.25, 0.333…</text>
+        <rect x="38" y="88" width="260" height="130" rx="12" fill="var(--card2)" stroke="var(--maths)" stroke-width="1.5"/>
+        <text x="52" y="112" font-size="15" font-weight="700">ℤ integers</text>
+        <text x="150" y="112" font-size="13">… −2, −1, 0, 1, 2 …</text>
+        <rect x="54" y="128" width="150" height="76" rx="10" fill="var(--card)" stroke="var(--maths)" stroke-width="1.5"/>
+        <text x="66" y="152" font-size="15" font-weight="700">ℕ naturals</text>
+        <text x="66" y="176" font-size="13">1, 2, 3, … (some</text>
+        <text x="66" y="193" font-size="13">books include 0)</text>
+      </svg>
+    </div>
+    <ul>
+      <li><b>Order fractions</b> by a common denominator or by cross-multiplying: a/b &lt; c/d ⇔ ad &lt; bc (for b, d &gt; 0).</li>
+      <li><b>Compare roots</b> of positive numbers by squaring: √11 &gt; √10 because 11 &gt; 10. Compare 3√2 and 4: squares 18 and 16, so 3√2 is larger.</li>
+      <li><b>Negatives reverse order:</b> −3/4 &lt; −2/3 because 3/4 &gt; 2/3.</li>
+    </ul>
+  </div>
+
+  <h3>2. Division with remainder</h3>
+  <div class="card">
+    <div class="eq">a = b · q + r  with  0 ≤ r &lt; b</div>
+    <p>Dividing 47 by 6 gives 47 = 6·7 + 5, so the remainder is 5. Numbers that leave remainder 5 when divided by 6 are 5, 11, 17, 23, … they form a list that goes up in steps of 6.</p>
+    <p><b>Two remainder conditions:</b> list the first condition (up in steps of 7), then test each against the second. The pattern repeats every 7 × 5 = 35 when the divisors share no common factor.</p>
+    <div class="trap"><b>Trap</b>A remainder is never negative and never as big as the divisor. “Remainder 7 when dividing by 7” is impossible.</div>
+  </div>
+
+  <h3>3. Divisibility rules</h3>
+  <div class="tw"><table>
+    <tr><th>By</th><th>Test</th><th>Example</th></tr>
+    <tr><td>2</td><td>last digit even</td><td>7 316 ✓</td></tr>
+    <tr><td>3</td><td>digit sum divisible by 3</td><td>4 521: 4+5+2+1 = 12 ✓</td></tr>
+    <tr><td>4</td><td>last two digits divisible by 4</td><td>3 724: 24 ✓</td></tr>
+    <tr><td>5</td><td>last digit 0 or 5</td><td>8 905 ✓</td></tr>
+    <tr><td>6</td><td>divisible by 2 <b>and</b> by 3</td><td>5 142: even, sum 12 ✓</td></tr>
+    <tr><td>8</td><td>last three digits divisible by 8</td><td>9 128: 128 = 8·16 ✓</td></tr>
+    <tr><td>9</td><td>digit sum divisible by 9</td><td>7 893: sum 27 ✓</td></tr>
+    <tr><td>10</td><td>last digit 0</td><td>640 ✓</td></tr>
+    <tr><td>11</td><td>alternating digit sum divisible by 11</td><td>2 728: 8−2+7−2 = 11 ✓</td></tr>
+  </table></div>
+  <div class="trap"><b>Trap</b>Combine tests only for <i>coprime</i> factors: 12 = 3 × 4 works, but “divisible by 4 and by 6” does <u>not</u> mean divisible by 24 (12 is divisible by both and not by 24). Another trap: a number divisible by 3 is not necessarily divisible by 9.</div>
+
+  <h3>4. Factorisation, divisors, GCD and LCM</h3>
+  <div class="card">
+    <p>Write each number as a product of primes, e.g. 360 = 2³ · 3² · 5.</p>
+    <ul>
+      <li><b>Number of divisors</b> of p<sup>a</sup>q<sup>b</sup>r<sup>c</sup> is (a+1)(b+1)(c+1). For 360: 4 · 3 · 2 = 24.</li>
+      <li><b>GCD</b> = product of the <i>lowest</i> powers of shared primes. <b>LCM</b> = product of the <i>highest</i> powers of all primes.</li>
+      <li>GCD(a, b) × LCM(a, b) = a × b.</li>
+      <li><b>Perfect-square divisors</b>: keep only even exponents (0, 2, 4, …).</li>
+      <li>“Meet again after…” problems (buses, lights, gears) are LCM questions.</li>
+    </ul>
+    <div class="trap"><b>Trap</b>“Divisors of 360” includes 1 and 360 itself. Read whether the question wants <i>all</i> divisors, prime divisors or proper divisors.</div>
+  </div>
+
+  <h3>5. Powers and roots</h3>
+  <div class="grid2">
+    <div class="card">
+      <h4>Rules (a, b &gt; 0)</h4>
+      <ul>
+        <li>a<sup>m</sup> · a<sup>n</sup> = a<sup>m+n</sup>; a<sup>m</sup> / a<sup>n</sup> = a<sup>m−n</sup></li>
+        <li>(a<sup>m</sup>)<sup>n</sup> = a<sup>mn</sup>; a⁰ = 1</li>
+        <li>a<sup>−n</sup> = 1 / a<sup>n</sup></li>
+        <li>a<sup>m/n</sup> = (<sup>n</sup>√a)<sup>m</sup>, e.g. 8<sup>2/3</sup> = (∛8)² = 4</li>
+        <li>√(ab) = √a · √b; √(a²) = |a|</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Nested radicals</h4>
+      <p>To simplify √(p + 2√q), find x and y with x + y = p and xy = q. Then the result is √x + √y.</p>
+      <p>Example: √(7 + 2√10): 5 + 2 = 7 and 5 × 2 = 10, so it equals √5 + √2.</p>
+    </div>
+  </div>
+  <div class="trap"><b>Trap</b>(a + b)² is <u>not</u> a² + b². Also √(a² + b²) is not a + b. And an equation like x² = 9 has two solutions, ±3, while √9 = 3 only.</div>
+
+  <h3>6. Percentages and percentage change</h3>
+  <div class="card">
+    <ul>
+      <li>p% of N = N · p/100. A rise of p% multiplies by (1 + p/100); a fall multiplies by (1 − p/100).</li>
+      <li><b>Successive changes multiply.</b> +25% then −20%: 1.25 × 0.80 = 1.00, no change at all.</li>
+      <li>To undo a change, divide by its multiplier. After −25% (multiplier 0.75) you need ×(1/0.75) = +33⅓% to get back.</li>
+      <li>Percentage change = (new − old) / old × 100. The base is always the <i>old</i> value.</li>
+      <li>“Percentage points” are differences between percentages: 20% → 25% is +5 points but +25% relative.</li>
+    </ul>
+  </div>
+
+  <h3>7. Estimating logarithms with powers of 2</h3>
+  <div class="note"><b>Real-exam shortcut</b>log₂N is the exponent k with 2<sup>k</sup> = N. If 2<sup>7</sup> = 128 ≤ N &lt; 256 = 2<sup>8</sup>, then log₂N lies between 7 and 8. Learn 2¹ to 2¹⁰: 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024. Logarithms get full treatment on Day 5.</div>
+
+  <h3>Two labs to test yourself</h3>
+  <div class="grid2">
+    <div class="card tool">
+      <h4>Divisibility and factor lab</h4>
+      <label for="dvIn">Enter a positive whole number</label>
+      <div class="row"><input id="dvIn" type="text" inputmode="numeric" value="3960" aria-label="Number to analyse"><button class="btn" id="dvGo" type="button">Analyse</button></div>
+      <div class="out" id="dvOut"></div>
+    </div>
+    <div class="card tool">
+      <h4>Percentage chain lab</h4>
+      <label for="pcStart">Start value</label>
+      <input id="pcStart" type="text" value="80" aria-label="Start value">
+      <label for="pcCh">Changes in %, separated by commas</label>
+      <div class="row"><input id="pcCh" type="text" value="+25, -20" aria-label="Percentage changes"><button class="btn" id="pcGo" type="button">Compute</button></div>
+      <div class="out" id="pcOut"></div>
+    </div>
+  </div>
+
+  <h3>Worked examples</h3>
+
+  <div class="ex"><div class="exh">Example 1 · A digit puzzle</div><div class="exb">
+    <p>The four-digit number <b>3A4B</b> is divisible by 9. What is the largest possible value of A + B?</p>
+    <div class="step"><i>1</i><div>Divisible by 9 means the digit sum is a multiple of 9: 3 + A + 4 + B = 7 + A + B.</div></div>
+    <div class="step"><i>2</i><div>A and B are digits, so A + B is between 0 and 18, and 7 + A + B is between 7 and 25. The only multiples of 9 in that range are 9 and 18.</div></div>
+    <div class="step"><i>3</i><div>7 + A + B = 9 gives A + B = 2; 7 + A + B = 18 gives A + B = 11. The largest is <b>11</b>, e.g. 3942 = 9 × 438.</div></div>
+    <p class="stat">Method: turn the divisibility rule into an equation, then list the multiples that fit the digit range.</p>
+  </div></div>
+
+  <div class="ex"><div class="exh">Example 2 · Two remainders</div><div class="exb">
+    <p>A number leaves remainder 2 when divided by 6 and remainder 3 when divided by 5. What is the smallest such number?</p>
+    <div class="step"><i>1</i><div>List numbers with remainder 2 on division by 6: 2, 8, 14, 20, 26, …</div></div>
+    <div class="step"><i>2</i><div>Test each against “remainder 3 on division by 5”: 2 → 2 ✗; 8 → 3 ✓.</div></div>
+    <div class="step"><i>3</i><div>The smallest is <b>8</b>. The next is 8 + LCM(6, 5) = 38.</div></div>
+  </div></div>
+
+  <div class="ex"><div class="exh">Example 3 · Two discounts</div><div class="exb">
+    <p>A jacket is discounted 20%, then the new price is discounted a further 25%. What single discount is equivalent?</p>
+    <div class="step"><i>1</i><div>Multipliers: 0.80 × 0.75 = 0.60.</div></div>
+    <div class="step"><i>2</i><div>The final price is 60% of the original, so the total discount is <b>40%</b>, not 45%.</div></div>
+  </div></div>
+
+  <div class="ex"><div class="exh">Example 4 · A nested radical</div><div class="exb">
+    <p>Simplify √(11 + 6√2).</p>
+    <div class="step"><i>1</i><div>Write 6√2 as 2√18, so the form is √(11 + 2√18).</div></div>
+    <div class="step"><i>2</i><div>Find x + y = 11 and xy = 18: x = 9, y = 2.</div></div>
+    <div class="step"><i>3</i><div>The result is √9 + √2 = <b>3 + √2</b>. Check: (3 + √2)² = 9 + 6√2 + 2 = 11 + 6√2 ✓.</div></div>
+  </div></div>
+</section>
+
+<!-- ============ MATHS PRACTICE ============ -->
+<section id="mprac" class="sec-m">
+  <h2>Mathematics practice</h2>
+  <p class="sub">Think first, then tap an answer. You see the explanation straight away, so write your reasoning on paper before you tap.</p>
+  <div class="qh"><span class="stat" id="mStat">0 of 12 answered · 0 correct</span><button class="btn sec" id="mReset" type="button">Reset this set</button></div>
+  <div id="mBox"></div>
+</section>
+
+<!-- ============ REASONING LESSON ============ -->
+<section id="rlesson" class="sec-r">
+  <h2>Reasoning lesson: Logic and deductive reasoning</h2>
+  <p class="sub">The real exam loves “certainly true”, “except one” and “negation of…”. Precision wins here.</p>
+
+  <h3>1. Connectives</h3>
+  <div class="tw"><table>
+    <tr><th>Word</th><th>Meaning</th><th>True when…</th></tr>
+    <tr><td>not P</td><td>negation</td><td>P is false</td></tr>
+    <tr><td>P and Q</td><td>conjunction</td><td>both are true</td></tr>
+    <tr><td>P or Q</td><td>disjunction (inclusive)</td><td>at least one is true; both may be true</td></tr>
+    <tr><td>if P then Q</td><td>implication</td><td>false <b>only</b> when P is true and Q is false</td></tr>
+    <tr><td>P if and only if Q</td><td>equivalence</td><td>P and Q have the same truth value</td></tr>
+  </table></div>
+  <div class="trap"><b>Trap</b>“If P then Q” is <u>true</u> whenever P is false. “If you win the lottery, I will buy you a car” is not broken if you never win.</div>
+
+  <h3>2. Negation table (learn it by heart)</h3>
+  <div class="tw"><table>
+    <tr><th>Statement</th><th>Its negation</th></tr>
+    <tr><td>All A are B</td><td><b>At least one</b> A is not B</td></tr>
+    <tr><td>Some A are B (at least one)</td><td><b>No</b> A is B</td></tr>
+    <tr><td>No A is B</td><td>At least one A is B</td></tr>
+    <tr><td>P and Q</td><td>not P <b>or</b> not Q (De Morgan)</td></tr>
+    <tr><td>P or Q</td><td>not P <b>and</b> not Q (De Morgan)</td></tr>
+    <tr><td>If P then Q</td><td>P <b>and</b> not Q</td></tr>
+    <tr><td>At least 3 passed</td><td>At most 2 passed</td></tr>
+    <tr><td>Exactly 3 passed</td><td>Fewer than 3 or more than 3 passed</td></tr>
+  </table></div>
+  <div class="trap"><b>Trap</b>The negation of “all passed” is <u>not</u> “none passed”. One failure is enough to make “all passed” false.</div>
+
+  <h3>3. The implication family</h3>
+  <div class="card">
+    <div class="tw"><table>
+      <tr><th>Form</th><th>Statement</th><th>Same as the original?</th></tr>
+      <tr><td>Original</td><td>If P then Q</td><td>—</td></tr>
+      <tr><td>Contrapositive</td><td>If not Q then not P</td><td><b class="yes">Always equivalent</b></td></tr>
+      <tr><td>Converse</td><td>If Q then P</td><td><b class="no">Not equivalent</b></td></tr>
+      <tr><td>Inverse</td><td>If not P then not Q</td><td><b class="no">Not equivalent</b></td></tr>
+    </table></div>
+    <h4>One idea, five phrasings</h4>
+    <p>All of these mean P → Q: “if P then Q”; “P only if Q”; “P is <b>sufficient</b> for Q”; “Q is <b>necessary</b> for P”; “every P is a Q”.</p>
+    <p><b>Unless:</b> “A unless B” means “if not B, then A”.</p>
+    <p><b>Valid:</b> from P → Q and P, conclude Q (modus ponens); from P → Q and not Q, conclude not P (modus tollens). <b>Invalid:</b> from P → Q and Q, conclude P; from P → Q and not P, conclude not Q.</p>
+  </div>
+
+  <h3>4. Counterexamples and “certainly true”</h3>
+  <div class="card">
+    <ul>
+      <li>A statement of the form “every X is Y” is killed by <b>one</b> X that is not Y. That one case is a counterexample.</li>
+      <li>“Certainly true” means true in <i>every</i> situation allowed by the premises, not just in the situation you imagine.</li>
+      <li>Strategy for “which statement is certainly true”: for each option try to build a situation that obeys all premises but breaks the option. If you succeed, the option is out.</li>
+      <li>In “all equalities are true except one”, test with a simple number, or try to prove the odd one false by a counterexample.</li>
+    </ul>
+  </div>
+
+  <h3>5. Sets and Venn diagrams</h3>
+  <div class="card">
+    <div class="svgbox">
+      <svg viewBox="0 0 520 240" width="100%" style="max-width:520px" role="img" aria-label="Two overlapping sets A and B inside a rectangle">
+        <rect x="4" y="4" width="512" height="232" rx="14" fill="none" stroke="var(--line)" stroke-width="2"/>
+        <circle cx="205" cy="125" r="82" fill="var(--maths)" fill-opacity=".22" stroke="var(--maths)" stroke-width="2"/>
+        <circle cx="315" cy="125" r="82" fill="var(--reason)" fill-opacity=".22" stroke="var(--reason)" stroke-width="2"/>
+        <text x="148" y="125" font-size="15" text-anchor="middle">only A</text>
+        <text x="260" y="118" font-size="15" text-anchor="middle" font-weight="700">both</text>
+        <text x="260" y="138" font-size="12" text-anchor="middle">A ∩ B</text>
+        <text x="372" y="125" font-size="15" text-anchor="middle">only B</text>
+        <text x="42" y="32" font-size="15" font-weight="700">A</text>
+        <text x="468" y="32" font-size="15" font-weight="700">B</text>
+        <text x="26" y="222" font-size="13">neither</text>
+      </svg>
+    </div>
+    <div class="eq">|A ∪ B| = |A| + |B| − |A ∩ B|   and   total = |A ∪ B| + neither</div>
+    <p>Fill the middle first (the overlap), then the outer parts. “Exactly one” = |A| + |B| − 2|A ∩ B|.</p>
+  </div>
+
+  <h3>Worked examples</h3>
+  <div class="ex"><div class="exh">Example 1 · Applying a contrapositive</div><div class="exb">
+    <p>“Every dog in the shelter is vaccinated.” Rex is <b>not</b> vaccinated. What follows?</p>
+    <div class="step"><i>1</i><div>Rewrite: if a dog is in the shelter, then it is vaccinated. P = “in the shelter”, Q = “vaccinated”.</div></div>
+    <div class="step"><i>2</i><div>Rex is not Q, so by the contrapositive he is not P: <b>Rex is not a dog in the shelter</b>. Nothing can be said about where he is.</div></div>
+  </div></div>
+  <div class="ex"><div class="exh">Example 2 · Negating a nested statement</div><div class="exb">
+    <p>Negate: “Everyone passed at least one exam.”</p>
+    <div class="step"><i>1</i><div>The outside is “everyone …”, so the negation starts “there is someone who …”.</div></div>
+    <div class="step"><i>2</i><div>The inside “passed at least one” negates to “passed none”.</div></div>
+    <div class="step"><i>3</i><div>Answer: <b>There is someone who passed no exam.</b></div></div>
+  </div></div>
+  <div class="ex"><div class="exh">Example 3 · Venn with “neither”</div><div class="exb">
+    <p>Of 50 people, 30 drink tea, 25 drink coffee and 10 drink neither. How many drink both?</p>
+    <div class="step"><i>1</i><div>At least one drink: 50 − 10 = 40.</div></div>
+    <div class="step"><i>2</i><div>Both = 30 + 25 − 40 = <b>15</b>.</div></div>
+  </div></div>
+</section>
+
+<!-- ============ REASONING PRACTICE ============ -->
+<section id="rprac" class="sec-r">
+  <h2>Reasoning practice</h2>
+  <p class="sub">Eight questions, easy to exam-hard. For “which must be true”, always search for a counterexample to each option.</p>
+  <div class="qh"><span class="stat" id="rStat">0 of 8 answered · 0 correct</span><button class="btn sec r" id="rReset" type="button">Reset this set</button></div>
+  <div id="rBox"></div>
+</section>
+
+<!-- ============ READING ============ -->
+<section id="read" class="sec-e">
+  <h2>Reading drill</h2>
+  <p class="sub">Method for today: read the question stems first, then the passage once, then answer. Spend about 8 minutes.</p>
+  <div class="card flat"><b>Three habits:</b> (1) find the author’s claim, not just the facts; (2) an inference must be supported by the text, not merely possible; (3) a wrong option is often true in general but not what <i>this</i> passage says.</div>
+  <div class="passage">When the city replaced paper tickets with a mobile app, officials predicted shorter queues. Within a month the queues at the ticket machines had indeed disappeared, but complaints were rising. Older passengers, many of them without smartphones, now waited at the few staffed counters, which were busier than before. The transport authority insisted that the system was “a success by every measurable standard”, although its own report had measured only the length of the machine queues. A passenger group has urged the authority to record total waiting time across all counters before it declares the policy a success.</div>
+  <div class="qh"><span class="stat" id="eStat">0 of 3 answered · 0 correct</span><button class="btn sec e" id="eReset" type="button">Reset this set</button></div>
+  <div id="eBox"></div>
+</section>
+
+<!-- ============ TIMED ============ -->
+<section id="timed">
+  <h2>Timed test: 8 questions, 16 minutes</h2>
+  <p class="sub">Two minutes per question, as in the real Mathematics and Reasoning sections. Scoring is real: +1 correct, 0 blank, −0.25 wrong. Tap a chosen option again to clear it. A wrong guess only pays off if you can remove at least one option.</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div class="timer" id="tmr" aria-live="off">16:00</div>
+      <div class="row"><button class="btn" id="tStart" type="button">Start test</button><button class="btn sec" id="tSubmit" type="button" disabled>Submit</button><button class="btn sec" id="tReset" type="button">Reset</button></div>
+    </div>
+  </div>
+  <div class="result" id="tRes" role="status"></div>
+  <div id="tBox"></div>
+</section>
+
+<!-- ============ REVISION ============ -->
+<section id="rev">
+  <h2>Revision sheet for Day 1</h2>
+  <div class="grid2">
+    <div class="card sec-m">
+      <h4 style="color:var(--maths)">Mathematics</h4>
+      <ul>
+        <li>a = bq + r, 0 ≤ r &lt; b</li>
+        <li>Divisible by 9 or 3: digit sum. By 4: last 2 digits. By 8: last 3 digits. By 11: alternating sum.</li>
+        <li>Number of divisors: multiply (exponent + 1).</li>
+        <li>GCD: lowest powers. LCM: highest powers. GCD × LCM = ab.</li>
+        <li>a<sup>m/n</sup> = (<sup>n</sup>√a)<sup>m</sup>; √(a²) = |a|</li>
+        <li>Percent changes multiply. Undo by dividing.</li>
+        <li>√(p + 2√q) = √x + √y with x + y = p, xy = q</li>
+      </ul>
+    </div>
+    <div class="card sec-r">
+      <h4 style="color:var(--reason)">Reasoning</h4>
+      <ul>
+        <li>¬(all) = at least one not; ¬(some) = none; ¬(P and Q) = ¬P or ¬Q</li>
+        <li>¬(if P then Q) = P and ¬Q</li>
+        <li>Contrapositive = equivalent. Converse and inverse = not.</li>
+        <li>P sufficient for Q: P → Q. P necessary for Q: Q → P.</li>
+        <li>One counterexample kills “every”.</li>
+        <li>|A ∪ B| = |A| + |B| − |A ∩ B|</li>
+      </ul>
+    </div>
+  </div>
+  <div class="trap"><b>Five traps from today</b>① adding percentages instead of multiplying; ② “divisible by 4 and 6” ≠ divisible by 24; ③ negating “all” as “none”; ④ using the converse; ⑤ forgetting negative integers in absolute-value inequalities.</div>
+</section>
+
+<!-- ============ CHECKLIST ============ -->
+<section id="done">
+  <h2>Progress checklist and mistakes to review</h2>
+  <div class="chk" id="chk"></div>
+  <div class="card" style="margin-top:16px">
+    <div class="row" style="justify-content:space-between"><b>Questions attempted today</b><span id="allStat" class="stat"></span></div>
+    <div class="row" style="justify-content:space-between;margin-top:6px"><b>Checklist</b><span id="chkStat" class="stat"></span></div>
+  </div>
+  <h4>Mistakes to review</h4>
+  <ul class="mist" id="mist"></ul>
+  <p class="stat">Redo each of these on paper tomorrow morning for five minutes. A mistake you can solve cold the next day is fixed.</p>
+  <div class="row"><button class="btn sec" id="wipe" type="button">Clear all my Day 1 answers and checks</button></div>
+</section>
+
+<nav class="pager" aria-label="Day navigation">
+  <a class="dis" href="#" aria-disabled="true"><small>Previous</small>Start of programme</a>
+  <a class="mid" href="index.html">20-day overview</a>
+  <a href="Day-02.html"><small>Next: Day 02</small>Algebra I and set logic</a>
+</nav>
+
+<footer>
+  Independent study material, not issued or endorsed by CISIA. Exam structure and syllabus follow the CISIA CEnT-S page: 65 questions, 140 minutes, six sections. Real-exam patterns are described in our own words; all practice questions are original and each answer was checked by independent calculation.
+</footer>
+</main>
+
+<script>
+(function(){
+'use strict';
+var L='ABCDE';
+var KEY='cents_day01_v1';
+var S={ans:{},chk:{},t:null};
+function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&typeof o==='object'){S.ans=o.ans||{};S.chk=o.chk||{};}}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({ans:S.ans,chk:S.chk}));}catch(e){}}
+load();
+
+/* ---------- theme ---------- */
+var tb=document.getElementById('themeBtn');
+function curTheme(){var t=document.documentElement.getAttribute('data-theme');if(t)return t;return window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}
+function paintBtn(){tb.textContent=curTheme()==='dark'?'Light mode':'Dark mode';}
+tb.addEventListener('click',function(){var n=curTheme()==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',n);try{localStorage.setItem('cents_theme',n);}catch(e){}paintBtn();});
+paintBtn();
+
+/* ---------- question banks (every answer independently verified) ---------- */
+var MATHS=[
+ {lv:1,q:'How many of the numbers 120, 135, 144, 150, 162 and 175 are divisible by 9?',o:['One','Two','Three','Four','Five'],a:2,
+  e:'Digit sums: 120 → 3, 135 → 9, 144 → 9, 150 → 6, 162 → 9, 175 → 13. A number is divisible by 9 exactly when its digit sum is. So 135, 144 and 162: <b>three</b>. Option E (five) counts divisibility by 3 instead.'},
+ {lv:1,q:'What is the largest integer smaller than log<sub>2</sub> 150?',o:['6','7','8','15','75'],a:1,
+  e:'2<sup>7</sup> = 128 &lt; 150 &lt; 256 = 2<sup>8</sup>, so log<sub>2</sub> 150 lies between 7 and 8 (about 7.2). The largest integer smaller than it is <b>7</b>.'},
+ {lv:1,q:'A price of €80 rises by 25% and then falls by 20%. Compared with the original price, the final price is:',o:['5% lower','unchanged','5% higher','1% lower','45% higher'],a:1,
+  e:'1.25 × 0.80 = 1.00, so the final price is €80 again: <b>unchanged</b>. Option C is the trap of adding +25% and −20%.'},
+ {lv:1,q:'What is the value of 8<sup>2/3</sup> · 27<sup>−1/3</sup> · (1/4)<sup>−1/2</sup>?',o:['8/3','4/3','3/8','12','8'],a:0,
+  e:'8<sup>2/3</sup> = (∛8)² = 4. 27<sup>−1/3</sup> = 1/∛27 = 1/3. (1/4)<sup>−1/2</sup> = √4 = 2. Product: 4 · (1/3) · 2 = <b>8/3</b>.'},
+ {lv:2,q:'How many integers x satisfy |3x − 4| &lt; 11?',o:['5','6','7','8','9'],a:2,
+  e:'−11 &lt; 3x − 4 &lt; 11 → −7 &lt; 3x &lt; 15 → −7/3 &lt; x &lt; 5. The integers are −2, −1, 0, 1, 2, 3, 4: <b>seven</b>. Forgetting the negative ones gives five (option A).'},
+ {lv:2,q:'The four-digit number 6A5B is divisible by 15. What is the maximum possible value of A + B?',o:['9','11','12','13','14'],a:3,
+  e:'Divisible by 15 means divisible by 5 and by 3. By 5: B is 0 or 5. By 3: the digit sum 11 + A + B is a multiple of 3. If B = 5: 16 + A needs A ∈ {2, 5, 8}, so A + B reaches 13 (6855 = 15 × 457). If B = 0: 11 + A needs A ∈ {1, 4, 7}, giving at most 7. Maximum: <b>13</b>.'},
+ {lv:2,q:'Two buses leave a station together at 8:00. One leaves every 12 minutes, the other every 18 minutes. How many times do they leave together from 8:00 to 11:00, counting both 8:00 and 11:00 if it happens?',o:['4','5','6','7','15'],a:2,
+  e:'They leave together every LCM(12, 18) = 36 minutes: 0, 36, 72, 108, 144, 180 minutes after 8:00. 180 minutes is exactly 11:00, so all six count: <b>6</b>. (Counting only up to but not including 11:00 would give 5; the question says to include it.)'},
+ {lv:2,q:'A number n leaves remainder 4 when divided by 7 and remainder 3 when divided by 5. What is the remainder when n is divided by 35?',o:['3','4','13','18','23'],a:3,
+  e:'Numbers with remainder 4 on division by 7: 4, 11, 18, … Check “remainder 3 on division by 5”: 4 → 4 ✗; 11 → 1 ✗; 18 → 3 ✓. All solutions differ by multiples of 35, so the remainder on division by 35 is <b>18</b>. Option E, 23, leaves remainder 2 on division by 7.'},
+ {lv:3,q:'What is the value of √(6 + 2√5) − √5?',o:['1','√5','2','1 + √5','6'],a:0,
+  e:'6 + 2√5 = 1 + 5 + 2·1·√5 = (1 + √5)². So √(6 + 2√5) = 1 + √5, and subtracting √5 leaves <b>1</b>.'},
+ {lv:3,q:'A quantity is multiplied by (1 + p/100) in the first year and by (1 − p/100) in the second year. After two years it is 4% below its starting value. What is p?',o:['4','10','16','20','25'],a:3,
+  e:'(1 + p/100)(1 − p/100) = 1 − (p/100)<sup>2</sup> = 0.96, so (p/100)<sup>2</sup> = 0.04 and p/100 = 0.2, giving <b>p = 20</b>. Option A is the tempting “4% below means p = 4”.'},
+ {lv:3,q:'How many positive divisors of 2<sup>6</sup> · 3<sup>4</sup> · 5<sup>2</sup> are perfect squares?',o:['12','18','24','36','105'],a:2,
+  e:'A divisor 2<sup>a</sup>3<sup>b</sup>5<sup>c</sup> is a perfect square when a, b, c are all even. a ∈ {0, 2, 4, 6}: 4 choices; b ∈ {0, 2, 4}: 3; c ∈ {0, 2}: 2. Total 4 · 3 · 2 = <b>24</b>. The 105 in option E is the count of <i>all</i> divisors (7 · 5 · 3).'},
+ {lv:3,q:'How many integers from 1 to 100 are divisible by 6 or by 8, but not by 12?',o:['12','14','16','18','20'],a:2,
+  e:'Multiples of 6: 16. Multiples of 8: 12. Multiples of both, i.e. of 24: 4. Union: 16 + 12 − 4 = 24. Every multiple of 12 is also a multiple of 6, so all 8 multiples of 12 (12, 24, …, 96) are in the union. Remove them: 24 − 8 = <b>16</b>.'}
+];
+var REASON=[
+ {lv:1,q:'Which statement is the negation of “All the apples in the basket are ripe”?',o:['No apple in the basket is ripe','At least one apple in the basket is not ripe','Some apples in the basket are ripe','All the apples in the basket are unripe','Most apples in the basket are not ripe'],a:1,
+  e:'The negation of “all are P” is “at least one is not P”. Option A is the classic wrong answer: it is far stronger than needed. A single unripe apple already makes the original statement false.'},
+ {lv:1,q:'“If it rains, the match is cancelled.” The match was <b>not</b> cancelled. What follows?',o:['It rained','It did not rain','The match was played in the rain','Nothing can be concluded','It rained, but the rule failed'],a:1,
+  e:'The contrapositive of “rain → cancelled” is “not cancelled → no rain” (modus tollens). So <b>it did not rain</b>. Option C contradicts the rule.'},
+ {lv:1,q:'“To receive the scholarship it is necessary to have an average above 27.” Anna received the scholarship. Which statement is certainly true?',o:['Everyone with an average above 27 receives the scholarship','Bruno, whose average is 28, received it','Anna’s average is above 27','Anna’s average is exactly 27','Nobody with an average of 27 or less applied'],a:2,
+  e:'“Necessary” means: scholarship → average above 27. Anna has the scholarship, so her average is <b>above 27</b>. A confuses necessary with sufficient; B uses the converse.'},
+ {lv:2,q:'Which number is a counterexample to “Every positive multiple of 4 is a multiple of 8”?',o:['8','12','16','24','40'],a:1,
+  e:'A counterexample must be a multiple of 4 that is <i>not</i> a multiple of 8. 12 = 4 · 3 is, while 8, 16, 24 and 40 are all multiples of 8. Answer: <b>12</b>.'},
+ {lv:2,q:'In a group of 40 people, 25 play football, 18 play volleyball and 6 play neither. How many play both?',o:['3','6','7','9','12'],a:3,
+  e:'At least one sport: 40 − 6 = 34. Both = 25 + 18 − 34 = <b>9</b>.'},
+ {lv:3,q:'Every member of the chess club is a student. Some students are musicians. No musician is a teacher. Which statement is certainly true?',o:['Every student is a member of the chess club','Some chess club members are musicians','No chess club member is a teacher','Some students are not teachers','Every musician is a member of the chess club'],a:3,
+  e:'Some students are musicians, and no musician is a teacher, so those students are <b>not teachers</b>: D is forced. A, B and E need information we do not have. C can fail: a chess club member could be a student who also teaches (the premises never exclude it).'},
+ {lv:3,q:'If the lab is open, then the library is open. If the library is open, then the cafeteria is closed. The cafeteria is open. What follows?',o:['The lab is open','The library is open','The library and the lab are both closed','The library is closed, but the lab may be open','Nothing follows'],a:2,
+  e:'Cafeteria open means “cafeteria closed” is false, so by the contrapositive of the second rule the library is closed. By the contrapositive of the first rule, the lab is then closed as well. Answer: <b>both closed</b> (chain of two modus tollens steps).'},
+ {lv:3,q:'“None of the participants failed both tests.” Which statement is equivalent?',o:['Every participant passed both tests','Every participant passed at least one test','Some participants passed no test','At least one participant passed both tests','Nobody passed exactly one test'],a:1,
+  e:'“Failed both” means “passed neither”. If none failed both, then everyone passed <b>at least one</b>. A is too strong (a participant may have passed one and failed one). D and E are not implied.'}
+];
+var READ=[
+ {lv:1,q:'Which statement best summarises the passage?',o:['Mobile ticketing has failed and should be scrapped','The app removed queues at machines, but the authority’s claim of success rests on a narrow measure','Older passengers refuse to use new technology','Staffed counters are better than apps','The authority has never published a report'],a:1,
+  e:'The passage has two parts: the app removed machine queues, but other queues grew, and the success claim relied on measuring only machine queues. B captures both. A is too strong (the passage never says the system failed). C, D and E go beyond the text.'},
+ {lv:2,q:'Which of the following can be inferred from the passage?',o:['Total waiting time increased after the app was introduced','Older passengers waited longer than younger ones','The authority’s report did not measure queues at staffed counters','The passenger group wants the app withdrawn','The staffed counters were closed'],a:2,
+  e:'The report “measured only the length of the machine queues”, so it did not measure the staffed counters: <b>C</b>. A is not stated (total waiting time has not been recorded, which is exactly what the group demands). B, D and E are unsupported.'},
+ {lv:2,q:'What is the author’s attitude to the authority’s statement that the system is “a success by every measurable standard”?',o:['Warmly approving','Mildly sceptical: the evidence cited does not support so broad a claim','Openly hostile','Indifferent','Admiring of its confidence'],a:1,
+  e:'The word “although” sets the claim against the fact that only one thing was measured, and the passage ends with the group’s request for fuller measurement. That is a measured scepticism, not hostility: <b>B</b>.'}
+];
+var TIMED=[
+ {s:'M',q:'What is the smallest positive integer divisible by 4, 6 and 10?',o:['30','40','60','120','240'],a:2,e:'LCM: 4 = 2², 6 = 2·3, 10 = 2·5. Highest powers: 2² · 3 · 5 = <b>60</b>.'},
+ {s:'M',q:'x is 20% of y, and y is 30% of z. x is what percentage of z?',o:['6%','10%','25%','50%','60%'],a:0,e:'x = 0.2y and y = 0.3z, so x = 0.2 × 0.3 z = 0.06z = <b>6%</b>. Chained percentages multiply.'},
+ {s:'M',q:'If 2<sup>x+2</sup> − 2<sup>x</sup> = 96, what is x?',o:['3','4','5','6','7'],a:2,e:'2<sup>x+2</sup> = 4 · 2<sup>x</sup>, so 4 · 2<sup>x</sup> − 2<sup>x</sup> = 3 · 2<sup>x</sup> = 96, so 2<sup>x</sup> = 32 and x = <b>5</b>.'},
+ {s:'M',q:'How many integers satisfy |2x + 1| ≤ 9?',o:['8','9','10','11','18'],a:2,e:'−9 ≤ 2x + 1 ≤ 9 → −10 ≤ 2x ≤ 8 → −5 ≤ x ≤ 4. The integers −5 to 4 number <b>10</b> (endpoints included because of ≤).'},
+ {s:'R',q:'What is the negation of “Some students passed”?',o:['No student passed','Some students failed','All students passed','At least one student failed','Most students failed'],a:0,e:'The negation of “at least one is P” is “none is P”: <b>no student passed</b>. B and D are about failing and do not exclude passing.'},
+ {s:'R',q:'“Passing the final exam is sufficient to pass the course.” Marco did not pass the course. What follows?',o:['Marco did not take the final exam','Marco did not pass the final exam','Marco passed the final exam','Marco will pass the course later','Nothing follows'],a:1,e:'Sufficient: final → course. Not course implies not final: Marco <b>did not pass</b> the final. A overreaches: he may have taken it and failed.'},
+ {s:'R',q:'Of 30 students, 18 like tea, 15 like coffee and 5 like neither. How many like both?',o:['3','5','8','10','13'],a:2,e:'At least one: 30 − 5 = 25. Both = 18 + 15 − 25 = <b>8</b>.'},
+ {s:'R',q:'“Every member who attended also signed the register.” Anna signed the register. What is certainly true?',o:['Anna attended','Anna did not attend','Anna is a member','We cannot tell whether Anna attended','No one else signed'],a:3,e:'Rule: attended → signed. Anna signed is the converse situation, so nothing follows about attendance (affirming the consequent): <b>we cannot tell</b>.'}
+];
+
+/* ---------- practice engine ---------- */
+function esc(s){return s}
+function buildSet(boxId,bank,pre,statId,resetId,label){
+  var box=document.getElementById(boxId),html='',lastLv=0,names={1:'Level 1 · warm-up',2:'Level 2 · core',3:'Level 3 · exam-hard'};
+  bank.forEach(function(q,i){
+    if(q.lv!==lastLv){html+='<div class="lvl">'+names[q.lv]+'</div>';lastLv=q.lv;}
+    var id=pre+(i+1);
+    html+='<div class="q" id="q_'+id+'"><div class="qt"><span class="qid">'+id+'</span><div>'+q.q+'</div></div><div class="opts">'+
+      q.o.map(function(t,k){return '<button type="button" class="opt" data-q="'+id+'" data-k="'+k+'"><b>'+L[k]+'</b><span>'+t+'</span></button>';}).join('')+
+      '</div><div class="fb" id="fb_'+id+'"></div></div>';
+  });
+  box.innerHTML=html;
+  box.addEventListener('click',function(ev){
+    var b=ev.target.closest('.opt');if(!b)return;
+    var id=b.getAttribute('data-q'),k=+b.getAttribute('data-k');
+    if(S.ans[id]!==undefined)return;
+    S.ans[id]=k;save();paint(id,bank,pre);stats();
+  });
+  document.getElementById(resetId).addEventListener('click',function(){
+    bank.forEach(function(q,i){delete S.ans[pre+(i+1)];});save();
+    bank.forEach(function(q,i){paint(pre+(i+1),bank,pre);});stats();
+  });
+  bank.forEach(function(q,i){paint(pre+(i+1),bank,pre);});
+}
+function paint(id,bank,pre){
+  var idx=+id.slice(pre.length)-1,q=bank[idx],card=document.getElementById('q_'+id);
+  var chosen=S.ans[id],fb=document.getElementById('fb_'+id);
+  card.querySelectorAll('.opt').forEach(function(b){
+    var k=+b.getAttribute('data-k');b.classList.remove('ok','bad');b.disabled=chosen!==undefined;
+    if(chosen!==undefined){if(k===q.a)b.classList.add('ok');else if(k===chosen)b.classList.add('bad');}
+  });
+  if(chosen===undefined){fb.className='fb';fb.innerHTML='';return;}
+  var good=chosen===q.a;
+  fb.className='fb show';
+  fb.innerHTML='<div class="v '+(good?'ok':'bad')+'">'+(good?'Correct.':'Not quite. Correct answer: '+L[q.a]+'.')+'</div>'+q.e;
+}
+function count(bank,pre){var a=0,c=0;bank.forEach(function(q,i){var v=S.ans[pre+(i+1)];if(v!==undefined){a++;if(v===q.a)c++;}});return [a,c];}
+function stats(){
+  var m=count(MATHS,'M'),r=count(REASON,'R'),e=count(READ,'E');
+  document.getElementById('mStat').textContent=m[0]+' of '+MATHS.length+' answered · '+m[1]+' correct';
+  document.getElementById('rStat').textContent=r[0]+' of '+REASON.length+' answered · '+r[1]+' correct';
+  document.getElementById('eStat').textContent=e[0]+' of '+READ.length+' answered · '+e[1]+' correct';
+  var tot=MATHS.length+REASON.length+READ.length,at=m[0]+r[0]+e[0];
+  document.getElementById('allStat').textContent=at+' of '+tot+' · '+(m[1]+r[1]+e[1])+' correct';
+  var ck=Object.keys(S.chk).filter(function(k){return S.chk[k];}).length;
+  document.getElementById('chkStat').textContent=ck+' of '+CHK.length+' complete';
+  document.getElementById('progBar').style.width=Math.round(100*(at+ck)/(tot+CHK.length))+'%';
+  // mistakes
+  var li='';
+  [[MATHS,'M'],[REASON,'R'],[READ,'E']].forEach(function(p){
+    p[0].forEach(function(q,i){var id=p[1]+(i+1),v=S.ans[id];
+      if(v!==undefined&&v!==q.a){li+='<li><b>'+id+'</b> · '+q.q+'<br><span class="stat">Your answer '+L[v]+', correct answer '+L[q.a]+'. <a href="#q_'+id+'">Go to the question</a></span></li>';}});
+  });
+  if(S.t&&S.t.done){TIMED.forEach(function(q,i){var v=S.t.sel[i];if(v!==undefined&&v!==null&&v!==q.a){li+='<li><b>T'+(i+1)+'</b> · '+q.q+'<br><span class="stat">Timed test: your answer '+L[v]+', correct answer '+L[q.a]+'.</span></li>';}});}
+  document.getElementById('mist').innerHTML=li||'<li style="border-left-color:var(--ok)">No mistakes logged yet. Keep going.</li>';
+}
+
+/* ---------- checklist ---------- */
+var CHK=[
+ 'Read the Mathematics lesson and re-did the four worked examples on paper',
+ 'Tried both labs (divisibility and percentage chain)',
+ 'Finished all 12 Mathematics practice questions',
+ 'Read the Logic lesson and can recite the negation table',
+ 'Finished all 8 Reasoning practice questions',
+ 'Reading drill: finished the passage and 3 questions',
+ 'Sat the 16-minute timed test',
+ 'Re-did every mistake from scratch on paper'
+];
+(function(){
+  var box=document.getElementById('chk');
+  box.innerHTML=CHK.map(function(t,i){return '<label><input type="checkbox" data-i="'+i+'"'+(S.chk[i]?' checked':'')+'><span>'+t+'</span></label>';}).join('');
+  box.addEventListener('change',function(ev){var c=ev.target;if(c.type!=='checkbox')return;S.chk[c.getAttribute('data-i')]=c.checked;save();stats();});
+})();
+
+/* ---------- timed test ---------- */
+var timer=null,left=960;
+var tBox=document.getElementById('tBox'),tmr=document.getElementById('tmr'),tStart=document.getElementById('tStart'),tSubmit=document.getElementById('tSubmit'),tRes=document.getElementById('tRes');
+function fmt(s){var m=Math.floor(s/60),r=s%60;return (m<10?'0':'')+m+':'+(r<10?'0':'')+r;}
+function renderT(review){
+  var sel=S.t?S.t.sel:{};
+  tBox.innerHTML=TIMED.map(function(q,i){
+    var chosen=sel[i];
+    return '<div class="q '+(q.s==='R'?'sec-r':'sec-m')+'" id="tq'+i+'"><div class="qt"><span class="qid">T'+(i+1)+'</span><div>'+q.q+'</div></div><div class="opts">'+
+      q.o.map(function(t,k){
+        var cls='opt';if(review){if(k===q.a)cls+=' ok';else if(k===chosen)cls+=' bad';}else if(k===chosen)cls+=' sel';
+        return '<button type="button" class="'+cls+'" data-t="'+i+'" data-k="'+k+'"'+(review?' disabled':'')+'><b>'+L[k]+'</b><span>'+t+'</span></button>';}).join('')+
+      '</div>'+(review?'<div class="fb show"><div class="v '+(chosen===q.a?'ok':'bad')+'">'+(chosen===undefined||chosen===null?'Left blank (0 points). Correct answer: '+L[q.a]+'.':(chosen===q.a?'Correct (+1).':'Wrong (−0.25). Correct answer: '+L[q.a]+'.'))+'</div>'+q.e+'</div>':'')+'</div>';
+  }).join('');
+}
+function startT(){
+  S.t={sel:{},done:false};left=960;tRes.className='result';tRes.innerHTML='';
+  renderT(false);tStart.disabled=true;tSubmit.disabled=false;tmr.classList.remove('low');tmr.textContent=fmt(left);
+  clearInterval(timer);timer=setInterval(function(){left--;tmr.textContent=fmt(Math.max(left,0));if(left<=120)tmr.classList.add('low');if(left<=0){submitT();}},1000);
+}
+function submitT(){
+  clearInterval(timer);if(!S.t)return;S.t.done=true;
+  var c=0,w=0,b=0;TIMED.forEach(function(q,i){var v=S.t.sel[i];if(v===undefined||v===null)b++;else if(v===q.a)c++;else w++;});
+  var sc=c-0.25*w,used=960-Math.max(left,0);
+  renderT(true);tStart.disabled=false;tSubmit.disabled=true;
+  tRes.className='result show';
+  tRes.innerHTML='<div class="row" style="justify-content:space-between;align-items:flex-end"><div><div class="stat">Your raw score</div><div class="big">'+sc.toFixed(2)+' <span style="font-size:20px">/ 8</span></div></div><div class="stat">Correct '+c+' · Wrong '+w+' · Blank '+b+'<br>Time used '+fmt(used)+' of 16:00</div></div>'+
+   '<p style="margin:10px 0 0">'+(sc>=6?'Strong. Keep this pace tomorrow.':sc>=4?'Solid base. Review the wrong answers below and note which topic caused each.':'Review the lesson sections for the missed topics, then retry the test tomorrow.')+'</p>';
+  save();stats();
+}
+tStart.addEventListener('click',startT);
+tSubmit.addEventListener('click',submitT);
+document.getElementById('tReset').addEventListener('click',function(){clearInterval(timer);S.t=null;left=960;tmr.textContent='16:00';tmr.classList.remove('low');tBox.innerHTML='';tRes.className='result';tRes.innerHTML='';tStart.disabled=false;tSubmit.disabled=true;stats();});
+tBox.addEventListener('click',function(ev){
+  var b=ev.target.closest('.opt');if(!b||!S.t||S.t.done)return;
+  var i=+b.getAttribute('data-t'),k=+b.getAttribute('data-k');
+  if(S.t.sel[i]===k)delete S.t.sel[i];else S.t.sel[i]=k;renderT(false);
+});
+
+/* ---------- wipe ---------- */
+document.getElementById('wipe').addEventListener('click',function(){
+  if(!confirm('Clear all Day 1 answers and checklist ticks on this device?'))return;
+  S.ans={};S.chk={};S.t=null;save();location.reload();
+});
+
+/* ---------- labs ---------- */
+function fac(n){var f=[],d=2;while(d*d<=n){while(n%d===0){f.push(d);n=n/d;}d+=(d===2?1:2);}if(n>1)f.push(n);return f;}
+function facStr(n){var f=fac(n),m={};f.forEach(function(p){m[p]=(m[p]||0)+1;});return Object.keys(m).map(function(p){return m[p]>1?p+'<sup>'+m[p]+'</sup>':p;}).join(' × ')||'1';}
+document.getElementById('dvGo').addEventListener('click',function(){
+  var v=document.getElementById('dvIn').value.replace(/\D/g,''),o=document.getElementById('dvOut');
+  if(!v||v.length>12||+v<1){o.textContent='Enter a positive whole number with up to 12 digits.';return;}
+  var n=+v,d=v.split('').map(Number),s=d.reduce(function(a,b){return a+b;},0),alt=0,i;
+  for(i=0;i<d.length;i++){alt+=(i%2===0?1:-1)*d[d.length-1-i];}
+  function last(k){return +v.slice(-k);}
+  var rows=[['2','last digit '+v.slice(-1),n%2===0],['3','digit sum '+s,s%3===0],['4','last two digits '+last(2),last(2)%4===0],['5','last digit '+v.slice(-1),n%5===0],['6','divisible by 2 and by 3',n%2===0&&s%3===0],['8','last three digits '+last(3),last(3)%8===0],['9','digit sum '+s,s%9===0],['10','last digit '+v.slice(-1),n%10===0],['11','alternating sum '+alt,alt%11===0]];
+  var f=fac(n),mm={};f.forEach(function(p){mm[p]=(mm[p]||0)+1;});
+  var nd=Object.keys(mm).reduce(function(a,p){return a*(mm[p]+1);},1);
+  o.innerHTML='<div class="tw"><table><tr><th>By</th><th>Rule used</th><th>Result</th></tr>'+rows.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+(r[2]?'<span class="yes">yes</span>':'<span class="no">no</span>')+'</td></tr>';}).join('')+'</table></div><p>Prime factorisation of '+n+': <b>'+facStr(n)+'</b>. Number of positive divisors: <b>'+nd+'</b>.</p>';
+});
+document.getElementById('pcGo').addEventListener('click',function(){
+  var st=parseFloat(document.getElementById('pcStart').value.replace(',','.')),o=document.getElementById('pcOut');
+  var ch=document.getElementById('pcCh').value.split(/[,;]+/).map(function(x){return parseFloat(x.replace(/[^0-9+\-.]/g,''));}).filter(function(x){return !isNaN(x);});
+  if(isNaN(st)||!ch.length){o.textContent='Enter a start value and changes such as +25, -20.';return;}
+  var cur=st,mult=1,h='<div class="tw"><table><tr><th>Step</th><th>Change</th><th>Multiplier</th><th>Value</th></tr><tr><td>start</td><td></td><td></td><td>'+st+'</td></tr>';
+  ch.forEach(function(c,i){var m=1+c/100;cur*=m;mult*=m;h+='<tr><td>'+(i+1)+'</td><td>'+(c>0?'+':'')+c+'%</td><td>×'+m.toFixed(4).replace(/0+$/,'').replace(/\.$/,'')+'</td><td>'+(Math.round(cur*10000)/10000)+'</td></tr>';});
+  var net=(mult-1)*100;
+  o.innerHTML=h+'</table></div><p>Overall multiplier <b>'+(Math.round(mult*10000)/10000)+'</b>, so the net change is <b>'+(net>=0?'+':'')+(Math.round(net*100)/100)+'%</b>. Notice it is not the sum of the changes ('+(ch.reduce(function(a,b){return a+b;},0))+'%).</p>';
+});
+document.getElementById('dvGo').click();document.getElementById('pcGo').click();
+
+/* ---------- init ---------- */
+buildSet('mBox',MATHS,'M','mStat','mReset');
+buildSet('rBox',REASON,'R','rStat','rReset');
+buildSet('eBox',READ,'E','eStat','eReset');
+stats();
+})();
+</script>
+</body>
+</html>

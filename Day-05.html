@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>CEnT-S Day 05 · Exponentials, logs and the atom</title>
+<script>
+/* apply saved theme before paint (no flash) */
+(function(){try{var t=localStorage.getItem('cents_theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();
+</script>
+<style>
+:root{
+  --bg:#eef1f7; --grid:rgba(31,58,122,.07); --card:#ffffff; --card2:#f6f8fc; --ink:#13203d; --mute:#58637d;
+  --line:#d5dbea; --maths:#2556c4; --maths-soft:#e4ecff; --reason:#7a3db0; --reason-soft:#f0e6fb;
+  --read:#0b7a6e; --read-soft:#dcf5f1; --ok:#177a45; --ok-soft:#dcf4e6; --bad:#b3302f; --bad-soft:#fbe3e2;
+  --warn:#8a5a00; --warn-soft:#fff1cf; --shadow:0 1px 2px rgba(19,32,61,.06),0 6px 18px rgba(19,32,61,.05);
+  --serif:'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif;
+  --sans:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0c1220; --grid:rgba(140,170,255,.07); --card:#151e33; --card2:#1a2540; --ink:#e8edf8; --mute:#9aa7c4;
+    --line:#2a3757; --maths:#8aaeff; --maths-soft:#1c2c55; --reason:#c9a2ff; --reason-soft:#2c1f45;
+    --read:#4fd6c4; --read-soft:#10332f; --ok:#5fd68f; --ok-soft:#133622; --bad:#ff8a86; --bad-soft:#40201f;
+    --warn:#ffd27a; --warn-soft:#3a2d0e; --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.25);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0c1220; --grid:rgba(140,170,255,.07); --card:#151e33; --card2:#1a2540; --ink:#e8edf8; --mute:#9aa7c4;
+  --line:#2a3757; --maths:#8aaeff; --maths-soft:#1c2c55; --reason:#c9a2ff; --reason-soft:#2c1f45;
+  --read:#4fd6c4; --read-soft:#10332f; --ok:#5fd68f; --ok-soft:#133622; --bad:#ff8a86; --bad-soft:#40201f;
+  --warn:#ffd27a; --warn-soft:#3a2d0e; --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--sans);-webkit-text-size-adjust:100%}
+a{color:var(--maths)}
+:focus-visible{outline:3px solid var(--maths);outline-offset:2px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+
+/* top bar */
+.bar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar-in{max-width:1000px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:10px}
+.bar-in nav{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none}
+.bar-in nav::-webkit-scrollbar{display:none}
+.bar-in nav a{white-space:nowrap;text-decoration:none;color:var(--mute);font-size:14px;padding:6px 10px;border-radius:8px}
+.bar-in nav a:hover{background:var(--card2);color:var(--ink)}
+.home{display:inline-flex;align-items:center;gap:5px;font:600 13px var(--sans);text-decoration:none;color:var(--ink);background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;white-space:nowrap;flex:none;transition:border-color .15s,background .15s,color .15s}
+.home:hover{border-color:var(--maths);background:var(--maths-soft);color:var(--maths)}
+.tbtn{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:999px;padding:6px 12px;font:600 13px var(--sans);cursor:pointer;white-space:nowrap;flex:none}
+.prog{height:4px;background:var(--line)}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--maths),var(--reason),var(--read));transition:width .4s}
+
+/* hero */
+.hero{background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;border-bottom:1px solid var(--line)}
+.hero-in{max-width:1000px;margin:0 auto;padding:44px 16px 34px;display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:end}
+.dnum{font:800 clamp(88px,18vw,168px)/0.8 var(--serif);color:var(--maths);letter-spacing:-4px;margin:0}
+.dnum small{display:block;font:600 15px var(--sans);letter-spacing:0;color:var(--mute);margin-bottom:10px}
+.hero h1{font:700 clamp(26px,4.4vw,40px)/1.15 var(--serif);margin:0 0 10px}
+.hero p{margin:0 0 14px;color:var(--mute);max-width:60ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:13px;font-weight:600;padding:4px 11px;border-radius:999px;border:1px solid transparent}
+.c-m{background:var(--maths-soft);color:var(--maths)} .c-r{background:var(--reason-soft);color:var(--reason)} .c-e{background:var(--read-soft);color:var(--read)} .c-n{background:var(--card2);color:var(--mute);border-color:var(--line)}
+@media(max-width:640px){.hero-in{grid-template-columns:1fr;gap:12px}}
+
+main{max-width:1000px;margin:0 auto;padding:22px 16px 80px}
+section{margin:36px 0}
+h2{font:700 clamp(22px,3.4vw,30px)/1.2 var(--serif);margin:0 0 6px}
+h3{font:700 19px/1.3 var(--serif);margin:26px 0 8px}
+h4{font:700 15px var(--sans);margin:16px 0 6px}
+.sub{color:var(--mute);margin:0 0 16px}
+.sec-m h2{color:var(--maths)} .sec-r h2{color:var(--reason)} .sec-e h2{color:var(--read)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow);margin:14px 0}
+.card.flat{box-shadow:none;background:var(--card2)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px}
+.note,.trap,.tip{border-left:5px solid;border-radius:10px;padding:12px 16px;margin:14px 0}
+.note{background:var(--maths-soft);border-color:var(--maths)}
+.trap{background:var(--bad-soft);border-color:var(--bad)}
+.tip{background:var(--ok-soft);border-color:var(--ok)}
+.note b:first-child,.trap b:first-child,.tip b:first-child{display:block;margin-bottom:2px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--card2);font-weight:700}
+tr:last-child td{border-bottom:0}
+code,.m{font-family:var(--mono);font-size:.93em;background:var(--card2);padding:1px 6px;border-radius:5px;border:1px solid var(--line)}
+.eq{font:italic 1.1em var(--serif);text-align:center;margin:10px 0;padding:10px;background:var(--card2);border-radius:10px}
+ul,ol{padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+
+/* worked examples */
+.ex{border:1px solid var(--line);border-radius:14px;background:var(--card);margin:14px 0;overflow:hidden}
+.ex>.exh{padding:12px 18px;background:var(--card2);font-weight:700;border-bottom:1px solid var(--line)}
+.ex>.exb{padding:14px 18px}
+.step{display:grid;grid-template-columns:28px 1fr;gap:10px;margin:8px 0}
+.step i{font-style:normal;font-weight:700;width:24px;height:24px;border-radius:50%;background:var(--maths);color:var(--card);display:grid;place-items:center;font-size:13px}
+.sec-r .step i{background:var(--reason)}
+
+/* tools */
+.tool{display:grid;gap:10px}
+.tool label{font-weight:600;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input[type=text],input[type=number]{font:16px var(--mono);padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);min-width:0;flex:1 1 160px}
+.btn{border:0;border-radius:9px;padding:9px 16px;font:600 15px var(--sans);cursor:pointer;background:var(--maths);color:var(--card)}
+.btn.sec{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
+.btn.r{background:var(--reason)} .btn.e{background:var(--read)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.out{margin-top:6px;font-size:15px}
+.out table{margin-top:6px}
+.yes{color:var(--ok);font-weight:700}.no{color:var(--bad);font-weight:700}
+svg text{fill:currentColor;font-family:var(--sans)}
+.svgbox{display:grid;place-items:center;padding:6px}
+
+/* questions */
+.qh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+.stat{font-size:14px;color:var(--mute)}
+.lvl{display:flex;align-items:center;gap:10px;margin:22px 0 6px;font:700 17px var(--serif)}
+.lvl span{font:600 12px var(--sans);padding:3px 10px;border-radius:999px;background:var(--card2);color:var(--mute);border:1px solid var(--line)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:12px 0;box-shadow:var(--shadow)}
+.q .qt{display:flex;gap:10px;align-items:flex-start;font-size:16.5px}
+.q .qid{flex:none;font:700 13px var(--mono);padding:3px 8px;border-radius:7px;background:var(--maths-soft);color:var(--maths);margin-top:2px}
+.sec-r .q .qid{background:var(--reason-soft);color:var(--reason)} .sec-e .q .qid{background:var(--read-soft);color:var(--read)}
+.opts{display:grid;gap:8px;margin:12px 0 0}
+.opt{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:center;text-align:left;width:100%;font:15.5px var(--sans);color:var(--ink);background:var(--card2);border:1.5px solid var(--line);border-radius:11px;padding:9px 12px;cursor:pointer;transition:border-color .15s,background .15s}
+.opt:hover:not(:disabled){border-color:var(--maths)}
+.opt b{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 13px var(--sans);background:var(--card);border:1.5px solid var(--line)}
+.opt.sel{border-color:var(--maths);background:var(--maths-soft)} .opt.sel b{background:var(--maths);color:var(--card);border-color:var(--maths)}
+.opt.ok{border-color:var(--ok);background:var(--ok-soft)} .opt.ok b{background:var(--ok);color:var(--card);border-color:var(--ok)}
+.opt.bad{border-color:var(--bad);background:var(--bad-soft)} .opt.bad b{background:var(--bad);color:var(--card);border-color:var(--bad)}
+.opt:disabled{cursor:default}
+.fb{display:none;margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--card2);border:1px solid var(--line);font-size:15px}
+.fb.show{display:block}
+.fb .v{font-weight:700;margin-bottom:4px}
+.fb .v.ok{color:var(--ok)} .fb .v.bad{color:var(--bad)}
+.passage{background:var(--read-soft);border:1px solid var(--line);border-radius:14px;padding:18px 20px;font:17px/1.75 var(--serif);margin:12px 0}
+
+/* timed */
+.timer{font:700 28px var(--mono);padding:6px 14px;border-radius:12px;background:var(--card2);border:1px solid var(--line)}
+.timer.low{color:var(--bad);border-color:var(--bad)}
+.result{display:none;background:var(--card);border:2px solid var(--maths);border-radius:14px;padding:18px 20px;margin:14px 0}
+.result.show{display:block}
+.big{font:800 44px/1 var(--serif);color:var(--maths)}
+
+/* checklist & mistakes */
+.chk{display:grid;gap:8px}
+.chk label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.chk input{width:20px;height:20px;margin-top:2px;accent-color:var(--maths)}
+.mist{list-style:none;padding:0}
+.mist li{padding:10px 12px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--bad);border-radius:10px;margin:8px 0;font-size:15px}
+.pager{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;margin-top:40px}
+.pager a{display:block;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);text-decoration:none;color:var(--ink);font-weight:600}
+.pager a small{display:block;color:var(--mute);font-weight:400}
+.pager a.dis{opacity:.45;pointer-events:none}
+.pager a:nth-child(3){text-align:right}
+.pager a.mid{text-align:center;align-self:stretch;display:grid;place-items:center}
+@media(max-width:640px){.pager{grid-template-columns:1fr}.pager a:nth-child(3){text-align:left}}
+footer{color:var(--mute);font-size:13px;margin-top:30px;border-top:1px solid var(--line);padding-top:14px}
+
+/* day 2 additions */
+.ladder{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.rung{border-radius:12px;padding:10px 12px;border:1.5px solid var(--line);background:var(--card2)}
+.rung b{display:block;font-family:var(--serif);font-size:16px}
+.rung span{font-size:13.5px;color:var(--mute)}
+.rung.l1{border-left:6px solid var(--read)} .rung.l2{border-left:6px solid var(--maths)} .rung.l3{border-left:6px solid var(--reason)} .rung.l4{border-left:6px solid var(--bad);background:var(--bad-soft)}
+select{font:15.5px var(--sans);padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);width:100%;min-width:0;max-width:100%}
+input[type=range]{width:100%;accent-color:var(--maths)}
+
+/* day 4 additions: side checklist, actual questions, tables */
+.wrap{max-width:1320px;margin:0 auto;padding:0 16px;display:grid;grid-template-columns:minmax(0,1fr) 272px;gap:28px;align-items:start}
+.wrap main{max-width:none;margin:0;padding:22px 0 80px}
+.side{position:sticky;top:62px;align-self:start;padding-top:22px}
+.side-in{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;box-shadow:var(--shadow);max-height:calc(100vh - 84px);overflow:auto}
+.side-h{display:flex;justify-content:space-between;align-items:center;font:700 17px var(--serif)}
+.side-x{display:none}
+.side-prog{height:6px;background:var(--line);border-radius:6px;margin:10px 0 6px;overflow:hidden}
+.side-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--maths),var(--reason),var(--read));transition:width .4s}
+.side-list{list-style:none;margin:8px 0 0;padding:0}
+.side-list li{display:flex;align-items:center;gap:8px;padding:6px 6px;border-radius:8px;font-size:14px}
+.side-list li.now{background:var(--maths-soft)}
+.side-list a{color:var(--ink);text-decoration:none;flex:1}
+.side-list a:hover{text-decoration:underline}
+.side-list small{color:var(--mute);font-size:12px;white-space:nowrap}
+.sk input{width:18px;height:18px;accent-color:var(--ok);margin:0;cursor:pointer}
+.side-fab{display:none}
+@media(max-width:1099px){
+  .wrap{display:block}
+  .side{position:fixed;top:0;right:0;bottom:0;width:min(330px,88vw);z-index:40;padding:0;transform:translateX(105%);transition:transform .25s}
+  .side.open{transform:none;box-shadow:-10px 0 40px rgba(0,0,0,.35)}
+  .side-in{height:100%;max-height:none;border-radius:0;overflow:auto}
+  .side-x{display:inline-block;border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:8px;padding:4px 10px;font:600 13px var(--sans);cursor:pointer}
+  .side-fab{display:block;position:fixed;right:14px;bottom:14px;z-index:30;border:0;border-radius:999px;padding:11px 16px;background:var(--maths);color:var(--card);font:700 14px var(--sans);box-shadow:var(--shadow);cursor:pointer}
+}
+.qtx{min-width:0;overflow-x:auto}
+.dt{width:auto;margin:8px 0;font-size:14px;border:1px solid var(--line)}
+.dt th,.dt td{padding:5px 11px;border:1px solid var(--line)}
+.abadge{display:inline-block;font:700 12px var(--sans);letter-spacing:.05em;background:#a9701a;color:#fff;padding:2px 9px;border-radius:999px;vertical-align:middle}
+.q.actual{border-color:#a9701a;border-left:6px solid #a9701a}
+.srcline{font-size:13px;color:var(--mute);margin-bottom:8px}
+.warn{background:var(--warn-soft);border-left:5px solid var(--warn);border-radius:10px;padding:12px 16px;margin:12px 0}
+.endbar{border:2px solid var(--maths)}
+.no{color:var(--bad);font-weight:700}
+
+/* day 5 additions */
+:root{--chem:#b4501a;--chem-soft:#fde8dc}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--chem:#ffa66b;--chem-soft:#3a2315}}
+:root[data-theme="dark"]{--chem:#ffa66b;--chem-soft:#3a2315}
+.c-c{background:var(--chem-soft);color:var(--chem)}
+.sec-c h2{color:var(--chem)}
+.sec-c .q .qid{background:var(--chem-soft);color:var(--chem)}
+.sec-c .step i{background:var(--chem)}
+.btn.c{background:var(--chem)}
+.drill{display:inline-block;font:600 11px var(--sans);padding:1px 8px;border-radius:999px;background:var(--card2);color:var(--mute);border:1px solid var(--line);margin-left:6px;vertical-align:middle}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="bar-in">
+    <a class="home" href="index.html" aria-label="Back to Home">&larr; Back to Home</a>
+    <nav aria-label="Sections">
+      <a href="#plan">Plan</a><a href="#mlesson">Exp and logs</a><a href="#mprac">Maths practice</a>
+      <a href="#clesson">Chemistry 1</a><a href="#cprac">Chem practice</a><a href="#actual">Actual questions</a>
+      <a href="#read">Reading</a><a href="#timed">Timed test</a><a href="#rev">Revision</a>
+    </nav>
+    <button class="tbtn" id="themeBtn" type="button" aria-label="Switch light or dark theme">Theme</button>
+  </div>
+  <div class="prog" aria-hidden="true"><i id="progBar"></i></div>
+</div>
+
+<header class="hero">
+  <div class="hero-in">
+    <p class="dnum"><small>Day</small>05</p>
+    <div>
+      <h1>Exponentials and logarithms, then the atom and the periodic table</h1>
+      <p>Two heavy blocks today. Maths gives you the last big algebra tool, powers and logs, in the way the exam tests it: domains, equations, inequalities and “how many integers”. Chemistry opens with matter, atoms and the periodic table, where twelve real exam questions are waiting.</p>
+      <div class="chips">
+        <span class="chip c-m">Mathematics · Exponentials and logs</span>
+        <span class="chip c-c">Chemistry 1 · Matter, atoms, periodic table</span>
+        <span class="chip c-e">Reading · reading science</span>
+        <span class="chip c-n">About 5 h</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+<main>
+
+<!-- ============ PLAN ============ -->
+<section id="plan">
+  <h2>Today’s plan and objectives</h2>
+  <p class="sub">Official CISIA headings covered today, from the CEnT-S syllabus page.</p>
+  <div class="grid2">
+    <div class="card">
+      <h4>By the end of today you can</h4>
+      <ul>
+        <li>solve exponential equations by equal bases, by substitution (t = 2<sup>x</sup>), and by logs;</li>
+        <li>apply the three log laws and change of base, and always check the domain first;</li>
+        <li>solve log equations and log inequalities, and count the integer solutions;</li>
+        <li>classify matter, choose the right separation method, and quote the classical laws (Lavoisier, Proust, Gay-Lussac, Avogadro);</li>
+        <li>count protons, neutrons and electrons, write ground-state configurations (with the Cr and Cu exceptions) and use quantum-number rules;</li>
+        <li>read the periodic table: blocks, groups, metals and metalloids, and the trends in radius, ionisation energy and electronegativity.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Syllabus coverage</h4>
+      <div class="tw"><table>
+        <tr><th>Section</th><th>Official topic covered</th></tr>
+        <tr><td>Mathematics</td><td>Exponential and logarithmic functions, equations and inequalities; powers and roots; transforming expressions</td></tr>
+        <tr><td>Chemistry</td><td>Macroscopic properties of matter; microscopic properties and composition (atoms, isotopes, ions); periodic trends and atomic structure</td></tr>
+        <tr><td>Reading</td><td>Main idea, inference, attitude, purpose of a sentence</td></tr>
+      </table></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h4>Difficulty ladder and workload</h4>
+    <div class="ladder">
+      <div class="rung l1"><b>Level 1</b><span>Warm-up. One rule, one step.</span></div>
+      <div class="rung l2"><b>Level 2</b><span>Core. Matches real-exam difficulty.</span></div>
+      <div class="rung l3"><b>Level 3</b><span>Exam-hard. Two ideas combined.</span></div>
+      <div class="rung l4"><b>Level 4 · peak</b><span>Harder than the real exam on purpose.</span></div>
+    </div>
+    <div class="tw" style="margin-top:12px"><table>
+      <tr><th>Day</th><th>Practice questions</th><th>Hard (Level 3 and 4)</th><th>Timed test</th><th>Actual</th></tr>
+      <tr><td>Day 03</td><td>38</td><td>17</td><td>12 q</td><td>0</td></tr>
+      <tr><td>Day 04</td><td>60</td><td>35</td><td>14 q · 28 min</td><td>6</td></tr>
+      <tr><td><b>Day 05 (today)</b></td><td><b id="planTot">…</b></td><td><b id="planHard">…</b></td><td><b>28 q · 56 min</b></td><td><b>12</b></td></tr>
+    </table></div>
+    <p class="stat">Counts for today are computed from the page itself, so they are always exact. Day 5 is roughly double Day 4 in every column.</p>
+  </div>
+
+  <div class="card flat">
+    <h4>Time plan (about 5 h, split over two sittings)</h4>
+    <div class="tw"><table>
+      <tr><th>Block</th><th>Minutes</th><th>What to do</th></tr>
+      <tr><td>Exp and logs lesson, labs, examples</td><td>50</td><td>Re-do each example on paper</td></tr>
+      <tr><td>Maths practice</td><td>70</td><td>Paper first, then tap your answer</td></tr>
+      <tr><td>Chemistry 1 lesson, periodic lab, examples</td><td>50</td><td>Learn the trends table by heart</td></tr>
+      <tr><td>Chemistry practice</td><td>55</td><td>Aim for 90 seconds per question</td></tr>
+      <tr><td>Actual exam questions (12)</td><td>20</td><td>Two minutes each, then check</td></tr>
+      <tr><td>Reading drill (6)</td><td>15</td><td>One passage</td></tr>
+      <tr><td>Timed test (28 questions)</td><td>56</td><td>Real scoring: +1, 0, −0.25</td></tr>
+      <tr><td>Error review</td><td>20</td><td>Re-do every wrong answer from scratch</td></tr>
+    </table></div>
+    <p class="stat">Split it: maths and its practice in the morning, chemistry after a break, the timed test last.</p>
+  </div>
+</section>
+
+<!-- ============ MATHS LESSON ============ -->
+<section id="mlesson" class="sec-m">
+  <h2>Mathematics lesson: Exponentials and logarithms</h2>
+  <p class="sub">Seven tools. Real questions mix two of them, so read all seven.</p>
+
+  <h3>1. Exponential equations</h3>
+  <div class="card">
+    <ul>
+      <li><b>Same base:</b> b<sup>f(x)</sup> = b<sup>g(x)</sup> ⇒ f(x) = g(x) (for b &gt; 0, b ≠ 1). First rewrite both sides as powers of one base: 9<sup>x</sup> = 27 becomes 3<sup>2x</sup> = 3<sup>3</sup>.</li>
+      <li><b>Factor out the common power:</b> 2<sup>x+3</sup> − 2<sup>x</sup> = 2<sup>x</sup>(8 − 1) = 7 · 2<sup>x</sup>.</li>
+      <li><b>Hidden quadratic:</b> 4<sup>x</sup> − 3 · 2<sup>x</sup> + 2 = 0. Put t = 2<sup>x</sup>, so t² − 3t + 2 = 0. Remember t &gt; 0 (a power is never zero or negative), so reject any t ≤ 0.</li>
+      <li>A positive power can never equal 0 or a negative number: 2<sup>x</sup> = −4 has no solution.</li>
+    </ul>
+    <div class="trap"><b>Trap</b>2<sup>x+1</sup> = 3 · 2<sup>x−1</sup> looks solvable, but dividing gives 4 = 3: no solution. And 2<sup>x</sup> · 3<sup>x</sup> = 6<sup>x</sup> (same exponent), not 5<sup>x</sup>.</div>
+  </div>
+
+  <h3>2. Exponential functions and growth</h3>
+  <div class="card">
+    <ul>
+      <li>y = b<sup>x</sup> (b &gt; 0): always positive, passes through (0, 1), horizontal asymptote y = 0, range (0, ∞).</li>
+      <li>b &gt; 1: strictly increasing. 0 &lt; b &lt; 1: strictly decreasing. So (a − 3)<sup>x</sup> decreases for 3 &lt; a &lt; 4.</li>
+      <li><b>Growth by a factor:</b> doubling every 3 hours means ×2 per 3 h, so after 18 hours the factor is 2⁶ = 64. A rise of p% a year multiplies by (1 + p/100)<sup>n</sup>.</li>
+    </ul>
+  </div>
+
+  <h3>3. What a logarithm is</h3>
+  <div class="card">
+    <div class="eq">log<sub>b</sub> N = k ⇔ b<sup>k</sup> = N &nbsp;&nbsp; (b &gt; 0, b ≠ 1, N &gt; 0)</div>
+    <ul>
+      <li>log<sub>b</sub> 1 = 0; log<sub>b</sub> b = 1; b<sup>log<sub>b</sub> N</sup> = N; log<sub>b</sub> b<sup>k</sup> = k.</li>
+      <li>ln is log base e; “log” alone is base 10 on a calculator. In this exam the base is always stated.</li>
+      <li><b>Domain:</b> the argument must be &gt; 0. log₂(x − 4) needs x &gt; 4.</li>
+      <li><b>Estimating:</b> log₂ N lies between k and k + 1 when 2<sup>k</sup> ≤ N &lt; 2<sup>k+1</sup>. Memorise 2¹ to 2¹⁰ and 3¹ to 3⁵.</li>
+    </ul>
+  </div>
+
+  <h3>4. Log laws and change of base</h3>
+  <div class="tw"><table>
+    <tr><th>Law</th><th>Example</th></tr>
+    <tr><td>log(xy) = log x + log y</td><td>log₂ 12 + log₂ (2/3) = log₂ 8 = 3</td></tr>
+    <tr><td>log(x/y) = log x − log y</td><td>log₃ 54 − log₃ 2 = log₃ 27 = 3</td></tr>
+    <tr><td>log(x<sup>n</sup>) = n log x</td><td>log₂ 32 = 5 log₂ 2 = 5</td></tr>
+    <tr><td>log<sub>b</sub> a = log a / log b</td><td>log₈ 32 = (log₂ 32)/(log₂ 8) = 5/3</td></tr>
+    <tr><td>log<sub>a</sub> b · log<sub>b</sub> c = log<sub>a</sub> c</td><td>3 · 2 = 6</td></tr>
+  </table></div>
+  <div class="trap"><b>Trap</b>log(x + y) is <u>not</u> log x + log y. And log(x²) = 2 log|x| holds for every x ≠ 0, but 2 log x only for x &gt; 0, so the two sides have different domains.</div>
+
+  <h3>5. Log equations and inequalities</h3>
+  <div class="card">
+    <ol>
+      <li><b>Write the domain first</b> (every argument &gt; 0).</li>
+      <li>Combine into one log with the laws, then rewrite: log<sub>b</sub> A = c ⇒ A = b<sup>c</sup>; log<sub>b</sub> A = log<sub>b</sub> B ⇒ A = B.</li>
+      <li>Solve, then <b>delete any root outside the domain</b>.</li>
+    </ol>
+    <ul>
+      <li><b>Inequalities:</b> if b &gt; 1, log<sub>b</sub> A &lt; c ⇔ 0 &lt; A &lt; b<sup>c</sup>. If 0 &lt; b &lt; 1 the sign reverses.</li>
+      <li>Counting: log₃(x − 2) &lt; 2 gives 2 &lt; x &lt; 11, so the integers 3 to 10: eight of them.</li>
+    </ul>
+  </div>
+
+  <h3>6. The logarithmic graph</h3>
+  <div class="card">
+    <ul>
+      <li>y = log<sub>b</sub> x is the mirror image of y = b<sup>x</sup> in the line y = x: domain (0, ∞), vertical asymptote x = 0, passes through (1, 0), increasing for b &gt; 1.</li>
+      <li>Transformations work as on Day 4: y = log₂(x − 1) + 3 has its asymptote at x = 1 and passes through (2, 3).</li>
+    </ul>
+  </div>
+
+  <h3>7. Comparing big powers</h3>
+  <div class="card">
+    <p>To compare 2<sup>70</sup>, 3<sup>44</sup> and 5<sup>30</sup>, take log₁₀ with the given values log 2 ≈ 0.301, log 3 ≈ 0.477, log 5 ≈ 0.699. Then 70 × 0.301 = 21.07; 44 × 0.477 = 20.99; 30 × 0.699 = 20.97. So 2<sup>70</sup> is largest.</p>
+  </div>
+
+  <h3>Lab: powers and logs as mirror images</h3>
+  <div class="card tool">
+    <label for="lgB">base b = <span id="lgBv">2</span></label><input id="lgB" type="range" min="0.2" max="5" step="0.1" value="2">
+    <div class="svgbox"><svg id="lgSvg" viewBox="0 0 360 300" width="100%" style="max-width:380px" role="img" aria-label="Graphs of b to the x and log base b of x"></svg></div>
+    <div class="out" id="lgOut"></div>
+  </div>
+
+  <h3 id="mex">Worked examples</h3>
+  <div class="ex"><div class="exh">Example 1 · Factor the common power</div><div class="exb">
+    <p>Solve 2<sup>x+3</sup> − 2<sup>x</sup> = 112.</p>
+    <div class="step"><i>1</i><div>2<sup>x</sup>(2³ − 1) = 7 · 2<sup>x</sup> = 112.</div></div>
+    <div class="step"><i>2</i><div>2<sup>x</sup> = 16, so <b>x = 4</b>.</div></div>
+  </div></div>
+  <div class="ex"><div class="exh">Example 2 · A log equation with a fake root</div><div class="exb">
+    <p>Solve log₃ x + log₃(x + 6) = 3.</p>
+    <div class="step"><i>1</i><div>Domain: x &gt; 0.</div></div>
+    <div class="step"><i>2</i><div>x(x + 6) = 3³ = 27, so x² + 6x − 27 = 0, i.e. (x + 9)(x − 3) = 0.</div></div>
+    <div class="step"><i>3</i><div>x = −9 is outside the domain. <b>x = 3</b>. Check: log₃ 3 + log₃ 9 = 1 + 2 = 3 ✓.</div></div>
+  </div></div>
+  <div class="ex"><div class="exh">Example 3 · A hidden quadratic</div><div class="exb">
+    <p>Solve 4<sup>x</sup> − 3 · 2<sup>x</sup> + 2 = 0.</p>
+    <div class="step"><i>1</i><div>t = 2<sup>x</sup> &gt; 0: t² − 3t + 2 = 0, so t = 1 or t = 2.</div></div>
+    <div class="step"><i>2</i><div>2<sup>x</sup> = 1 gives x = 0; 2<sup>x</sup> = 2 gives x = 1. Both valid. <b>x = 0 or 1</b>.</div></div>
+  </div></div>
+  <div class="ex"><div class="exh">Example 4 · Counting integers in a log inequality</div><div class="exb">
+    <p>How many integers satisfy 2 &lt; log₂ x ≤ 5?</p>
+    <div class="step"><i>1</i><div>2<sup>2</sup> &lt; x ≤ 2<sup>5</sup>, so 4 &lt; x ≤ 32 (base 2 &gt; 1 keeps the direction).</div></div>
+    <div class="step"><i>2</i><div>Integers 5 to 32: 32 − 5 + 1 = <b>28</b>.</div></div>
+  </div></div>
+  <div class="ex"><div class="exh">Example 5 · Change of base</div><div class="exb">
+    <p>If log₂ 3 = a, express log₈ 36 in terms of a.</p>
+    <div class="step"><i>1</i><div>log₈ 36 = log₂ 36 / log₂ 8 = log₂ 36 / 3.</div></div>
+    <div class="step"><i>2</i><div>log₂ 36 = log₂(4 · 9) = 2 + 2a. So <b>(2a + 2)/3</b>.</div></div>
+  </div></div>
+</section>
+
+<!-- ============ MATHS PRACTICE ============ -->
+<section id="mprac" class="sec-m">
+  <h2>Mathematics practice: exponentials and logs</h2>
+  <p class="sub">Paper first, then tap your answer. Questions marked “drill” are generated with fresh numbers and computed answers. Level 4 is harder than the real exam.</p>
+  <div class="qh"><span class="stat" id="mStat"></span><button class="btn sec" id="mReset" type="button">Reset this set</button></div>
+  <div id="mBox"></div>
+</section>
+
+<!-- ============ CHEMISTRY LESSON ============ -->
+<section id="clesson" class="sec-c">
+  <h2>Chemistry lesson 1: matter, atoms, periodic table</h2>
+  <p class="sub">The chemistry section is 10 questions in 20 minutes: two minutes each. These three topic areas supply about a third of them.</p>
+
+  <h3>1. Classifying matter and separating it</h3>
+  <div class="card">
+    <ul>
+      <li><b>Pure substance</b> (fixed composition): an <i>element</i> (one kind of atom: O₂, O₃, Fe) or a <i>compound</i> (fixed ratio of elements: H₂O). <b>Mixture</b> (variable composition): <i>homogeneous</i> (uniform, e.g. salt solution, air, inks) or <i>heterogeneous</i> (visible parts, e.g. sand in water).</li>
+      <li><b>Physical change:</b> same substances, new form (melting, boiling, dissolving, crushing). <b>Chemical change:</b> new substances (rusting, burning, cooking, digestion). Signs such as colour change or gas are clues, not proof.</li>
+      <li><b>Temperature</b> measures average kinetic energy. During melting or boiling at constant pressure the temperature stays constant while energy goes into overcoming attractions.</li>
+    </ul>
+  </div>
+  <div class="tw"><table>
+    <tr><th>Method</th><th>Separates</th><th>Principle</th></tr>
+    <tr><td>Filtration</td><td>insoluble solid from liquid (sand and water)</td><td>particle size</td></tr>
+    <tr><td>Decantation / separating funnel</td><td>immiscible liquids (oil and water)</td><td>density, no mixing</td></tr>
+    <tr><td>Evaporation / crystallisation</td><td>dissolved solid from solution (salt from brine)</td><td>solvent leaves</td></tr>
+    <tr><td>Simple distillation</td><td>solvent from solution (pure water from brine)</td><td>boiling point</td></tr>
+    <tr><td>Fractional distillation</td><td>miscible liquids with close boiling points</td><td>repeated vaporisation</td></tr>
+    <tr><td>Paper or thin-layer chromatography</td><td><b>pigments in an ink</b>, small mixtures</td><td>different affinity for the paper and the solvent</td></tr>
+    <tr><td>Magnet</td><td>iron from sulfur or sand</td><td>magnetic property</td></tr>
+    <tr><td>Centrifugation</td><td>suspended particles (blood cells)</td><td>density under spinning</td></tr>
+  </table></div>
+
+  <h3>2. The classical quantitative laws</h3>
+  <div class="tw"><table>
+    <tr><th>Law</th><th>Statement</th><th>Use</th></tr>
+    <tr><td>Lavoisier</td><td>Mass is conserved in a closed system</td><td>balancing</td></tr>
+    <tr><td>Proust (definite proportions)</td><td>A compound always has the same mass ratio of its elements</td><td>12 g C + 32 g O → CO₂, so 3 g C needs 8 g O</td></tr>
+    <tr><td>Dalton (multiple proportions)</td><td>Different compounds of the same elements have simple whole-number mass ratios</td><td>CO and CO₂</td></tr>
+    <tr><td>Gay-Lussac</td><td>Reacting gas volumes (same T, P) are in simple whole-number ratios</td><td>2 H₂ + O₂ → 2 H₂O: 10 L H₂ gives 10 L of steam</td></tr>
+    <tr><td>Avogadro</td><td>Equal volumes of gases (same T, P) hold equal numbers of molecules</td><td>volume ratios = mole ratios</td></tr>
+  </table></div>
+  <div class="card">
+    <p><b>Atom-ratio questions (real exam style).</b> If a atoms of A react with b atoms of B and the mass of one A atom to one B atom is m<sub>A</sub> : m<sub>B</sub>, then the masses reacting are a·m<sub>A</sub> : b·m<sub>B</sub>. For 5A + 2B with m<sub>A</sub> : m<sub>B</sub> = 2 : 3, the mass ratio is 5 · 2 : 2 · 3 = 10 : 6 = <b>5 : 3</b>.</p>
+  </div>
+
+  <h3>3. The atom</h3>
+  <div class="card">
+    <div class="eq">atomic number Z = protons &nbsp;·&nbsp; mass number A = protons + neutrons &nbsp;·&nbsp; neutral atom: electrons = Z</div>
+    <ul>
+      <li><b>Ion:</b> cation = electrons lost (Mg²⁺ has 12 − 2 = 10 electrons); anion = electrons gained (Cl⁻ has 18). The nucleus does not change.</li>
+      <li><b>Isotopes:</b> same Z, different neutrons (¹²C, ¹⁴C). Atomic mass of the element = weighted average: ⁶³X 70% and ⁶⁵X 30% gives 0.7 × 63 + 0.3 × 65 = 63.6.</li>
+      <li><b>Relative molecular mass</b> = sum of atomic masses: CaCO₃ = 40 + 12 + 3 × 16 = 100. The mole is built on this in Day 9.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h4>Quantum numbers and configurations</h4>
+    <div class="tw"><table>
+      <tr><th>Number</th><th>Meaning</th><th>Allowed values</th></tr>
+      <tr><td>n</td><td>shell</td><td>1, 2, 3, …</td></tr>
+      <tr><td>ℓ</td><td>subshell (s, p, d, f)</td><td>0 to n − 1</td></tr>
+      <tr><td>mℓ</td><td>orbital orientation</td><td>−ℓ to +ℓ</td></tr>
+      <tr><td>mₛ</td><td>spin</td><td>+½ or −½</td></tr>
+    </table></div>
+    <ul>
+      <li>Subshell capacity: s 2, p 6, d 10, f 14. The nth shell holds 2n² electrons.</li>
+      <li><b>Filling order</b> (increasing n + ℓ; if tied, lower n first): 1s 2s 2p 3s 3p 4s 3d 4p 5s … So 4s (n + ℓ = 4) fills before 3d (5), and the 4p (5) sits above 3d (5).</li>
+      <li><b>Pauli:</b> no two electrons share all four quantum numbers (max 2 per orbital, opposite spins). <b>Hund:</b> fill equal-energy orbitals singly first, with parallel spins.</li>
+      <li><b>Exceptions:</b> Cr is [Ar] 3d⁵ 4s¹ and Cu is [Ar] 3d¹⁰ 4s¹. For transition-metal cations, remove the <b>4s</b> electrons first: Fe is [Ar] 3d⁶ 4s², Fe²⁺ is [Ar] 3d⁶.</li>
+    </ul>
+    <div class="trap"><b>Trap</b>An invalid set usually breaks one rule: ℓ ≥ n, |mℓ| &gt; ℓ, or mₛ not ±½. Check them in that order.</div>
+  </div>
+
+  <h3>4. The periodic table</h3>
+  <div class="card">
+    <ul>
+      <li><b>Groups</b> (columns) have the same number of valence electrons; <b>periods</b> (rows) have the same number of shells. Group 1 alkali metals; group 2 alkaline earth metals; group 17 halogens; group 18 noble gases.</li>
+      <li><b>Blocks:</b> s (groups 1, 2), p (groups 13 to 18), <b>d (the transition metals, with several oxidation numbers, e.g. Fe²⁺ and Fe³⁺)</b>, f (lanthanoids and actinoids).</li>
+      <li><b>Metalloids</b> (B, Si, Ge, As, Sb, Te) sit along the staircase. Silicon is the non-toxic semiconductor of microchips; arsenic is toxic. Aluminium is a light, recyclable, amphoteric metal.</li>
+    </ul>
+  </div>
+  <div class="tw"><table>
+    <tr><th>Property</th><th>Across a period (left → right)</th><th>Down a group</th></tr>
+    <tr><td>Atomic radius</td><td>decreases (more nuclear charge)</td><td>increases (more shells)</td></tr>
+    <tr><td>First ionisation energy</td><td>generally increases</td><td>decreases</td></tr>
+    <tr><td>Electronegativity</td><td>increases</td><td>decreases (F is highest)</td></tr>
+    <tr><td>Metallic character</td><td>decreases</td><td>increases</td></tr>
+  </table></div>
+  <div class="card">
+    <ul>
+      <li><b>Exceptions:</b> first ionisation energy dips from Be to B (the 2p electron is higher than 2s) and from N to O (an O 2p orbital holds a repelling pair; N’s half-filled 2p³ is stable).</li>
+      <li><b>Successive ionisation energies</b> jump hugely when the next electron comes from an inner shell. 738, 1 451, then 7 733 kJ/mol: the big jump after the second means two valence electrons (group 2).</li>
+      <li><b>Isoelectronic ions</b> (same electrons) shrink as nuclear charge grows: O²⁻ &gt; F⁻ &gt; Na⁺ &gt; Mg²⁺ &gt; Al³⁺. Cations are smaller than their atoms; anions are larger.</li>
+    </ul>
+  </div>
+
+  <h3>Lab: the first 36 elements</h3>
+  <div class="card tool">
+    <div class="row"><label for="elZ">Atomic number Z</label><input id="elZ" type="number" min="1" max="36" value="26" style="max-width:100px"><button class="btn" id="elGo" type="button">Show</button></div>
+    <div class="out" id="elOut"></div>
+  </div>
+
+  <h3 id="cex">Worked examples</h3>
+  <div class="ex"><div class="exh">Example 1 · Configuration and unpaired electrons</div><div class="exb">
+    <p>Write the ground-state configuration of nitrogen (Z = 7) and give the number of unpaired electrons.</p>
+    <div class="step"><i>1</i><div>1s² 2s² 2p³.</div></div>
+    <div class="step"><i>2</i><div>The three 2p electrons occupy three separate orbitals with parallel spins (Hund): <b>3 unpaired</b>.</div></div>
+  </div></div>
+  <div class="ex"><div class="exh">Example 2 · Which group from ionisation energies?</div><div class="exb">
+    <p>Successive ionisation energies (kJ/mol): 578, 1 817, 2 745, 11 577. Which group?</p>
+    <div class="step"><i>1</i><div>The big jump comes after the third electron.</div></div>
+    <div class="step"><i>2</i><div>Three valence electrons: <b>group 13</b> (aluminium).</div></div>
+  </div></div>
+  <div class="ex"><div class="exh">Example 3 · Order isoelectronic ions by radius</div><div class="exb">
+    <p>Order O²⁻, Na⁺, F⁻, Mg²⁺ by increasing radius.</p>
+    <div class="step"><i>1</i><div>All have 10 electrons. Protons: O 8, F 9, Na 11, Mg 12.</div></div>
+    <div class="step"><i>2</i><div>More protons pull the same 10 electrons in tighter: <b>Mg²⁺ &lt; Na⁺ &lt; F⁻ &lt; O²⁻</b>.</div></div>
+  </div></div>
+  <div class="ex"><div class="exh">Example 4 · Isotope averages</div><div class="exb">
+    <p>Boron is 20% ¹⁰B and 80% ¹¹B. What is its relative atomic mass?</p>
+    <div class="step"><i>1</i><div>0.20 × 10 + 0.80 × 11 = 2.0 + 8.8 = <b>10.8</b>.</div></div>
+  </div></div>
+</section>
+
+<!-- ============ CHEM PRACTICE ============ -->
+<section id="cprac" class="sec-c">
+  <h2>Chemistry practice: matter, atoms, periodic table</h2>
+  <p class="sub">Aim for 90 seconds per question. Questions marked “drill” are generated with fresh numbers and computed answers.</p>
+  <div class="qh"><span class="stat" id="cStat"></span><button class="btn sec c" id="cReset" type="button">Reset this set</button></div>
+  <div id="cBox"></div>
+</section>
+
+<!-- ============ ACTUAL QUESTIONS ============ -->
+<section id="actual" data-private="true">
+  <h2>Actual exam questions <span class="abadge">ACTUAL</span></h2>
+  <p class="sub">Twelve questions from the real-exam material in your own files: three maths, nine chemistry. Each shows its source so you can compare the wording with the original. Two minutes each.</p>
+  <div class="warn"><b>Private study only.</b> CISIA states that exam questions may not be reproduced or circulated. Keep this page off the public internet: delete the whole <code>&lt;section id="actual"&gt;</code> before deploying, or password-protect the project.</div>
+  <div class="note"><b>How reliable are these labels?</b>I can only confirm what your files show: source file, page, and the option that the photo marks. I cannot confirm authenticity with CISIA. Answers and explanations are my own. Where the photo cuts off options, I say so.</div>
+  <div class="qh"><span class="stat" id="xStat"></span><button class="btn sec" id="xReset" type="button">Reset this set</button></div>
+  <div id="xBox"></div>
+</section>
+
+<!-- ============ READING ============ -->
+<section id="read" class="sec-e">
+  <h2>Reading drill: reading science</h2>
+  <p class="sub">Method: for each paragraph write its job in three words (claim, evidence, objection, conclusion). Spend about 9 minutes.</p>
+  <div class="qh"><span class="stat" id="eStat"></span><button class="btn sec e" id="eReset" type="button">Reset this set</button></div>
+  <div id="eBox"></div>
+</section>
+
+<!-- ============ TIMED ============ -->
+<section id="timed">
+  <h2>Timed test: 28 questions, 56 minutes</h2>
+  <p class="sub">Two minutes per question, as in the real Mathematics and Chemistry sections. Press <b>Start</b> here, answer the questions below (14 maths, then 14 chemistry), then press <b>Submit</b> at the very bottom of the test. Scoring is real: +1 correct, 0 blank, −0.25 wrong. Tap a chosen option again to clear it.</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div class="timer" id="tmr" aria-live="off">56:00</div>
+      <div class="row"><button class="btn" id="tStart" type="button">Start test</button><button class="btn sec" id="tReset" type="button">Reset</button></div>
+    </div>
+  </div>
+  <div class="result" id="tRes" role="status"></div>
+  <div id="tBox"></div>
+  <div class="card endbar" id="tEnd">
+    <b>End of test.</b> Check your blanks, then submit. A wrong answer costs 0.25; a blank costs nothing.
+    <div class="row" style="margin-top:10px"><button class="btn" id="tSubmit" type="button" disabled>Submit test</button><span class="stat" id="tHint">Start the test first.</span></div>
+  </div>
+</section>
+
+<!-- ============ REVISION ============ -->
+<section id="rev">
+  <h2>Revision sheet for Day 5</h2>
+  <div class="grid2">
+    <div class="card sec-m">
+      <h4 style="color:var(--maths)">Mathematics</h4>
+      <ul>
+        <li>log<sub>b</sub> N = k ⇔ b<sup>k</sup> = N. Domain: argument &gt; 0.</li>
+        <li>Same base ⇒ equate exponents. Common power: factor it. t = 2<sup>x</sup> &gt; 0.</li>
+        <li>log(xy) = log x + log y; log(x/y) = log x − log y; log x<sup>n</sup> = n log x.</li>
+        <li>log<sub>b</sub> a = log a / log b; log<sub>a</sub> b · log<sub>b</sub> c = log<sub>a</sub> c.</li>
+        <li>b &gt; 1: log<sub>b</sub> A &lt; c ⇔ 0 &lt; A &lt; b<sup>c</sup>. 0 &lt; b &lt; 1 reverses.</li>
+        <li>Check every log root against the domain.</li>
+        <li>2¹ to 2¹⁰ by heart; compare powers with given log values.</li>
+      </ul>
+    </div>
+    <div class="card sec-c">
+      <h4 style="color:var(--chem)">Chemistry 1</h4>
+      <ul>
+        <li>Z = protons; A = protons + neutrons; ion: change electrons only.</li>
+        <li>Isotopes: same Z. Average mass = weighted mean.</li>
+        <li>n, ℓ (0 to n − 1), mℓ (−ℓ to +ℓ), mₛ (±½). Capacity s2 p6 d10 f14.</li>
+        <li>Order by n + ℓ: 4s before 3d; 4p above 3d. Cr and Cu exceptions. Remove 4s first from cations.</li>
+        <li>Radius: ↓ period, ↑ group. IE and EN: ↑ period, ↓ group. Dips Be/B, N/O.</li>
+        <li>d-block = transition metals, several oxidation numbers. Si = non-toxic metalloid.</li>
+        <li>Pigments in ink: paper chromatography. Proust: fixed mass ratio.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="trap"><b>Six traps from today</b>① keeping a log root outside the domain; ② 2<sup>x+1</sup> = 3 · 2<sup>x−1</sup> “solved” by dividing; ③ log(x + y) split into a sum; ④ 3d filled before 4s (and removed after 4s in cations); ⑤ lanthanoids and actinoids called d-block; ⑥ atom ratio used instead of the mass ratio.</div>
+</section>
+
+<!-- ============ MISTAKES ============ -->
+<section id="mist">
+  <h2>Mistakes to review</h2>
+  <ul class="mist" id="mistList"></ul>
+  <p class="stat">Redo each of these on paper tomorrow morning for five minutes. A mistake you can solve cold the next day is fixed.</p>
+  <div class="row"><button class="btn sec" id="wipe" type="button">Clear all my Day 5 answers and checks</button></div>
+</section>
+
+<nav class="pager" aria-label="Day navigation">
+  <a href="Day-04.html"><small>Previous: Day 04</small>Functions and data tables</a>
+  <a class="mid" href="index.html">20-day overview</a>
+  <a href="Day-06.html"><small>Next: Day 06</small>Geometry I and Chemistry 2</a>
+</nav>
+
+<footer>
+  Independent study material, not issued or endorsed by CISIA. Exam structure and syllabus follow the CISIA CEnT-S page: 65 questions, 140 minutes, six sections. Practice questions are original and each answer was checked by independent calculation. Questions marked ACTUAL come from third-party material in the student’s own files; their authenticity is as labelled by those sources.
+</footer>
+</main>
+
+<aside class="side" id="side" aria-label="Day 5 checklist">
+  <div class="side-in">
+    <div class="side-h"><b>Checklist</b><button class="side-x" id="sideX" type="button" aria-label="Close checklist">Close</button></div>
+    <div class="side-prog"><i id="sideBar"></i></div>
+    <div class="stat" id="sideTxt"></div>
+    <ol class="side-list" id="sideList"></ol>
+    <div class="stat" style="margin-top:8px">Tick a topic when you finish it. Click a name to jump to it.</div>
+  </div>
+</aside>
+</div>
+<button class="side-fab" id="sideBtn" type="button" aria-controls="side">Checklist <span id="sideFab"></span></button>
+
+<script>
+(function(){
+'use strict';
+var L='ABCDE',KEY='cents_day05_v1';
+var S={ans:{},chk:{},t:null};
+function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&typeof o==='object'){S.ans=o.ans||{};S.chk=o.chk||{};}}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({ans:S.ans,chk:S.chk}));}catch(e){}}
+load();
+function $(id){return document.getElementById(id);}
+
+/* ---------- theme ---------- */
+var tb=$('themeBtn');
+function curTheme(){var t=document.documentElement.getAttribute('data-theme');if(t)return t;return window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}
+function paintBtn(){tb.textContent=curTheme()==='dark'?'Light mode':'Dark mode';}
+tb.addEventListener('click',function(){var n=curTheme()==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',n);try{localStorage.setItem('cents_theme',n);}catch(e){}paintBtn();});
+paintBtn();
+
+/* ---------- banks (handwritten answers verified; drills computed in code) ---------- */
+function sub(n){return String(n).replace(/\d/g,function(d){return '₀₁₂₃₄₅₆₇₈₉'[+d];});}
+function sup(n){return '<sup>'+n+'</sup>';}
+function T(head,rows){return '<table class="dt"><tr>'+head.map(function(h){return '<th>'+h+'</th>';}).join('')+'</tr>'+rows.map(function(r){return '<tr>'+r.map(function(c){return '<td>'+c+'</td>';}).join('')+'</tr>';}).join('')+'</table>';}
+var POS=2;
+function mk(lv,q,right,wrongs,e){
+  POS=(POS+2)%5;var pos=POS;
+  var w=[];wrongs.forEach(function(x){x=String(x);if(x!==String(right)&&w.indexOf(x)<0)w.push(x);});
+  var k=1;while(w.length<4){var c=isNaN(+right)?String(right)+k:String(+right+k+3);if(c!==String(right)&&w.indexOf(c)<0)w.push(c);k++;}
+  w=w.slice(0,4);w.splice(pos,0,String(right));
+  return {lv:lv,q:q+' <span class="drill">drill</span>',o:w,a:pos,e:e};
+}
+function chk(cond,msg){if(!cond)throw new Error('generator check failed: '+msg);}
+/* ----- maths generators ----- */
+function genLogEval(items){return items.map(function(it){
+  var b1=it[0],N1=it[1],b2=it[2],N2=it[3],op=it[4];
+  var k1=Math.round(Math.log(N1)/Math.log(b1)),k2=Math.round(Math.log(N2)/Math.log(b2));
+  chk(Math.abs(Math.pow(b1,k1)-N1)<1e-9&&Math.abs(Math.pow(b2,k2)-N2)<1e-9,'logeval');
+  var ans=op==='+'?k1+k2:k1-k2;
+  return mk(1,'What is log'+sub(b1)+' '+N1+' '+op.replace('-','−')+' log'+sub(b2)+' '+N2+'?',ans,[ans+1,ans-1,ans+2,k1*k2],
+   'log'+sub(b1)+' '+N1+' = '+k1+' because '+b1+sup(k1)+' = '+N1+'; log'+sub(b2)+' '+N2+' = '+k2+' because '+b2+sup(k2)+' = '+N2+'. So '+k1+' '+op.replace('-','−')+' '+k2+' = <b>'+ans+'</b>.');});}
+function genExpEq(items){return items.map(function(it){
+  var b=it[0],k=it[1],m=it[2],N=(Math.pow(b,k)-1)*Math.pow(b,m);
+  return mk(2,'Solve '+b+sup('x+'+k)+' − '+b+sup('x')+' = '+N+'.',m,[m+1,m-1,m+2,N],
+   b+sup('x+'+k)+' = '+Math.pow(b,k)+' · '+b+sup('x')+', so the left side is ('+Math.pow(b,k)+' − 1) · '+b+sup('x')+' = '+(Math.pow(b,k)-1)+' · '+b+sup('x')+' = '+N+'. Then '+b+sup('x')+' = '+Math.pow(b,m)+', so <b>x = '+m+'</b>.');});}
+function genGrowth(items){return items.map(function(it){
+  var f=it[0],p=it[1],s=it[2],n=it[3],unit=it[4],name=it[5],fw=it[6];
+  var fin=s*Math.pow(f,n);var ans=n*p;
+  return mk(2,'A '+name+' '+fw+' every '+p+' '+unit+'. Starting from '+s+', after how many '+unit+' will it reach '+fin+'?',ans,[n,ans+p,ans-p,fin/s],
+   'The factor needed is '+fin+'/'+s+' = '+(fin/s)+' = '+f+sup(n)+', so '+n+' periods of '+p+' '+unit+': <b>'+ans+' '+unit+'</b>.');});}
+function genLogEq(items){return items.map(function(it){
+  var b=it[0],x0=it[1],c=it[2],prod=x0*(x0+c),d=Math.round(Math.log(prod)/Math.log(b));
+  chk(Math.abs(Math.pow(b,d)-prod)<1e-9,'logeq');
+  return mk(3,'Solve log'+sub(b)+' x + log'+sub(b)+'(x + '+c+') = '+d+'.',x0,[-(x0+c),Math.pow(b,d),x0+c,d],
+   'Domain: x &gt; 0. Combine: x(x + '+c+') = '+b+sup(d)+' = '+prod+', so x² + '+c+'x − '+prod+' = 0, i.e. (x − '+x0+')(x + '+(x0+c)+') = 0. The root x = −'+(x0+c)+' is outside the domain, so <b>x = '+x0+'</b>.');});}
+function genLogIneq(items){return items.map(function(it){
+  var b=it[0],a=it[1],k=it[2],ans=Math.pow(b,k)-1;
+  return mk(3,'How many integers satisfy log'+sub(b)+'(x − '+a+') &lt; '+k+'?',ans,[ans+1,ans-1,Math.pow(b,k),k],
+   'Domain x &gt; '+a+'. Base '+b+' &gt; 1 keeps the direction: x − '+a+' &lt; '+b+sup(k)+' = '+Math.pow(b,k)+', so '+a+' &lt; x &lt; '+(a+Math.pow(b,k))+'. The integers '+(a+1)+' to '+(a+Math.pow(b,k)-1)+': <b>'+ans+'</b>.');});}
+function genCompare(items){return items.map(function(it){
+  var trip=it[0],mode=it[1];
+  var vals=trip.map(function(t){return BigInt(t[0])**BigInt(t[1]);});
+  var lg=trip.map(function(t){return t[1]*Math.log10(t[0]);});
+  var idx=mode==='largest'?lg.indexOf(Math.max.apply(null,lg)):lg.indexOf(Math.min.apply(null,lg));
+  var srt=lg.slice().sort(function(x,y){return x-y;});chk(srt[1]-srt[0]>0.02&&srt[2]-srt[1]>0.02,'compare margin');
+  var best=vals.reduce(function(m,v,i){return (mode==='largest'?v>vals[m]:v<vals[m])?i:m;},0);chk(best===idx,'compare bigint');
+  var names=trip.map(function(t){return t[0]+sup(t[1]);});
+  var e='Use log₁₀: '+trip.map(function(t,i){return t[1]+' × '+({2:'0.301',3:'0.477',5:'0.699'}[t[0]])+' = '+lg[i].toFixed(2);}).join(';  ')+'. The '+mode+' is <b>'+names[idx]+'</b>.';
+  return mk(4,'Given log₁₀ 2 ≈ 0.301, log₁₀ 3 ≈ 0.477 and log₁₀ 5 ≈ 0.699, which of '+names.join(', ')+' is the '+mode+'?',names[idx],names.filter(function(n,i){return i!==idx;}).concat(['Two of them are equal','They cannot be compared without a calculator']),e);});}
+/* ----- chemistry generators ----- */
+var AR={H:1,C:12,N:14,O:16,Na:23,Mg:24,Al:27,S:32,K:39,Ca:40,Fe:56,Cu:64};
+function genMr(items){return items.map(function(it){
+  var parts=it[1],tot=0,txt=[],wr=[];
+  Object.keys(parts).forEach(function(s){tot+=AR[s]*parts[s];txt.push(parts[s]+' × '+AR[s]+' ('+s+')');});
+  Object.keys(parts).forEach(function(s){if(parts[s]>1)wr.push(tot-(parts[s]-1)*AR[s]);});wr.push(tot+16,tot-8,tot+10);
+  return mk(2,'What is the relative formula mass of '+it[0]+'? (Ar: '+Object.keys(parts).map(function(s){return s+' = '+AR[s];}).join(', ')+')',tot,wr,
+   'Add the atoms: '+txt.join(' + ')+' = <b>'+tot+'</b>. Count atoms inside brackets as many times as the subscript outside says.');});}
+function genAtoms(items){return items.map(function(it){
+  var s=it.s,Z=it.Z,A=it.A,c=it.c,ask=it.ask,ion=sup(A).replace('<sup>','<sup>')+s+(c===0?'':sup(Math.abs(c)===1?(c>0?'+':'−'):(Math.abs(c)+(c>0?'+':'−'))));
+  var right,wr,e;
+  if(ask==='neutrons'){right=A-Z;wr=[Z,A,A-Z+1,A-Z-1];e='Neutrons = A − Z = '+A+' − '+Z+' = <b>'+right+'</b>. The charge changes electrons only.';}
+  else{right=Z-c;wr=[Z,Z+c,A-Z,Z-c+1];e='Electrons = Z − charge = '+Z+' − ('+c+') = <b>'+right+'</b>. A positive charge means electrons were lost.';}
+  return mk(it.lv,'How many '+ask+' has '+(c===0?'an atom of ':'the ion ')+ion+' (Z = '+Z+')?',right,wr,e);});}
+function genIso(items){return items.map(function(it){
+  var a=it[0],pa=it[1],b=it[2],pb=it[3],el=it[4];
+  var avg=(a*pa+b*pb)/100,right=avg.toFixed(1);
+  return mk(2,'The element '+el+' occurs as '+sup(a)+el+' ('+pa+'%) and '+sup(b)+el+' ('+pb+'%). What is its relative atomic mass?',right,[((a+b)/2).toFixed(1),a.toFixed(1),b.toFixed(1),((b*pa+a*pb)/100).toFixed(1)],
+   'Weighted mean: ('+a+' × '+pa+' + '+b+' × '+pb+')/100 = <b>'+right+'</b>. The simple average of the two masses ignores the abundances.');});}
+var ORDER=[[1,0],[2,0],[2,1],[3,0],[3,1],[4,0],[3,2],[4,1]];
+var CAP=function(l){return 2*(2*l+1);};
+function occupy(Z){var left=Z,occ=[];ORDER.forEach(function(sh){var e=Math.min(left,CAP(sh[1]));occ.push([sh[0],sh[1],e]);left-=e;});
+  if(Z===24){occ.forEach(function(o){if(o[0]===4&&o[1]===0)o[2]=1;if(o[0]===3&&o[1]===2)o[2]=5;});}
+  if(Z===29){occ.forEach(function(o){if(o[0]===4&&o[1]===0)o[2]=1;if(o[0]===3&&o[1]===2)o[2]=10;});}
+  return occ.filter(function(o){return o[2]>0;});}
+function confStr(Z){var o=occupy(Z).slice().sort(function(a,b){return a[0]-b[0]||a[1]-b[1];});return o.map(function(x){return x[0]+'spdf'[x[1]]+sup(x[2]);}).join(' ');}
+function unpaired(Z){return occupy(Z).reduce(function(t,o){var n=2*o[1]+1;return t+(o[2]<=n?o[2]:2*n-o[2]);},0);}
+var EL=['H','He','Li','Be','B','C','N','O','F','Ne','Na','Mg','Al','Si','P','S','Cl','Ar','K','Ca','Sc','Ti','V','Cr','Mn','Fe','Co','Ni','Cu','Zn','Ga','Ge','As','Se','Br','Kr'];
+var ELN=['hydrogen','helium','lithium','beryllium','boron','carbon','nitrogen','oxygen','fluorine','neon','sodium','magnesium','aluminium','silicon','phosphorus','sulfur','chlorine','argon','potassium','calcium','scandium','titanium','vanadium','chromium','manganese','iron','cobalt','nickel','copper','zinc','gallium','germanium','arsenic','selenium','bromine','krypton'];
+function genUnp(zs){return zs.map(function(Z){
+  var u=unpaired(Z);
+  return mk(3,'How many unpaired electrons does a ground-state atom of '+ELN[Z-1]+' ('+EL[Z-1]+', Z = '+Z+') have?',u,[0,1,2,3,4,5].filter(function(v){return v!==u;}),
+   'Configuration: '+confStr(Z)+'. By Hund’s rule the electrons in the outer subshell occupy separate orbitals first, giving <b>'+u+'</b> unpaired.');});}
+
+/* ---------- MATHS ---------- */
+var MATHS_H=[
+ {lv:1,q:'What is log₃ 81 − log₅ 25?',o:['0','1','2','3','4'],a:2,e:'log₃ 81 = 4 (3⁴ = 81) and log₅ 25 = 2. So 4 − 2 = <b>2</b>.'},
+ {lv:1,q:'If 2<sup>x</sup> = 1/8, what is x?',o:['−3','−2','3','1/3','−8'],a:0,e:'1/8 = 2⁻³, so <b>x = −3</b>.'},
+ {lv:1,q:'What is (2<sup>5</sup> · 2<sup>−2</sup>)/2<sup>1</sup>?',o:['2','4','8','16','32'],a:1,e:'Add and subtract exponents: 5 − 2 − 1 = 2, so 2² = <b>4</b>.'},
+ {lv:1,q:'What is log₁₀ 1000?',o:['2','3','10','100','1000'],a:1,e:'10³ = 1000, so the logarithm is <b>3</b>.'},
+ {lv:1,q:'What is ln e<sup>3</sup>?',o:['1','e','3','e<sup>3</sup>','3e'],a:2,e:'ln is log base e, and log_e e³ = <b>3</b>.'},
+ {lv:1,q:'What is the domain of f(x) = log₂(x − 4)?',o:['x ≥ 4','x &gt; 4','x ≠ 4','x &gt; 0','all real numbers'],a:1,e:'The argument must be strictly positive: x − 4 &gt; 0, so <b>x &gt; 4</b>.'},
+ {lv:2,q:'Solve 9<sup>x</sup> = 27.',o:['1/2','2/3','3/2','3','9/2'],a:2,e:'9ˣ = 3²ˣ and 27 = 3³, so 2x = 3 and <b>x = 3/2</b>.'},
+ {lv:2,q:'What is log₂ 12 + log₂(2/3)?',o:['2','3','4','log₂ 14','5'],a:1,e:'Product law: log₂(12 · 2/3) = log₂ 8 = <b>3</b>.'},
+ {lv:2,q:'If log₂ x = 5, what is log₂(x/4)?',o:['1','3','5/4','4','8'],a:1,e:'log₂(x/4) = log₂ x − log₂ 4 = 5 − 2 = <b>3</b>.'},
+ {lv:2,q:'What is the sum of the solutions of 4<sup>x</sup> − 3 · 2<sup>x</sup> + 2 = 0?',o:['0','1','2','3','−1'],a:1,e:'t = 2ˣ &gt; 0: t² − 3t + 2 = 0, t = 1 or 2, so x = 0 or 1. Sum <b>1</b>.'},
+ {lv:2,q:'For which x is 2<sup>x</sup> &lt; 1/4?',o:['x &lt; −2','x &gt; −2','x &lt; 2','x &gt; 2','x &lt; −1/2'],a:0,e:'1/4 = 2⁻² and 2ˣ is increasing, so <b>x &lt; −2</b>.'},
+ {lv:2,q:'If log₃ x = −2, what is x?',o:['−9','−6','1/9','1/6','9'],a:2,e:'x = 3⁻² = <b>1/9</b>.'},
+ {lv:2,q:'Which expression is equal to log 6 (any fixed base)?',o:['log 2 · log 3','log 2 + log 3','log 3 − log 2','2 log 3','log 8 − log 2'],a:1,e:'6 = 2 · 3, so log 6 = <b>log 2 + log 3</b>. Option E equals log 4.'},
+ {lv:2,q:'How many real solutions does 2<sup>x+1</sup> = 3 · 2<sup>x−1</sup> have?',o:['0','1','2','3','infinitely many'],a:0,e:'Divide by 2ˣ⁻¹: 2² = 4 = 3, which is false for every x. <b>No solution.</b>'},
+ {lv:2,q:'A culture doubles every 3 hours. Starting from 500 cells, after how many hours does it reach 32 000?',o:['12','15','18','21','24'],a:2,e:'32 000/500 = 64 = 2⁶, so 6 doublings = 6 × 3 = <b>18 hours</b>.'},
+ {lv:3,q:'Solve log₃ x + log₃(x + 6) = 3.',o:['−9','3','−9 and 3','9','no solution'],a:1,e:'Domain x &gt; 0. x(x + 6) = 27 → x² + 6x − 27 = 0 → x = 3 or x = −9. Only <b>x = 3</b> is in the domain.'},
+ {lv:3,q:'How many integers satisfy log₃(x − 2) &lt; 2?',o:['6','7','8','9','10'],a:2,e:'0 &lt; x − 2 &lt; 9 → 2 &lt; x &lt; 11. Integers 3 to 10: <b>eight</b>.'},
+ {lv:3,q:'What is the sum of the solutions of 3<sup>2x</sup> − 10 · 3<sup>x</sup> + 9 = 0?',o:['0','1','2','3','10'],a:2,e:'t = 3ˣ: t² − 10t + 9 = 0 → t = 1 or 9 → x = 0 or 2. Sum <b>2</b>.'},
+ {lv:3,q:'x and y are positive numbers with log₂ x + log₂ y = 5 and x = 2y. What is x + y?',o:['10','12','16','20','36'],a:1,e:'xy = 32 and x = 2y give 2y² = 32, so y = 4, x = 8. Sum <b>12</b>.'},
+ {lv:3,q:'If 2<sup>a</sup> = 3 and 2<sup>b</sup> = 5, what is 2<sup>2a − b</sup>?',o:['1/5','9/5','4/5','1','6/5'],a:1,e:'2²ᵃ⁻ᵇ = (2ᵃ)²/2ᵇ = 9/5: <b>9/5</b>.'},
+ {lv:3,q:'Which point lies on the graph of y = log₂(x − 1) + 3?',o:['(1, 3)','(2, 3)','(3, 3)','(3, 5)','(0, 3)'],a:1,e:'At x = 2: log₂ 1 + 3 = 3 ✓. x = 1 is outside the domain; x = 3 gives 4; x = 0 is outside the domain.'},
+ {lv:3,q:'What is the product of the solutions of 3<sup>x²</sup> = 3<sup>2x+8</sup>?',o:['−8','−2','2','8','0'],a:0,e:'x² = 2x + 8 → x² − 2x − 8 = 0 → x = 4 or −2. Product <b>−8</b>.'},
+ {lv:3,q:'What is log₈ 32?',o:['3/5','5/3','4','1/4','5/2'],a:1,e:'log₈ 32 = log₂ 32 / log₂ 8 = 5/3.'},
+ {lv:3,q:'For which x is log x<sup>2</sup> = 2 log x true?',o:['all real x','x &gt; 0','x ≠ 0','x ≥ 0','x = 1'],a:1,e:'The right side needs x &gt; 0. For x &lt; 0 the left side is defined but equals 2 log|x|. So the equality holds for <b>x &gt; 0</b>.'},
+ {lv:3,q:'If log₂(log₃ x) = 1, what is x?',o:['2','3','6','8','9'],a:4,e:'log₃ x = 2, so x = 3² = <b>9</b>.'},
+ {lv:3,q:'Solve 2<sup>x+1</sup> + 2<sup>x+2</sup> + 2<sup>x+3</sup> = 224.',o:['2','3','4','5','6'],a:2,e:'2ˣ(2 + 4 + 8) = 14 · 2ˣ = 224 → 2ˣ = 16 → <b>x = 4</b>.'},
+ {lv:3,q:'How many integers satisfy 2 &lt; log₂ x ≤ 5?',o:['27','28','29','30','32'],a:1,e:'4 &lt; x ≤ 32: integers 5 to 32, <b>28</b>.'},
+ {lv:3,q:'If log<sub>a</sub> b = 3 and log<sub>b</sub> c = 2, what is log<sub>a</sub> c?',o:['5','6','8','9','1.5'],a:1,e:'log_a c = log_a b · log_b c = 3 · 2 = <b>6</b>.'},
+ {lv:3,q:'Solve 3<sup>x</sup> · 2<sup>x+1</sup> = 72.',o:['1','2','3','4','6'],a:1,e:'3ˣ · 2ˣ · 2 = 2 · 6ˣ = 72 → 6ˣ = 36 → <b>x = 2</b>.'},
+ {lv:4,q:'How many real solutions does 2<sup>x</sup> = x<sup>2</sup> have?',o:['1','2','3','4','5'],a:2,e:'x = 2 and x = 4 work (4 = 4, 16 = 16). For negative x, 2ˣ falls from 1 to 0 while x² is large, and they cross once near x ≈ −0.77. Total <b>three</b>.'},
+ {lv:4,q:'For how many integers n with 1 ≤ n ≤ 100 is log₂ n an integer?',o:['5','6','7','8','10'],a:2,e:'n must be a power of 2: 1, 2, 4, 8, 16, 32, 64. That is <b>seven</b> (128 is too big).'},
+ {lv:4,q:'How many real solutions does ln x = ln(6 − x<sup>2</sup>) have?',o:['0','1','2','3','4'],a:1,e:'Domain: x &gt; 0 and x² &lt; 6. x = 6 − x² → x² + x − 6 = 0 → x = 2 or −3. Only x = 2 is in the domain: <b>one</b>.'},
+ {lv:4,q:'If 2<sup>x</sup> + 2<sup>−x</sup> = 3, what is 4<sup>x</sup> + 4<sup>−x</sup>?',o:['5','7','9','11','6'],a:1,e:'Square: 4ˣ + 2 + 4⁻ˣ = 9, so 4ˣ + 4⁻ˣ = <b>7</b>.'},
+ {lv:4,q:'What is the minimum value of f(x) = log₂(x<sup>2</sup> − 4x + 5)?',o:['−1','0','1','2','log₂ 5'],a:1,e:'x² − 4x + 5 = (x − 2)² + 1 ≥ 1, with minimum 1 at x = 2. log₂ 1 = <b>0</b>.'},
+ {lv:4,q:'How many integers x satisfy 2<sup>x² − 3x</sup> &lt; 16?',o:['3','4','5','6','7'],a:1,e:'x² − 3x &lt; 4 → (x − 4)(x + 1) &lt; 0 → −1 &lt; x &lt; 4. Integers 0, 1, 2, 3: <b>four</b>.'},
+ {lv:4,q:'For which values of k does 4<sup>x</sup> − (k + 1) · 2<sup>x</sup> + k = 0 have exactly one real solution x?',o:['k = 1 only','k ≤ 0 or k = 1','k ≤ 0','k &lt; 1','k &gt; 1'],a:1,e:'t = 2ˣ &gt; 0: (t − 1)(t − k) = 0. t = 1 always gives x = 0. t = k gives another x only if k &gt; 0 and k ≠ 1. So exactly one solution when k ≤ 0 (t = k rejected) or k = 1 (same root): <b>k ≤ 0 or k = 1</b>.'},
+ {lv:4,q:'If log₂ 3 = a, what is log₈ 36?',o:['(2a + 2)/3','(a + 2)/3','2a + 2','(2a + 2)/9','3(a + 2)'],a:0,e:'log₈ 36 = log₂ 36 / 3 and log₂ 36 = log₂ 4 + log₂ 9 = 2 + 2a. So <b>(2a + 2)/3</b>.'},
+ {lv:4,q:'What is the sum of the real solutions of e<sup>2x</sup> − 5e<sup>x</sup> + 6 = 0?',o:['ln 5','ln 6','5','6','ln 2 · ln 3'],a:1,e:'t = eˣ: t = 2 or 3, so x = ln 2 or ln 3. Sum ln 2 + ln 3 = <b>ln 6</b>.'},
+ {lv:4,q:'For which values of a is f(x) = (a − 3)<sup>x</sup> strictly decreasing?',o:['a &lt; 4','3 &lt; a &lt; 4','a &gt; 4','0 &lt; a &lt; 1','a &gt; 3'],a:1,e:'An exponential is strictly decreasing when its base is between 0 and 1: 0 &lt; a − 3 &lt; 1 → <b>3 &lt; a &lt; 4</b>.'}
+];
+var MATHS=[].concat(MATHS_H,
+  genLogEval([[2,128,3,27,'-'],[5,125,2,16,'+']]),
+  genExpEq([[2,3,4],[3,2,3]]),
+  genGrowth([[3,2,100,4,'hours','colony','triples'],[2,5,3,5,'days','sample','doubles']]),
+  genLogEq([[2,2,2],[3,3,6],[2,4,4]]),
+  genLogIneq([[2,1,4],[3,2,2],[5,0,2]]),
+  genCompare([[[[2,70],[3,44],[5,30]],'largest'],[[[2,50],[3,30],[5,20]],'smallest']])
+).map(function(q,i){q._i=i;return q;}).sort(function(a,b){return a.lv-b.lv||a._i-b._i;});
+
+/* ---------- CHEMISTRY ---------- */
+var CHEM_H=[
+ {lv:1,q:'Which of these changes is a chemical change?',o:['Ice melting','Sugar dissolving in water','Iron rusting','Water evaporating','Salt being crushed'],a:2,e:'Rusting forms a new substance (iron oxide). The others change form or state only, so <b>iron rusting</b>.'},
+ {lv:1,q:'A homogeneous mixture:',o:['has the same composition throughout','contains visibly separate phases','is always a pure substance','cannot be separated by physical means','contains only one type of atom'],a:0,e:'Homogeneous means uniform composition throughout (salt water, air, ink). It is a mixture, so physical methods can separate it.'},
+ {lv:1,q:'Which method best separates sand from water?',o:['Filtration','Distillation','Paper chromatography','Crystallisation','Using a magnet'],a:0,e:'Sand is an insoluble solid, so <b>filtration</b>.'},
+ {lv:1,q:'The atomic number of an element is the number of:',o:['protons in its nucleus','neutrons in its nucleus','electrons in an ion','protons plus neutrons','grams in a mole'],a:0,e:'Z = number of protons. It defines the element.'},
+ {lv:1,q:'How many neutrons are in an atom of <sup>23</sup>Na (Z = 11)?',o:['11','12','23','10','34'],a:1,e:'Neutrons = A − Z = 23 − 11 = <b>12</b>.'},
+ {lv:1,q:'Which of these is an alkali metal?',o:['Magnesium','Sodium','Aluminium','Calcium','Iron'],a:1,e:'Alkali metals are group 1: Li, Na, K, Rb, Cs. <b>Sodium</b>.'},
+ {lv:1,q:'What is the ground-state electron configuration of oxygen (Z = 8)?',o:['1s² 2s² 2p⁴','1s² 2s² 2p⁶','1s² 2s⁴ 2p²','1s² 2s² 2p³','1s² 2p⁶'],a:0,e:'Fill 1s (2), 2s (2), then 4 in 2p: <b>1s² 2s² 2p⁴</b>.'},
+ {lv:1,q:'Which particle has a negative charge and a negligible mass?',o:['Proton','Neutron','Electron','Nucleus','Ion'],a:2,e:'The <b>electron</b>.'},
+ {lv:2,q:'Isotopes of an element always have the same number of:',o:['neutrons','protons','mass number','nucleons','neutrons and electrons'],a:1,e:'Same Z means the same number of <b>protons</b>; the neutron number differs.'},
+ {lv:2,q:'How many electrons does the Mg²⁺ ion (Z = 12) have?',o:['8','10','12','14','2'],a:1,e:'Neutral Mg has 12; losing two gives <b>10</b>.'},
+ {lv:2,q:'How many protons, neutrons and electrons are in <sup>35</sup>Cl⁻ (Z = 17)?',o:['17 protons, 18 neutrons, 18 electrons','17 protons, 18 neutrons, 17 electrons','18 protons, 17 neutrons, 18 electrons','17 protons, 35 neutrons, 18 electrons','35 protons, 17 neutrons, 18 electrons'],a:0,e:'Protons 17; neutrons 35 − 17 = 18; electrons 17 + 1 = 18. The anion has one extra electron.'},
+ {lv:2,q:'Which has the largest atomic radius?',o:['Li','Na','K','Rb','All are equal'],a:3,e:'Down a group, atoms gain shells, so the radius increases: <b>Rb</b> is largest.'},
+ {lv:2,q:'Across period 3 from Na to Cl, atomic radius generally:',o:['increases','decreases','stays constant','increases then decreases','is unpredictable'],a:1,e:'More protons pull the same shell closer: the radius <b>decreases</b>.'},
+ {lv:2,q:'Which element has the highest electronegativity?',o:['Oxygen','Nitrogen','Fluorine','Chlorine','Caesium'],a:2,e:'Electronegativity rises across and up the table: <b>fluorine</b>.'},
+ {lv:2,q:'An element has configuration 1s² 2s² 2p⁶ 3s² 3p³. In which group and period is it?',o:['Group 13, period 3','Group 15, period 3','Group 5, period 2','Group 15, period 2','Group 13, period 5'],a:1,e:'The highest shell is 3 (period 3) with 2 + 3 = 5 valence electrons, a p-block element: group 15. It is phosphorus.'},
+ {lv:2,q:'Which pair are isotopes of the same element?',o:['<sup>12</sup>C and <sup>14</sup>C','<sup>14</sup>C and <sup>14</sup>N','<sup>16</sup>O and <sup>16</sup>O²⁻','<sup>23</sup>Na and <sup>24</sup>Mg','H₂ and D₂'],a:0,e:'Isotopes have the same Z and different A: <b>¹²C and ¹⁴C</b>. ¹⁴C and ¹⁴N differ in Z. O and O²⁻ are an atom and its ion.'},
+ {lv:2,q:'Which law states that a given compound always contains its elements in a fixed ratio by mass?',o:['Lavoisier','Proust','Gay-Lussac','Avogadro','Boyle'],a:1,e:'<b>Proust</b>’s law of definite proportions.'},
+ {lv:2,q:'The easiest way to separate iron filings from sulfur powder is:',o:['filtration','distillation','using a magnet','paper chromatography','evaporation'],a:2,e:'Iron is magnetic and sulfur is not: <b>a magnet</b>.'},
+ {lv:2,q:'Which has the lowest first ionisation energy?',o:['F','Ne','Na','Mg','Al'],a:2,e:'Group 1 elements lose their single outer electron most easily: <b>Na</b>.'},
+ {lv:2,q:'“Equal volumes of gases at the same temperature and pressure contain the same number of molecules” is the law of:',o:['Lavoisier','Proust','Dalton','Avogadro','Boyle'],a:3,e:'<b>Avogadro</b>.'},
+ {lv:3,q:'Which of these elements is a metalloid?',o:['Sodium','Silicon','Chlorine','Iron','Neon'],a:1,e:'Silicon sits on the metal/non-metal staircase and is a semiconductor: <b>silicon</b>.'},
+ {lv:3,q:'Why is the first ionisation energy of nitrogen higher than that of oxygen?',o:['Oxygen has more protons','Nitrogen’s half-filled 2p subshell is stable, and oxygen’s paired 2p electron is easier to remove','They are equal','Oxygen is smaller','It cannot be determined'],a:1,e:'In N, 2p³ has three unpaired electrons (stable). In O, one 2p orbital has a repelling pair, so that electron comes off more easily: <b>B</b>.'},
+ {lv:3,q:'Which ion is <u>not</u> isoelectronic with argon?',o:['K⁺','Cl⁻','Ca²⁺','S²⁻','Na⁺'],a:4,e:'Ar has 18 electrons. K⁺, Cl⁻, Ca²⁺ and S²⁻ all have 18. Na⁺ has 10: <b>Na⁺</b>.'},
+ {lv:3,q:'Which of these 10-electron species has the largest radius?',o:['Na⁺','Mg²⁺','F⁻','O²⁻','Al³⁺'],a:3,e:'With the same electrons, fewer protons mean a bigger ion: O²⁻ (8 protons) is the largest.'},
+ {lv:3,q:'How many unpaired electrons does a ground-state nitrogen atom have?',o:['0','1','2','3','5'],a:3,e:'1s² 2s² 2p³: the three 2p electrons occupy separate orbitals: <b>3</b>.'},
+ {lv:3,q:'What is the ground-state configuration of chromium (Z = 24)?',o:['[Ar] 3d⁴ 4s²','[Ar] 3d⁵ 4s¹','[Ar] 3d⁶','[Ar] 4s² 4p⁴','[Ar] 3d³ 4s³'],a:1,e:'Chromium is an exception: a half-filled 3d with one 4s electron is more stable: <b>[Ar] 3d⁵ 4s¹</b>.'},
+ {lv:3,q:'Which set of quantum numbers is impossible?',o:['n = 3, ℓ = 2, mℓ = −2, mₛ = +½','n = 2, ℓ = 1, mℓ = 2, mₛ = −½','n = 4, ℓ = 3, mℓ = 0, mₛ = +½','n = 1, ℓ = 0, mℓ = 0, mₛ = −½','n = 5, ℓ = 0, mℓ = 0, mₛ = +½'],a:1,e:'For ℓ = 1, mℓ can only be −1, 0, +1. mℓ = 2 is not allowed: <b>B</b>.'},
+ {lv:3,q:'What is the maximum number of electrons in the n = 3 shell?',o:['8','10','18','32','9'],a:2,e:'2n² = 2 × 9 = <b>18</b> (3s 2 + 3p 6 + 3d 10).'},
+ {lv:3,q:'An element has two isotopes: <sup>63</sup>X (70%) and <sup>65</sup>X (30%). Its relative atomic mass is:',o:['63.0','63.6','64.0','64.4','65.0'],a:1,e:'0.70 × 63 + 0.30 × 65 = 44.1 + 19.5 = <b>63.6</b>.'},
+ {lv:3,q:'Which statement about the periodic table is correct?',o:['Elements in the same group have the same number of valence electrons','Elements in the same period have the same number of valence electrons','Atomic number decreases from left to right','Noble gases are in group 1','Metals are on the right-hand side'],a:0,e:'Groups (columns) share valence-electron count: <b>A</b>. Periods share the number of shells.'},
+ {lv:3,q:'Which of the following is an element rather than a compound?',o:['Water','Ozone (O₃)','Table salt','Methane','Ammonia'],a:1,e:'Ozone contains only oxygen atoms, so it is an element (an allotrope of oxygen).'},
+ {lv:3,q:'Which of the following is a chemical property?',o:['Melting point','Density','Flammability','Colour','Solubility in water'],a:2,e:'Flammability describes how a substance reacts (burns), so it is a <b>chemical</b> property.'},
+ {lv:3,q:'A pure substance that cannot be broken down into simpler substances by chemical means is a(n):',o:['compound','element','mixture','solution','alloy'],a:1,e:'That is the definition of an <b>element</b>.'},
+ {lv:3,q:'An ion has 20 protons and 18 electrons. What is its charge?',o:['2−','2+','18+','1+','0'],a:1,e:'+20 − 18 = <b>2+</b> (Ca²⁺).'},
+ {lv:4,q:'Which set of orbitals has the highest energy?',o:['n = 4, ℓ = 0','n = 3, ℓ = 2','n = 4, ℓ = 1','n = 3, ℓ = 1','n = 2, ℓ = 1'],a:2,e:'Order by n + ℓ: 4s = 4, 3d = 5, 4p = 5, 3p = 4, 2p = 3. 3d and 4p tie at 5, and the larger n is higher: <b>4p</b>.'},
+ {lv:4,q:'What is the electron configuration of Fe²⁺ (Z = 26)?',o:['[Ar] 3d⁶','[Ar] 3d⁴ 4s²','[Ar] 3d⁶ 4s²','[Ar] 3d⁵','[Ar] 4s² 3d⁴'],a:0,e:'Fe is [Ar] 3d⁶ 4s². Cations lose the 4s electrons first: <b>[Ar] 3d⁶</b>.'},
+ {lv:4,q:'The successive ionisation energies (kJ/mol) of an element are 738, 1 451, 7 733, 10 543. In which group is it?',o:['Group 1','Group 2','Group 13','Group 14','Group 17'],a:1,e:'The huge jump comes after the second electron: two valence electrons, <b>group 2</b> (magnesium).'},
+ {lv:4,q:'Why is the first ionisation energy of aluminium lower than that of magnesium?',o:['The 3p electron is higher in energy and shielded by the 3s electrons','Aluminium has a smaller nuclear charge','Aluminium has more neutrons','Aluminium is a nonmetal','Aluminium has a half-filled subshell'],a:0,e:'In Mg the electron comes from 3s; in Al it comes from 3p, which is higher in energy and partly shielded by 3s. That outweighs the extra proton: <b>A</b>.'},
+ {lv:4,q:'Which is the correct order of increasing ionic radius?',o:['Mg²⁺ &lt; Na⁺ &lt; F⁻ &lt; O²⁻','O²⁻ &lt; F⁻ &lt; Na⁺ &lt; Mg²⁺','Na⁺ &lt; Mg²⁺ &lt; O²⁻ &lt; F⁻','F⁻ &lt; O²⁻ &lt; Mg²⁺ &lt; Na⁺','all are equal'],a:0,e:'All have 10 electrons. More protons shrink the ion: Mg²⁺ (12) &lt; Na⁺ (11) &lt; F⁻ (9) &lt; O²⁻ (8).'},
+ {lv:4,q:'A chemist reacts atoms A and B: 3A + 2B → C. The mass of one A atom to one B atom is in the ratio 4 : 5. In what mass ratio must A and B be mixed to leave no leftovers?',o:['3 : 2','4 : 5','6 : 5','12 : 5','8 : 15'],a:2,e:'Masses: 3 × 4 = 12 for A and 2 × 5 = 10 for B, so 12 : 10 = <b>6 : 5</b>.'},
+ {lv:4,q:'Which is the correct order of increasing electronegativity?',o:['Na &lt; Si &lt; Cl','Cl &lt; Si &lt; Na','Si &lt; Na &lt; Cl','Na &lt; Cl &lt; Si','Cl &lt; Na &lt; Si'],a:0,e:'Electronegativity increases across period 3: Na (0.9) &lt; Si (1.9) &lt; Cl (3.2).'},
+ {lv:4,q:'A student says that boiling water is a chemical change because bubbles appear. Which reply is correct?',o:['Correct: bubbles always show a new substance','Incorrect: boiling is a physical change, because the molecules are still H₂O','Incorrect: boiling is chemical but evaporation is not','Correct: water becomes hydrogen and oxygen','Incorrect: the bubbles are air from inside the atoms'],a:1,e:'The bubbles are water vapour. The same molecules change from liquid to gas, so it is a <b>physical</b> change.'},
+ {lv:4,q:'In a compound, 12 g of carbon combine with 32 g of oxygen. How many grams of oxygen combine with 3 g of carbon in the same compound?',o:['4','6','8','10','16'],a:2,e:'Proust: the ratio is fixed. 3 g is a quarter of 12 g, so oxygen = 32/4 = <b>8 g</b>.'},
+ {lv:4,q:'2 volumes of H₂ react with 1 volume of O₂ to give 2 volumes of steam (same T and P). How many litres of steam form from 10 L of H₂ with excess O₂?',o:['5','10','15','20','2'],a:1,e:'Gay-Lussac: H₂ and steam are in a 2 : 2 ratio, so 10 L gives <b>10 L</b>.'},
+ {lv:4,q:'Which of these ions has the smallest radius?',o:['Na⁺','Mg²⁺','Al³⁺','All are equal','Cannot be determined'],a:2,e:'All have 10 electrons; Al³⁺ has the most protons (13), so it is the smallest.'}
+];
+var CHEM=[].concat(CHEM_H,
+  genMr([['Mg(OH)'+sub(2),{Mg:1,O:2,H:2}],['Al'+sub(2)+'O'+sub(3),{Al:2,O:3}],['Ca(NO'+sub(3)+')'+sub(2),{Ca:1,N:2,O:6}]]),
+  genAtoms([{s:'Fe',Z:26,A:56,c:3,ask:'neutrons',lv:2},{s:'Cl',Z:17,A:37,c:-1,ask:'electrons',lv:2},{s:'S',Z:16,A:34,c:-2,ask:'electrons',lv:3}]),
+  genIso([[10,20,11,80,'B'],[35,75,37,25,'Cl']]),
+  genUnp([16,26])
+).map(function(q,i){q._i=i;return q;}).sort(function(a,b){return a.lv-b.lv||a._i-b._i;});
+
+/* ---------- ACTUAL ---------- */
+var ACTUAL=[
+ {src:'Actual Test PDF · Mathematics Q2 · page 4 (also in the “1_cents” photos)',q:'Which is the largest natural number smaller than log₂ 200?',o:['100','8','20','7','10'],a:3,e:'2⁷ = 128 &lt; 200 &lt; 256 = 2⁸, so log₂ 200 is between 7 and 8 (about 7.64). The largest natural number below it is <b>7</b>: D.'},
+ {src:'Otranto Edu sample · Maths Q4 (file “cents_maths_questions”)',q:'If 2<sup>x+1</sup> − 2<sup>x</sup> = 32, what is the value of x?',o:['3','4','5','6','7'],a:2,e:'2ˣ⁺¹ − 2ˣ = 2 · 2ˣ − 2ˣ = 2ˣ = 32 = 2⁵, so <b>x = 5</b>: C.'},
+ {src:'Otranto Edu sample · Maths Q11 (file “cents_maths_questions”)',q:'What is the solution set of the inequality log₃(x − 2) &lt; 2?',o:['(2, 11)','(2, 9)','(0, 11)','(3, 11)','(−∞, 11)'],a:0,e:'Domain x &gt; 2. Base 3 &gt; 1: x − 2 &lt; 9, so x &lt; 11. Together <b>(2, 11)</b>: A.'},
+ {src:'“2_cents_questions (official)” photos · Chemistry · page 24',q:'Which of the listed substances has a higher molar mass than CaCO₃?',o:['K₂CO₃','Ca','CH₄','H₂CO₃','O₂'],a:0,e:'CaCO₃ = 40 + 12 + 48 = 100. K₂CO₃ = 78 + 12 + 48 = 138 &gt; 100. Ca = 40; CH₄ = 16; H₂CO₃ = 62; O₂ = 32. Answer <b>A</b> (the photo marks A).'},
+ {src:'“2_cents_questions (official)” photos · Chemistry · page 25',q:'Which of the listed groups of metallic elements belongs to the d-block of the periodic table and can form ions with different oxidation numbers?',o:['Alkali metals','Alkaline earth metals','Lanthanoids','Actinoids','Transition metals'],a:4,e:'The d-block is the transition metals, which form ions of several charges (Fe²⁺/Fe³⁺, Cu⁺/Cu²⁺). Alkali and alkaline earth metals are s-block with a fixed charge; lanthanoids and actinoids are f-block. Answer <b>E</b> (marked in the photo).'},
+ {src:'“2_cents_questions (official)” photos · Chemistry · page 26',q:'In the following chemistry pun there is the chemical symbol of a non-toxic metalloid used in the production of microchips. Which metalloid is it? The pun reads: “Chemistry is a [<sup>15</sup>P] [<sup>33</sup>As] [<sup>14</sup>Si] [<sup>8</sup>O] [<sup>7</sup>N]”.',o:['O','Si','P','As','N'],a:1,e:'Silicon (Z = 14) is the semiconductor of microchips. Arsenic is also a metalloid but toxic; O, P and N are non-metals. Answer <b>B</b> (marked in the photo).'},
+ {src:'“2_cents_questions (official)” photos · Chemistry · page 32',q:'Which of the listed sets of quantum numbers corresponds to the highest energy level?',o:['n = 1, ℓ = 0, mℓ = 0','n = 2, ℓ = 1, mℓ = −1','n = 2, ℓ = 0, mℓ = 0','n = 3, ℓ = 2, mℓ = −1','n = 4, ℓ = 0, mℓ = 0'],a:3,e:'Compare n + ℓ: 1s = 1; 2p = 3; 2s = 2; 3d = 5; 4s = 4. Higher n + ℓ means higher energy, so 3d is above 4s: <b>D</b> (marked in the photo).'},
+ {src:'“cents_Official_” photos · Chemistry · page 9',q:'In the following chemistry pun there is the chemical symbol of a lightweight, recyclable and amphoteric metal commonly used to make soda cans. Which metal is it? The pun reads: “Chemistry is [<sup>99</sup>Es] [<sup>34</sup>Se] [<sup>7</sup>N] [<sup>22</sup>Ti] [<sup>13</sup>Al]”.',o:['Al','Se','Ti','Es','N'],a:0,e:'Soda cans are aluminium: light, recyclable and amphoteric (it reacts with both acids and bases). Answer <b>A</b>.'},
+ {src:'“cents_Official_” photos · Chemistry · page 15 (options beyond D are cut off in the photo)',q:'A chemist wants to react two monoatomic substances A and B to give substance C, knowing that 5 atoms of A and 2 atoms of B create 1 molecule of C: 5A + 2B = 1C. The ratio between the masses of the individual atoms of A and B is 2/3. In what proportion should the total masses of the reacting substances A and B be to have no leftovers?',o:['2 : 3','15 : 4','8 : 3','5 : 3'],a:3,e:'Mass of 5 A atoms : mass of 2 B atoms = 5 × 2 : 2 × 3 = 10 : 6 = <b>5 : 3</b>: D. Do not use the atom ratio 5 : 2 or the mass ratio 2 : 3 alone.'},
+ {src:'“2_cents_questions (official)” photos · Chemistry · page 35',q:'Which of the listed molecular formulas represents an alkyne that contains 4 carbon atoms and more than one triple bond?',o:['C₄H₄','C₄H₆','C₄H₂','C₄H₁₀','C₄H₈'],a:2,e:'One triple bond gives CₙH₂ₙ₋₂: C₄H₆. Each extra triple bond removes 2 more hydrogens, so two triple bonds give C₄H₂ (HC≡C–C≡CH). C₄H₁₀ is an alkane and C₄H₈ an alkene. Answer <b>C</b> (marked in the photo).'},
+ {src:'“1_cents_questions (official)” photos · Chemistry · page 68 (photo of a screen)',q:'A teacher suggests an experiment to separate the pigments in a homogeneous mixture of inks. Which of the listed methods is the most effective?',o:['Centrifugation','Filtration','Cooling','Gas chromatography','Paper chromatography'],a:4,e:'Pigments in an ink separate because they travel at different speeds along paper in a solvent: <b>paper chromatography</b> (E). Filtration and centrifugation separate suspended solids; gas chromatography is for volatile substances.'},
+ {src:'“ORIGNAL CENTS-QUEST” (WhatsApp message, “real time exam questions”) · Chemistry Q6',q:'Which set of quantum numbers n, ℓ, mℓ, mₛ is invalid for an electron in an atom? (Option 2 in your file is garbled; I read it as 4, 0, 0, −½.)',o:['3, 2, −1, +½','4, 0, 0, −½','2, 1, 0, +½','3, 3, −2, −½','5, 2, 2, +½'],a:3,e:'For n = 3, ℓ can be 0, 1 or 2 only. The set <b>3, 3, −2, −½</b> has ℓ = 3 = n, which is impossible: D. The others obey ℓ &lt; n, |mℓ| ≤ ℓ and mₛ = ±½.'}
+];
+
+/* ---------- READING ---------- */
+var PASSAGES={D:{t:'Passage',x:'For centuries alchemists tried to turn lead into gold, and for centuries their repeated failure was taken as proof that one element can never become another. The discovery of radioactivity showed that this belief was too simple: some atoms do change into atoms of other elements, but only by altering their nuclei, which no chemical reaction can do. Physicists have since made tiny amounts of gold from other elements in particle accelerators, yet at a cost far greater than the value of the gold produced. The alchemists were therefore wrong about the method, but not entirely wrong about the possibility. Modern chemists, for whom a reaction merely rearranges atoms without changing them, still treat the identity of an element as fixed in everything they do in the laboratory.'}};
+var READ=[
+ {p:'D',lv:2,q:'What is the main point of the passage?',o:['Alchemy was a fraud with no scientific value','One element can change into another, but not by chemical means, so the alchemists’ goal was possible in principle but not by their methods','Modern chemists believe elements can easily be transformed','Gold is cheaper to make in accelerators than to mine','Radioactivity proves that chemistry is wrong'],a:1,e:'The passage moves from the old belief, to radioactivity, to the verdict “wrong about the method, but not entirely wrong about the possibility”: B. A overstates, C contradicts the text, D reverses it.'},
+ {p:'D',lv:3,q:'Which statement can be inferred from the passage?',o:['Making gold in an accelerator is not economically worthwhile','Alchemists nearly succeeded','Radioactive atoms cannot change','Chemists have rejected the idea of nuclei','Lead is easier to change than other elements'],a:0,e:'The cost is “far greater than the value of the gold produced”, so it is not worthwhile: <b>A</b>. B, C, D and E are not supported.'},
+ {p:'D',lv:2,q:'In the passage, “altering” most nearly means:',o:['destroying','changing','measuring','repeating','hiding'],a:1,e:'“Altering their nuclei” means <b>changing</b> them.'},
+ {p:'D',lv:3,q:'What is the function of the last sentence?',o:['To explain why chemists can treat elements as fixed in ordinary laboratory work','To argue that nuclei never change','To criticise physicists','To describe how accelerators work','To summarise the history of alchemy'],a:0,e:'It returns to chemistry: since reactions only rearrange atoms, the identity of an element is effectively fixed in the lab. That reconciles the “fixed element” idea with the nuclear exception: <b>A</b>.'},
+ {p:'D',lv:3,q:'Which finding would most weaken the claim that no chemical reaction can change one element into another?',o:['A reaction in a flask turns lead atoms into gold atoms','Gold made in an accelerator is chemically identical to natural gold','Alchemists recorded many failed experiments','Radioactive decay releases energy','Accelerators are expensive'],a:0,e:'The claim is about chemical reactions. Only a result showing a chemical reaction changing one element into another contradicts it: <b>A</b>. B, D and E do not concern chemical reactions.'},
+ {p:'D',lv:3,q:'Which best describes the author’s attitude to the alchemists?',o:['Scornful','Respectful but qualified: they were wrong about method and partly right about possibility','Admiring without reservation','Indifferent','Angry'],a:1,e:'The author says they were “wrong about the method, but not entirely wrong about the possibility”: a balanced verdict, <b>B</b>.'}
+];
+
+/* ---------- TIMED ---------- */
+var TM=[
+ {q:'What is log₂ 32 − log₂ 4?',o:['1','2','3','4','8'],a:2,e:'5 − 2 = <b>3</b> (or log₂ 8 = 3).'},
+ {q:'Solve 3<sup>x−1</sup> = 27.',o:['3','4','5','6','9'],a:1,e:'27 = 3³ so x − 1 = 3 and <b>x = 4</b>.'},
+ {q:'What is the domain of f(x) = ln(5 − x)?',o:['x &gt; 5','x &lt; 5','x ≤ 5','x ≥ 5','x ≠ 5'],a:1,e:'5 − x &gt; 0 gives <b>x &lt; 5</b>.'},
+ {q:'What is log₂ 8 + log₂(1/2)?',o:['2','3','4','1/2','5/2'],a:0,e:'3 + (−1) = <b>2</b>.'},
+ {q:'If 4<sup>x</sup> = 8, what is x?',o:['2','3/2','2/3','1/2','3'],a:1,e:'2²ˣ = 2³ so 2x = 3 and <b>x = 3/2</b>.'},
+ {q:'log₅ x = 2 and log₅ y = 3. What is x · y?',o:['15','125','625','3125','25'],a:3,e:'x = 25, y = 125, so xy = <b>3125</b> (= 5⁵).'},
+ {q:'How many integers satisfy 1 &lt; log₂ x &lt; 4?',o:['12','13','14','15','16'],a:1,e:'2 &lt; x &lt; 16: integers 3 to 15, <b>13</b>.'},
+ {q:'For f(x) = 2<sup>x</sup>, what is f(3) + f(−1)?',o:['6','7','8','8.5','9'],a:3,e:'8 + 1/2 = <b>8.5</b>.'},
+ {q:'What is log₂(log₃ 81)?',o:['1','2','3','4','81'],a:1,e:'log₃ 81 = 4 and log₂ 4 = <b>2</b>.'}
+];
+var TC=[
+ {q:'How many electrons does the S²⁻ ion (Z = 16) have?',o:['14','16','18','32','2'],a:2,e:'16 + 2 = <b>18</b>.'},
+ {q:'Which of these is a physical change?',o:['Burning wood','Rusting of iron','Melting wax','Baking bread','Digesting food'],a:2,e:'Melting wax only changes the state: <b>physical</b>.'},
+ {q:'Chlorine, bromine and iodine belong to which group?',o:['Alkali metals','Alkaline earth metals','Halogens','Noble gases','Transition metals'],a:2,e:'Group 17: the <b>halogens</b>.'},
+ {q:'How many valence electrons does a calcium atom have?',o:['1','2','8','20','10'],a:1,e:'Ca is in group 2: <b>two</b>.'},
+ {q:'<sup>1</sup>H, <sup>2</sup>H and <sup>3</sup>H differ in their number of:',o:['protons','electrons','neutrons','atomic number','charge'],a:2,e:'They are isotopes: same Z, different <b>neutrons</b>.'},
+ {q:'Iron belongs to which block of the periodic table?',o:['s-block','p-block','d-block','f-block','none'],a:2,e:'Iron is a transition metal: <b>d-block</b>.'},
+ {q:'What is the relative molecular mass of CH₄? (C = 12, H = 1)',o:['12','14','16','18','20'],a:2,e:'12 + 4 × 1 = <b>16</b>.'},
+ {q:'Which of these metals is liquid at room temperature?',o:['Iron','Mercury','Copper','Sodium','Aluminium'],a:1,e:'<b>Mercury</b>.'},
+ {q:'How can you recover salt from salt solution?',o:['Filtration','Evaporation','Magnet','Paper chromatography','Decanting'],a:1,e:'Evaporate (or crystallise) the water: <b>evaporation</b>. Filtration cannot remove dissolved salt.'},
+ {q:'What is the maximum number of electrons in a 2p subshell?',o:['2','4','6','8','10'],a:2,e:'Three p orbitals × 2 = <b>6</b>.'}
+];
+var TIMED=[].concat(
+  TM.slice(0,3),genLogEval([[3,81,2,4,'+']]).map(function(q){return q;}),TM.slice(3,5),genExpEq([[2,2,5]]),TM.slice(5,7),genLogEq([[5,5,20]]),genLogIneq([[2,3,3]]),TM.slice(7,9),genGrowth([[4,10,5,3,'minutes','culture','quadruples']]).slice(0,1),
+  TC.slice(0,3),genMr([['Na'+sub(2)+'SO'+sub(4),{Na:2,S:1,O:4}]]),TC.slice(3,6),genAtoms([{s:'Al',Z:13,A:27,c:3,ask:'electrons',lv:2}]),TC.slice(6,8),genIso([[20,90,22,10,'Ne']]),TC.slice(8,10),genUnp([15])
+);
+var TSEC=TIMED.map(function(q,i){return i<14?'M':'C';});
+var TSEC_N=TIMED.length,TSEC_SEC=TSEC_N*120;
+
+/* ---------- practice engine ---------- */
+var LVN={1:'Level 1 · warm-up',2:'Level 2 · core (real-exam level)',3:'Level 3 · exam-hard',4:'Level 4 · peak, harder than the real exam'};
+var SETS=[
+ {id:'M',bank:MATHS,box:'mBox',stat:'mStat',reset:'mReset',label:'Maths'},
+ {id:'C',bank:CHEM,box:'cBox',stat:'cStat',reset:'cReset',label:'Chemistry'},
+ {id:'X',bank:ACTUAL,box:'xBox',stat:'xStat',reset:'xReset',label:'Actual',actual:true},
+ {id:'E',bank:READ,box:'eBox',stat:'eStat',reset:'eReset',label:'Reading'}
+];
+function setOf(id){return SETS.filter(function(s){return s.id===id;})[0];}
+function buildSet(cfg){
+  var bank=cfg.bank,box=$(cfg.box),html='',last=0,lastP='';
+  bank.forEach(function(q,i){
+    var id=cfg.id+(i+1);
+    if(q.p){if(q.p!==lastP){html+='<div class="lvl">'+PASSAGES[q.p].t+'</div><div class="passage">'+PASSAGES[q.p].x+'</div>';lastP=q.p;}}
+    else if(!cfg.actual&&q.lv!==last){var cnt=bank.filter(function(z){return z.lv===q.lv;}).length;html+='<div class="lvl">'+LVN[q.lv]+'<span>'+cnt+' question'+(cnt>1?'s':'')+'</span></div>';last=q.lv;}
+    html+='<div class="q'+(cfg.actual?' actual':'')+'" id="q_'+id+'">'+(cfg.actual?'<div class="srcline"><span class="abadge">ACTUAL</span> '+q.src+'</div>':'')+'<div class="qt"><span class="qid">'+id+'</span><div class="qtx">'+q.q+'</div></div><div class="opts">'+
+      q.o.map(function(t,k){return '<button type="button" class="opt" data-q="'+id+'" data-k="'+k+'"><b>'+L[k]+'</b><span>'+t+'</span></button>';}).join('')+
+      '</div><div class="fb" id="fb_'+id+'"></div></div>';
+  });
+  box.innerHTML=html;
+  box.addEventListener('click',function(ev){
+    var b=ev.target.closest('.opt');if(!b)return;
+    var id=b.getAttribute('data-q'),k=+b.getAttribute('data-k');
+    if(S.ans[id]!==undefined)return;
+    S.ans[id]=k;save();paint(cfg,id);stats();
+  });
+  $(cfg.reset).addEventListener('click',function(){
+    bank.forEach(function(q,i){delete S.ans[cfg.id+(i+1)];});save();
+    bank.forEach(function(q,i){paint(cfg,cfg.id+(i+1));});stats();
+  });
+  bank.forEach(function(q,i){paint(cfg,cfg.id+(i+1));});
+}
+function paint(cfg,id){
+  var q=cfg.bank[+id.slice(cfg.id.length)-1],card=$('q_'+id),chosen=S.ans[id],fb=$('fb_'+id);
+  card.querySelectorAll('.opt').forEach(function(b){
+    var k=+b.getAttribute('data-k');b.classList.remove('ok','bad');b.disabled=chosen!==undefined;
+    if(chosen!==undefined){if(k===q.a)b.classList.add('ok');else if(k===chosen)b.classList.add('bad');}
+  });
+  if(chosen===undefined){fb.className='fb';fb.innerHTML='';return;}
+  var good=chosen===q.a;fb.className='fb show';
+  fb.innerHTML='<div class="v '+(good?'ok':'bad')+'">'+(good?'Correct.':'Not quite. Correct answer: '+L[q.a]+'.')+'</div>'+q.e;
+}
+function count(cfg){var a=0,c=0;cfg.bank.forEach(function(q,i){var v=S.ans[cfg.id+(i+1)];if(v!==undefined){a++;if(v===q.a)c++;}});return [a,c];}
+
+/* ---------- side checklist ---------- */
+var CHK=[
+ {t:'Plan and objectives',h:'#plan'},
+ {t:'Exp and logs lesson, lab',h:'#mlesson'},
+ {t:'Maths worked examples',h:'#mex'},
+ {t:'Maths practice',h:'#mprac',s:'M'},
+ {t:'Chemistry 1 lesson, lab',h:'#clesson'},
+ {t:'Chemistry worked examples',h:'#cex'},
+ {t:'Chemistry practice',h:'#cprac',s:'C'},
+ {t:'Actual exam questions',h:'#actual',s:'X'},
+ {t:'Reading drill',h:'#read',s:'E'},
+ {t:'Timed test',h:'#timed'},
+ {t:'Revision sheet',h:'#rev'},
+ {t:'Review my mistakes',h:'#mist'}
+];
+var side=$('side'),sideList=$('sideList');
+sideList.innerHTML=CHK.map(function(c,i){
+  return '<li data-h="'+c.h+'"><label class="sk"><input type="checkbox" data-i="'+i+'"'+(S.chk[i]?' checked':'')+' aria-label="Done: '+c.t+'"></label><a href="'+c.h+'">'+c.t+'</a>'+(c.s?'<small id="cnt_'+c.s+'"></small>':'')+'</li>';
+}).join('');
+sideList.addEventListener('change',function(ev){var c=ev.target;if(c.type!=='checkbox')return;S.chk[c.getAttribute('data-i')]=c.checked;save();stats();});
+sideList.addEventListener('click',function(ev){if(ev.target.tagName==='A'&&window.innerWidth<1100)side.classList.remove('open');});
+$('sideBtn').addEventListener('click',function(){side.classList.toggle('open');});
+$('sideX').addEventListener('click',function(){side.classList.remove('open');});
+if('IntersectionObserver' in window){
+  var secs=CHK.map(function(c){return document.querySelector(c.h);}).filter(Boolean);
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var h='#'+e.target.id;sideList.querySelectorAll('li').forEach(function(li){li.classList.toggle('now',li.getAttribute('data-h')===h);});}});},{rootMargin:'-15% 0px -70% 0px'});
+  secs.forEach(function(s){io.observe(s);});
+}
+
+/* ---------- stats ---------- */
+function stats(){
+  var tot=0,at=0,cor=0;
+  SETS.forEach(function(cfg){
+    var c=count(cfg);tot+=cfg.bank.length;at+=c[0];cor+=c[1];
+    $(cfg.stat).textContent=c[0]+' of '+cfg.bank.length+' answered · '+c[1]+' correct';
+    var el=$('cnt_'+cfg.id);if(el)el.textContent=c[0]+'/'+cfg.bank.length;
+  });
+  var ck=Object.keys(S.chk).filter(function(k){return S.chk[k];}).length;
+  var pct=Math.round(100*(at+ck)/(tot+CHK.length));
+  $('progBar').style.width=pct+'%';$('sideBar').style.width=pct+'%';
+  $('sideTxt').textContent=ck+' of '+CHK.length+' topics ticked · '+at+' of '+tot+' questions answered ('+cor+' correct)';
+  $('sideFab').textContent=ck+'/'+CHK.length;
+  var li='';
+  SETS.forEach(function(cfg){cfg.bank.forEach(function(q,i){var id=cfg.id+(i+1),v=S.ans[id];
+    if(v!==undefined&&v!==q.a){li+='<li><b>'+id+'</b>'+(cfg.actual?' <span class="abadge">ACTUAL</span>':'')+' · '+q.q.replace(/<table[\s\S]*?<\/table>/g,' [table] ')+'<br><span class="stat">Your answer '+L[v]+', correct answer '+L[q.a]+'. <a href="#q_'+id+'">Go to the question</a></span></li>';}});});
+  if(S.t&&S.t.done){TIMED.forEach(function(q,i){var v=S.t.sel[i];if(v!==undefined&&v!==null&&v!==q.a){li+='<li><b>T'+(i+1)+'</b> · '+q.q+'<br><span class="stat">Timed test: your answer '+L[v]+', correct answer '+L[q.a]+'.</span></li>';}});}
+  $('mistList').innerHTML=li||'<li style="border-left-color:var(--ok)">No mistakes logged yet. Keep going.</li>';
+}
+
+/* ---------- timed test (Start at top, Submit at the end) ---------- */
+var timer=null,left=TSEC_SEC;
+var tBox=$('tBox'),tmr=$('tmr'),tStart=$('tStart'),tSubmit=$('tSubmit'),tRes=$('tRes'),tHint=$('tHint');
+function fmt(s){var m=Math.floor(s/60),r=s%60;return (m<10?'0':'')+m+':'+(r<10?'0':'')+r;}
+function renderT(review){
+  var sel=S.t?S.t.sel:{};
+  tBox.innerHTML=TIMED.map(function(q,i){
+    var chosen=sel[i];
+    return '<div class="q '+(TSEC[i]==='C'?'sec-c':'sec-m')+'" id="tq'+i+'"><div class="qt"><span class="qid">T'+(i+1)+'</span><div class="qtx">'+q.q+'</div></div><div class="opts">'+
+      q.o.map(function(t,k){
+        var cls='opt';if(review){if(k===q.a)cls+=' ok';else if(k===chosen)cls+=' bad';}else if(k===chosen)cls+=' sel';
+        return '<button type="button" class="'+cls+'" data-t="'+i+'" data-k="'+k+'"'+(review?' disabled':'')+'><b>'+L[k]+'</b><span>'+t+'</span></button>';}).join('')+
+      '</div>'+(review?'<div class="fb show"><div class="v '+(chosen===q.a?'ok':'bad')+'">'+(chosen===undefined||chosen===null?'Left blank (0 points). Correct answer: '+L[q.a]+'.':(chosen===q.a?'Correct (+1).':'Wrong (−0.25). Correct answer: '+L[q.a]+'.'))+'</div>'+q.e+'</div>':'')+'</div>';
+  }).join('');
+}
+function answeredT(){return S.t?Object.keys(S.t.sel).length:0;}
+function startT(){
+  S.t={sel:{},done:false};left=TSEC_SEC;tRes.className='result';tRes.innerHTML='';
+  renderT(false);tStart.disabled=true;tSubmit.disabled=false;tmr.classList.remove('low');tmr.textContent=fmt(left);
+  tHint.textContent='0 of '+TSEC_N+' answered. Submit when you are done, or when the timer ends.';
+  clearInterval(timer);timer=setInterval(function(){left--;tmr.textContent=fmt(Math.max(left,0));if(left<=180)tmr.classList.add('low');if(left<=0){submitT();}},1000);
+}
+function submitT(){
+  clearInterval(timer);if(!S.t||S.t.done)return;S.t.done=true;
+  var c=0,w=0,b=0;TIMED.forEach(function(q,i){var v=S.t.sel[i];if(v===undefined||v===null)b++;else if(v===q.a)c++;else w++;});
+  var sc=c-0.25*w,used=TSEC_SEC-Math.max(left,0);
+  renderT(true);tStart.disabled=false;tSubmit.disabled=true;tHint.textContent='Submitted. Review your answers above, or press Reset to try again.';
+  tRes.className='result show';
+  tRes.innerHTML='<div class="row" style="justify-content:space-between;align-items:flex-end"><div><div class="stat">Your raw score</div><div class="big">'+sc.toFixed(2)+' <span style="font-size:20px">/ '+TSEC_N+'</span></div></div><div class="stat">Correct '+c+' · Wrong '+w+' · Blank '+b+'<br>Time used '+fmt(used)+' of '+fmt(TSEC_SEC)+'</div></div>'+
+   '<p style="margin:10px 0 0">'+(sc>=0.75*TSEC_N?'Strong. Keep this pace tomorrow.':sc>=0.5*TSEC_N?'Solid base. Review the wrong answers below and note which topic caused each.':'Review the lesson sections for the missed topics, then retry the test tomorrow.')+'</p>';
+  save();stats();
+  try{tRes.scrollIntoView({block:'center'});}catch(e){}
+}
+tStart.addEventListener('click',startT);
+tSubmit.addEventListener('click',submitT);
+$('tReset').addEventListener('click',function(){clearInterval(timer);S.t=null;left=TSEC_SEC;tmr.textContent=fmt(TSEC_SEC);tmr.classList.remove('low');tBox.innerHTML='';tRes.className='result';tRes.innerHTML='';tStart.disabled=false;tSubmit.disabled=true;tHint.textContent='Start the test first.';stats();});
+tBox.addEventListener('click',function(ev){
+  var b=ev.target.closest('.opt');if(!b||!S.t||S.t.done)return;
+  var i=+b.getAttribute('data-t'),k=+b.getAttribute('data-k');
+  if(S.t.sel[i]===k)delete S.t.sel[i];else S.t.sel[i]=k;renderT(false);
+  tHint.textContent=answeredT()+' of '+TSEC_N+' answered. Submit when you are done, or when the timer ends.';
+});
+$('wipe').addEventListener('click',function(){
+  if(!confirm('Clear all Day 5 answers and checklist ticks on this device?'))return;
+  S.ans={};S.chk={};S.t=null;save();location.reload();
+});
+
+/* ---------- labs ---------- */
+function nf(v){var r=Math.round(v*1000)/1000;return String(r).replace('-','−');}
+function drawLg(){
+  var b=parseFloat($('lgB').value);$('lgBv').textContent=nf(b);
+  var X=function(x){return 90+x*30;},Y=function(y){return 210-y*30;},s='';
+  for(var gx=-3;gx<=8;gx++)s+='<line x1="'+X(gx)+'" y1="0" x2="'+X(gx)+'" y2="300" stroke="var(--line)" stroke-width="'+(gx===0?1.6:.5)+'"/>';
+  for(var gy=-3;gy<=6;gy++)s+='<line x1="0" y1="'+Y(gy)+'" x2="360" y2="'+Y(gy)+'" stroke="var(--line)" stroke-width="'+(gy===0?1.6:.5)+'"/>';
+  s+='<line x1="'+X(-3)+'" y1="'+Y(-3)+'" x2="'+X(7)+'" y2="'+Y(7)+'" stroke="var(--mute)" stroke-dasharray="5 4"/>';
+  if(Math.abs(b-1)<0.05){s+='<text x="20" y="40" font-size="14">base 1 is not allowed</text>';$('lgSvg').innerHTML=s;$('lgOut').innerHTML='A base of 1 is excluded: 1ˣ is always 1, so it has no inverse. Try 0.5 or 2.';return;}
+  function curve(fn,col){var seg=[],all=[];for(var x=-3.2;x<=8.2;x+=.04){var y=fn(x);if(isFinite(y)&&y>=-3.2&&y<=7.5){seg.push(X(x)+','+Y(y));}else if(seg.length){all.push(seg);seg=[];}}if(seg.length)all.push(seg);return all.map(function(sg){return '<polyline fill="none" stroke="'+col+'" stroke-width="3" points="'+sg.join(' ')+'"/>';}).join('');}
+  s+=curve(function(x){return Math.pow(b,x);},'var(--maths)');
+  s+=curve(function(x){return x>0?Math.log(x)/Math.log(b):NaN;},'var(--chem)');
+  s+='<circle cx="'+X(0)+'" cy="'+Y(1)+'" r="4.5" fill="var(--maths)"/><circle cx="'+X(1)+'" cy="'+Y(0)+'" r="4.5" fill="var(--chem)"/>';
+  $('lgSvg').innerHTML=s;
+  $('lgOut').innerHTML='Blue: y = '+nf(b)+'<sup>x</sup> through (0, 1), asymptote y = 0, '+(b>1?'increasing':'decreasing')+'.<br>Orange: y = log<sub>'+nf(b)+'</sub> x through (1, 0), asymptote x = 0, '+(b>1?'increasing':'decreasing')+'. The two curves mirror each other in the dashed line y = x.';
+}
+$('lgB').addEventListener('input',drawLg);drawLg();
+function blockOf(Z){if(Z<=2)return 's';if(Z>=21&&Z<=30)return 'd';if(Z===3||Z===4||Z===11||Z===12||Z===19||Z===20)return 's';return 'p';}
+function showEl(){
+  var Z=Math.round(parseFloat($('elZ').value));if(!(Z>=1&&Z<=36)){$('elOut').textContent='Enter an atomic number from 1 to 36.';return;}
+  var occ=occupy(Z),top=occ.reduce(function(m,o){return Math.max(m,o[0]);},1);
+  var val=occ.filter(function(o){return o[0]===top&&o[1]<2;}).reduce(function(t,o){return t+o[2];},0);
+  var blk=blockOf(Z),grp,ion;
+  if(blk==='d'){grp='d-block (transition metal), several oxidation numbers';ion='variable, e.g. 2+ and 3+';}
+  else{grp=Z===2?18:(blk==='s'?val:10+val);ion=(grp===1)?'1+':(grp===2)?'2+':(grp===13)?'3+':(grp===15)?'3−':(grp===16)?'2−':(grp===17)?'1−':(grp===18)?'none (full shell)':'varies';}
+  var pairs='';
+  $('elOut').innerHTML='<div class="tw"><table><tr><th>Element</th><td><b>'+ELN[Z-1]+' ('+EL[Z-1]+')</b>, Z = '+Z+'</td></tr><tr><th>Configuration</th><td>'+confStr(Z)+(Z===24||Z===29?' <span class="stat">(an exception to the filling order)</span>':'')+'</td></tr><tr><th>Period</th><td>'+top+'</td></tr><tr><th>Block and group</th><td>'+blk+'-block, '+(blk==='d'?grp:'group '+grp)+'</td></tr><tr><th>Valence electrons</th><td>'+(blk==='d'?'varies (4s and 3d)':val)+'</td></tr><tr><th>Unpaired electrons</th><td>'+unpaired(Z)+'</td></tr><tr><th>Typical ion</th><td>'+ion+'</td></tr></table></div>';
+}
+$('elGo').addEventListener('click',showEl);$('elZ').addEventListener('input',showEl);showEl();
+
+/* plan table: exact counts */
+(function(){var tot=0,hard=0;SETS.forEach(function(c){tot+=c.bank.length;if(!c.actual)c.bank.forEach(function(q){if(q.lv>=3)hard++;});});$('planTot').textContent=tot+' (maths '+MATHS.length+', chemistry '+CHEM.length+', actual '+ACTUAL.length+', reading '+READ.length+')';$('planHard').textContent=hard+', plus the '+ACTUAL.length+' actual';})();
+
+/* ---------- init ---------- */
+SETS.forEach(buildSet);
+stats();
+})();
+
+</script>
+</body>
+</html>

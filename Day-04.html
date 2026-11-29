@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>CEnT-S Day 04 · Functions and data tables</title>
+<script>
+/* apply saved theme before paint (no flash) */
+(function(){try{var t=localStorage.getItem('cents_theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();
+</script>
+<style>
+:root{
+  --bg:#eef1f7; --grid:rgba(31,58,122,.07); --card:#ffffff; --card2:#f6f8fc; --ink:#13203d; --mute:#58637d;
+  --line:#d5dbea; --maths:#2556c4; --maths-soft:#e4ecff; --reason:#7a3db0; --reason-soft:#f0e6fb;
+  --read:#0b7a6e; --read-soft:#dcf5f1; --ok:#177a45; --ok-soft:#dcf4e6; --bad:#b3302f; --bad-soft:#fbe3e2;
+  --warn:#8a5a00; --warn-soft:#fff1cf; --shadow:0 1px 2px rgba(19,32,61,.06),0 6px 18px rgba(19,32,61,.05);
+  --serif:'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif;
+  --sans:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0c1220; --grid:rgba(140,170,255,.07); --card:#151e33; --card2:#1a2540; --ink:#e8edf8; --mute:#9aa7c4;
+    --line:#2a3757; --maths:#8aaeff; --maths-soft:#1c2c55; --reason:#c9a2ff; --reason-soft:#2c1f45;
+    --read:#4fd6c4; --read-soft:#10332f; --ok:#5fd68f; --ok-soft:#133622; --bad:#ff8a86; --bad-soft:#40201f;
+    --warn:#ffd27a; --warn-soft:#3a2d0e; --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.25);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0c1220; --grid:rgba(140,170,255,.07); --card:#151e33; --card2:#1a2540; --ink:#e8edf8; --mute:#9aa7c4;
+  --line:#2a3757; --maths:#8aaeff; --maths-soft:#1c2c55; --reason:#c9a2ff; --reason-soft:#2c1f45;
+  --read:#4fd6c4; --read-soft:#10332f; --ok:#5fd68f; --ok-soft:#133622; --bad:#ff8a86; --bad-soft:#40201f;
+  --warn:#ffd27a; --warn-soft:#3a2d0e; --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--sans);-webkit-text-size-adjust:100%}
+a{color:var(--maths)}
+:focus-visible{outline:3px solid var(--maths);outline-offset:2px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+
+/* top bar */
+.bar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar-in{max-width:1000px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:10px}
+.bar-in nav{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none}
+.bar-in nav::-webkit-scrollbar{display:none}
+.bar-in nav a{white-space:nowrap;text-decoration:none;color:var(--mute);font-size:14px;padding:6px 10px;border-radius:8px}
+.bar-in nav a:hover{background:var(--card2);color:var(--ink)}
+.home{display:inline-flex;align-items:center;gap:5px;font:600 13px var(--sans);text-decoration:none;color:var(--ink);background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;white-space:nowrap;flex:none;transition:border-color .15s,background .15s,color .15s}
+.home:hover{border-color:var(--maths);background:var(--maths-soft);color:var(--maths)}
+.tbtn{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:999px;padding:6px 12px;font:600 13px var(--sans);cursor:pointer;white-space:nowrap;flex:none}
+.prog{height:4px;background:var(--line)}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--maths),var(--reason),var(--read));transition:width .4s}
+
+/* hero */
+.hero{background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;border-bottom:1px solid var(--line)}
+.hero-in{max-width:1000px;margin:0 auto;padding:44px 16px 34px;display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:end}
+.dnum{font:800 clamp(88px,18vw,168px)/0.8 var(--serif);color:var(--maths);letter-spacing:-4px;margin:0}
+.dnum small{display:block;font:600 15px var(--sans);letter-spacing:0;color:var(--mute);margin-bottom:10px}
+.hero h1{font:700 clamp(26px,4.4vw,40px)/1.15 var(--serif);margin:0 0 10px}
+.hero p{margin:0 0 14px;color:var(--mute);max-width:60ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:13px;font-weight:600;padding:4px 11px;border-radius:999px;border:1px solid transparent}
+.c-m{background:var(--maths-soft);color:var(--maths)} .c-r{background:var(--reason-soft);color:var(--reason)} .c-e{background:var(--read-soft);color:var(--read)} .c-n{background:var(--card2);color:var(--mute);border-color:var(--line)}
+@media(max-width:640px){.hero-in{grid-template-columns:1fr;gap:12px}}
+
+main{max-width:1000px;margin:0 auto;padding:22px 16px 80px}
+section{margin:36px 0}
+h2{font:700 clamp(22px,3.4vw,30px)/1.2 var(--serif);margin:0 0 6px}
+h3{font:700 19px/1.3 var(--serif);margin:26px 0 8px}
+h4{font:700 15px var(--sans);margin:16px 0 6px}
+.sub{color:var(--mute);margin:0 0 16px}
+.sec-m h2{color:var(--maths)} .sec-r h2{color:var(--reason)} .sec-e h2{color:var(--read)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow);margin:14px 0}
+.card.flat{box-shadow:none;background:var(--card2)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px}
+.note,.trap,.tip{border-left:5px solid;border-radius:10px;padding:12px 16px;margin:14px 0}
+.note{background:var(--maths-soft);border-color:var(--maths)}
+.trap{background:var(--bad-soft);border-color:var(--bad)}
+.tip{background:var(--ok-soft);border-color:var(--ok)}
+.note b:first-child,.trap b:first-child,.tip b:first-child{display:block;margin-bottom:2px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--card2);font-weight:700}
+tr:last-child td{border-bottom:0}
+code,.m{font-family:var(--mono);font-size:.93em;background:var(--card2);padding:1px 6px;border-radius:5px;border:1px solid var(--line)}
+.eq{font:italic 1.1em var(--serif);text-align:center;margin:10px 0;padding:10px;background:var(--card2);border-radius:10px}
+ul,ol{padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+
+/* worked examples */
+.ex{border:1px solid var(--line);border-radius:14px;background:var(--card);margin:14px 0;overflow:hidden}
+.ex>.exh{padding:12px 18px;background:var(--card2);font-weight:700;border-bottom:1px solid var(--line)}
+.ex>.exb{padding:14px 18px}
+.step{display:grid;grid-template-columns:28px 1fr;gap:10px;margin:8px 0}
+.step i{font-style:normal;font-weight:700;width:24px;height:24px;border-radius:50%;background:var(--maths);color:var(--card);display:grid;place-items:center;font-size:13px}
+.sec-r .step i{background:var(--reason)}
+
+/* tools */
+.tool{display:grid;gap:10px}
+.tool label{font-weight:600;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input[type=text],input[type=number]{font:16px var(--mono);padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);min-width:0;flex:1 1 160px}
+.btn{border:0;border-radius:9px;padding:9px 16px;font:600 15px var(--sans);cursor:pointer;background:var(--maths);color:var(--card)}
+.btn.sec{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
+.btn.r{background:var(--reason)} .btn.e{background:var(--read)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.out{margin-top:6px;font-size:15px}
+.out table{margin-top:6px}
+.yes{color:var(--ok);font-weight:700}.no{color:var(--bad);font-weight:700}
+svg text{fill:currentColor;font-family:var(--sans)}
+.svgbox{display:grid;place-items:center;padding:6px}
+
+/* questions */
+.qh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+.stat{font-size:14px;color:var(--mute)}
+.lvl{display:flex;align-items:center;gap:10px;margin:22px 0 6px;font:700 17px var(--serif)}
+.lvl span{font:600 12px var(--sans);padding:3px 10px;border-radius:999px;background:var(--card2);color:var(--mute);border:1px solid var(--line)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:12px 0;box-shadow:var(--shadow)}
+.q .qt{display:flex;gap:10px;align-items:flex-start;font-size:16.5px}
+.q .qid{flex:none;font:700 13px var(--mono);padding:3px 8px;border-radius:7px;background:var(--maths-soft);color:var(--maths);margin-top:2px}
+.sec-r .q .qid{background:var(--reason-soft);color:var(--reason)} .sec-e .q .qid{background:var(--read-soft);color:var(--read)}
+.opts{display:grid;gap:8px;margin:12px 0 0}
+.opt{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:center;text-align:left;width:100%;font:15.5px var(--sans);color:var(--ink);background:var(--card2);border:1.5px solid var(--line);border-radius:11px;padding:9px 12px;cursor:pointer;transition:border-color .15s,background .15s}
+.opt:hover:not(:disabled){border-color:var(--maths)}
+.opt b{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 13px var(--sans);background:var(--card);border:1.5px solid var(--line)}
+.opt.sel{border-color:var(--maths);background:var(--maths-soft)} .opt.sel b{background:var(--maths);color:var(--card);border-color:var(--maths)}
+.opt.ok{border-color:var(--ok);background:var(--ok-soft)} .opt.ok b{background:var(--ok);color:var(--card);border-color:var(--ok)}
+.opt.bad{border-color:var(--bad);background:var(--bad-soft)} .opt.bad b{background:var(--bad);color:var(--card);border-color:var(--bad)}
+.opt:disabled{cursor:default}
+.fb{display:none;margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--card2);border:1px solid var(--line);font-size:15px}
+.fb.show{display:block}
+.fb .v{font-weight:700;margin-bottom:4px}
+.fb .v.ok{color:var(--ok)} .fb .v.bad{color:var(--bad)}
+.passage{background:var(--read-soft);border:1px solid var(--line);border-radius:14px;padding:18px 20px;font:17px/1.75 var(--serif);margin:12px 0}
+
+/* timed */
+.timer{font:700 28px var(--mono);padding:6px 14px;border-radius:12px;background:var(--card2);border:1px solid var(--line)}
+.timer.low{color:var(--bad);border-color:var(--bad)}
+.result{display:none;background:var(--card);border:2px solid var(--maths);border-radius:14px;padding:18px 20px;margin:14px 0}
+.result.show{display:block}
+.big{font:800 44px/1 var(--serif);color:var(--maths)}
+
+/* checklist & mistakes */
+.chk{display:grid;gap:8px}
+.chk label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.chk input{width:20px;height:20px;margin-top:2px;accent-color:var(--maths)}
+.mist{list-style:none;padding:0}
+.mist li{padding:10px 12px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--bad);border-radius:10px;margin:8px 0;font-size:15px}
+.pager{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;margin-top:40px}
+.pager a{display:block;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);text-decoration:none;color:var(--ink);font-weight:600}
+.pager a small{display:block;color:var(--mute);font-weight:400}
+.pager a.dis{opacity:.45;pointer-events:none}
+.pager a:nth-child(3){text-align:right}
+.pager a.mid{text-align:center;align-self:stretch;display:grid;place-items:center}
+@media(max-width:640px){.pager{grid-template-columns:1fr}.pager a:nth-child(3){text-align:left}}
+footer{color:var(--mute);font-size:13px;margin-top:30px;border-top:1px solid var(--line);padding-top:14px}
+
+/* day 2 additions */
+.ladder{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.rung{border-radius:12px;padding:10px 12px;border:1.5px solid var(--line);background:var(--card2)}
+.rung b{display:block;font-family:var(--serif);font-size:16px}
+.rung span{font-size:13.5px;color:var(--mute)}
+.rung.l1{border-left:6px solid var(--read)} .rung.l2{border-left:6px solid var(--maths)} .rung.l3{border-left:6px solid var(--reason)} .rung.l4{border-left:6px solid var(--bad);background:var(--bad-soft)}
+select{font:15.5px var(--sans);padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);width:100%;min-width:0;max-width:100%}
+input[type=range]{width:100%;accent-color:var(--maths)}
+
+/* day 4 additions: side checklist, actual questions, tables */
+.wrap{max-width:1320px;margin:0 auto;padding:0 16px;display:grid;grid-template-columns:minmax(0,1fr) 272px;gap:28px;align-items:start}
+.wrap main{max-width:none;margin:0;padding:22px 0 80px}
+.side{position:sticky;top:62px;align-self:start;padding-top:22px}
+.side-in{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;box-shadow:var(--shadow);max-height:calc(100vh - 84px);overflow:auto}
+.side-h{display:flex;justify-content:space-between;align-items:center;font:700 17px var(--serif)}
+.side-x{display:none}
+.side-prog{height:6px;background:var(--line);border-radius:6px;margin:10px 0 6px;overflow:hidden}
+.side-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--maths),var(--reason),var(--read));transition:width .4s}
+.side-list{list-style:none;margin:8px 0 0;padding:0}
+.side-list li{display:flex;align-items:center;gap:8px;padding:6px 6px;border-radius:8px;font-size:14px}
+.side-list li.now{background:var(--maths-soft)}
+.side-list a{color:var(--ink);text-decoration:none;flex:1}
+.side-list a:hover{text-decoration:underline}
+.side-list small{color:var(--mute);font-size:12px;white-space:nowrap}
+.sk input{width:18px;height:18px;accent-color:var(--ok);margin:0;cursor:pointer}
+.side-fab{display:none}
+@media(max-width:1099px){
+  .wrap{display:block}
+  .side{position:fixed;top:0;right:0;bottom:0;width:min(330px,88vw);z-index:40;padding:0;transform:translateX(105%);transition:transform .25s}
+  .side.open{transform:none;box-shadow:-10px 0 40px rgba(0,0,0,.35)}
+  .side-in{height:100%;max-height:none;border-radius:0;overflow:auto}
+  .side-x{display:inline-block;border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:8px;padding:4px 10px;font:600 13px var(--sans);cursor:pointer}
+  .side-fab{display:block;position:fixed;right:14px;bottom:14px;z-index:30;border:0;border-radius:999px;padding:11px 16px;background:var(--maths);color:var(--card);font:700 14px var(--sans);box-shadow:var(--shadow);cursor:pointer}
+}
+.qtx{min-width:0;overflow-x:auto}
+.dt{width:auto;margin:8px 0;font-size:14px;border:1px solid var(--line)}
+.dt th,.dt td{padding:5px 11px;border:1px solid var(--line)}
+.abadge{display:inline-block;font:700 12px var(--sans);letter-spacing:.05em;background:#a9701a;color:#fff;padding:2px 9px;border-radius:999px;vertical-align:middle}
+.q.actual{border-color:#a9701a;border-left:6px solid #a9701a}
+.srcline{font-size:13px;color:var(--mute);margin-bottom:8px}
+.warn{background:var(--warn-soft);border-left:5px solid var(--warn);border-radius:10px;padding:12px 16px;margin:12px 0}
+.endbar{border:2px solid var(--maths)}
+.no{color:var(--bad);font-weight:700}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="bar-in">
+    <a class="home" href="index.html" aria-label="Back to Home">&larr; Back to Home</a>
+    <nav aria-label="Sections">
+      <a href="#plan">Plan</a><a href="#mlesson">Functions</a><a href="#mprac">Maths practice</a>
+      <a href="#actual">Actual questions</a><a href="#dlesson">Data lesson</a><a href="#dprac">Data practice</a>
+      <a href="#read">Reading</a><a href="#timed">Timed test</a><a href="#rev">Revision</a>
+    </nav>
+    <button class="tbtn" id="themeBtn" type="button" aria-label="Switch light or dark theme">Theme</button>
+  </div>
+  <div class="prog" aria-hidden="true"><i id="progBar"></i></div>
+</div>
+
+<header class="hero">
+  <div class="hero-in">
+    <p class="dnum"><small>Day</small>04</p>
+    <div>
+      <h1>Functions, and reading data tables</h1>
+      <p>Today you learn to treat a function as a machine you can compose, reverse, shift and test for symmetry, and to read tables the way the exam does: with the denominators, the ranking rules and the traps in view. This is the first day with real exam questions inside, clearly marked.</p>
+      <div class="chips">
+        <span class="chip c-m">Mathematics · Functions</span>
+        <span class="chip c-r">Reasoning · Data and tables</span>
+        <span class="chip c-e">Reading · claims from data</span>
+        <span class="chip c-n">About 4 h 40 min</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+<main>
+
+<!-- ============ PLAN ============ -->
+<section id="plan">
+  <h2>Today’s plan and objectives</h2>
+  <p class="sub">Official CISIA headings covered today, from the CEnT-S syllabus page.</p>
+  <div class="grid2">
+    <div class="card">
+      <h4>By the end of today you can</h4>
+      <ul>
+        <li>find the domain and range of a function, and evaluate compositions such as (f∘g)(x);</li>
+        <li>find an inverse and use identities like f⁻¹(f(x)) = x, including on the unknown-function questions;</li>
+        <li>read any transformation of a graph (shifts, stretches, reflections) in the correct order;</li>
+        <li>use monotonicity, even/odd symmetry and asymptotes as quick filters on answer options;</li>
+        <li>count solutions by picturing the graph (“how many points does y = k meet…”);</li>
+        <li>read a data table: percentages against percentage points, weighted averages, ranking rules, subgroup effects.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Syllabus coverage</h4>
+      <div class="tw"><table>
+        <tr><th>Section</th><th>Official topic covered</th></tr>
+        <tr><td>Mathematics</td><td>Functions: domain, composition, inverse, graph transformations, monotonicity, parity, quadratic, absolute value, rational and exponential function graphs</td></tr>
+        <tr><td>Reasoning</td><td>Interpretation and manipulation of data: tables, rankings, percentages, weighted averages, rates, index numbers</td></tr>
+        <tr><td>Reading</td><td>Evaluating claims made from data (purpose, inference, strengthening)</td></tr>
+      </table></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h4>Difficulty ladder and workload</h4>
+    <div class="ladder">
+      <div class="rung l1"><b>Level 1</b><span>Warm-up. One rule, one step.</span></div>
+      <div class="rung l2"><b>Level 2</b><span>Core. Matches real-exam difficulty.</span></div>
+      <div class="rung l3"><b>Level 3</b><span>Exam-hard. Two ideas combined.</span></div>
+      <div class="rung l4"><b>Level 4 · peak</b><span>Harder than the real exam on purpose.</span></div>
+    </div>
+    <div class="tw" style="margin-top:12px"><table>
+      <tr><th>Day</th><th>Practice questions</th><th>Hard (Level 3 and 4)</th><th>Timed test</th></tr>
+      <tr><td>Day 01</td><td>23</td><td>7</td><td>8 q · 16 min</td></tr>
+      <tr><td>Day 02</td><td>36</td><td>17</td><td>10 q · 20 min</td></tr>
+      <tr><td>Day 03</td><td>38</td><td>17</td><td>12 q · 24 min</td></tr>
+      <tr><td><b>Day 04 (today)</b></td><td><b>60 (33 maths, 17 data, 6 actual, 4 reading)</b></td><td><b>35, plus the 6 actual</b></td><td><b>14 q · 28 min</b></td></tr>
+    </table></div>
+    <p class="stat">Hard questions double today (17 → 35). The Level 4 questions need two or three ideas together, so if you solve them, the real functions questions will feel short.</p>
+  </div>
+
+  <div class="card flat">
+    <h4>Time plan (about 4 h 40 min)</h4>
+    <div class="tw"><table>
+      <tr><th>Block</th><th>Minutes</th><th>What to do</th></tr>
+      <tr><td>Functions lesson, labs, worked examples</td><td>60</td><td>Re-do every example on paper without looking</td></tr>
+      <tr><td>Maths practice (33 questions)</td><td>75</td><td>Paper first, then tap your answer</td></tr>
+      <tr><td>Actual exam questions (6)</td><td>15</td><td>Solve with a timer: 2 minutes each</td></tr>
+      <tr><td>Data lesson and examples</td><td>25</td><td>Learn the six table traps</td></tr>
+      <tr><td>Data practice (17 questions)</td><td>40</td><td>Same method</td></tr>
+      <tr><td>Reading drill (4)</td><td>15</td><td>One passage</td></tr>
+      <tr><td>Timed test (14 questions)</td><td>28</td><td>Real scoring: +1, 0, −0.25</td></tr>
+      <tr><td>Error review</td><td>20</td><td>Re-do every wrong answer from scratch</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<!-- ============ MATHS LESSON ============ -->
+<section id="mlesson" class="sec-m">
+  <h2>Mathematics lesson: Functions</h2>
+  <p class="sub">Six tools. The checklist panel on the side jumps you to each part and remembers what you finished.</p>
+
+  <h3>1. What a function is: domain, range, evaluation</h3>
+  <div class="card">
+    <ul>
+      <li>A function gives <b>exactly one output</b> for each input in its <b>domain</b>. The set of outputs is the <b>range</b>.</li>
+      <li><b>Natural domain rules:</b> denominator ≠ 0; whatever sits under an even root ≥ 0; the argument of a logarithm &gt; 0.</li>
+      <li>Evaluate by substitution: if f(x) = x² − 2x then f(a + 1) = (a + 1)² − 2(a + 1) = a² − 1. Substitute the <i>whole expression</i> in brackets.</li>
+      <li><b>Range of a quadratic:</b> find the vertex at x = −b/(2a). If a &gt; 0 the range is [vertex value, ∞); if a &lt; 0 it is (−∞, vertex value].</li>
+    </ul>
+    <div class="trap"><b>Trap</b>For f(x) = √(x − 3)/(x − 5) you need <i>both</i> x ≥ 3 and x ≠ 5. A real exam option always offers “x ≥ 3” alone.</div>
+  </div>
+
+  <h3>2. Composition and inverse</h3>
+  <div class="card">
+    <div class="eq">(f∘g)(x) = f(g(x)) &nbsp;·&nbsp; apply g first, then f</div>
+    <ul>
+      <li>Domain of f∘g: x must be in the domain of g, <i>and</i> g(x) must be in the domain of f.</li>
+      <li><b>Inverse:</b> f⁻¹ undoes f. Write y = f(x), solve for x, then swap names. Only <b>strictly monotonic</b> (one-to-one) functions have an inverse on their whole domain.</li>
+      <li>Always: f⁻¹(f(x)) = x and f(f⁻¹(y)) = y. The domain of f⁻¹ is the range of f.</li>
+      <li><b>Unknown-function questions</b> (very common in the real exam): never look for a formula. Rewrite the given expression so that f⁻¹ cancels f. If g(x) = f(x + 2) then g(2) = f(4), so f⁻¹(g(2)) = <b>4</b>.</li>
+      <li>The inverse of a composition reverses the order: (f∘g)⁻¹ = g⁻¹∘f⁻¹.</li>
+      <li>The graph of f⁻¹ is the graph of f reflected in the line y = x.</li>
+    </ul>
+    <div class="trap"><b>Trap</b>f⁻¹(x) is <u>not</u> 1/f(x). And f(g(x)) ≠ g(f(x)) in general: test with simple numbers.</div>
+  </div>
+
+  <h3>3. Transformations of graphs</h3>
+  <div class="tw"><table>
+    <tr><th>Change</th><th>What happens to the graph of y = f(x)</th></tr>
+    <tr><td>f(x) + a</td><td>up by a</td></tr>
+    <tr><td>f(x − a)</td><td><b>right</b> by a (inside moves the opposite way)</td></tr>
+    <tr><td>f(x + a)</td><td><b>left</b> by a</td></tr>
+    <tr><td>−f(x)</td><td>reflected in the x-axis</td></tr>
+    <tr><td>f(−x)</td><td>reflected in the y-axis</td></tr>
+    <tr><td>c·f(x)</td><td>stretched vertically by c</td></tr>
+    <tr><td>f(cx)</td><td>squeezed horizontally by c (so the point at x moves to x/c)</td></tr>
+  </table></div>
+  <div class="card">
+    <p><b>Order matters when you combine changes.</b> A point (p, q) on y = f(x) moves to (p + h, q + k) on y = f(x − h) + k. “Reflect in the y-axis, then shift right by 2” gives f(−(x − 2)) = f(2 − x), <u>not</u> f(−x − 2).</p>
+    <p>Follow one point: (p, q) → (−p, q) after reflecting → (−p + 2, q) after shifting. And f(2 − x) at x = 2 − p gives f(p) = q ✓.</p>
+  </div>
+
+  <h3>4. Properties that filter answer options quickly</h3>
+  <div class="card">
+    <ul>
+      <li><b>Strictly increasing</b> on an interval: a &lt; b ⇒ f(a) &lt; f(b). A function can be increasing on its domain even if the domain is small (√(ln x) is defined only for x ≥ 1, and increases there).</li>
+      <li><b>Even</b> f(−x) = f(x): mirror in the y-axis (x², |x|). <b>Odd</b> f(−x) = −f(x): symmetric about the origin (x³, 1/x).</li>
+      <li>Products and compositions: odd × odd = even; odd × even = odd; f∘g is even if g is even; odd∘odd is odd.</li>
+      <li><b>Absolute value:</b> |f(x)| reflects the negative part of the graph upward. <b>Rational</b> y = (ax + b)/(cx + d): vertical asymptote x = −d/c, horizontal asymptote y = a/c.</li>
+      <li><b>Exponential</b> y = a^x (a &gt; 1) is always increasing, always positive, and passes through (0, 1). Day 5 covers exponentials and logs in depth.</li>
+    </ul>
+  </div>
+
+  <h3>5. Counting solutions with a graph</h3>
+  <div class="card">
+    <ul>
+      <li>Solutions of f(x) = k are the points where the horizontal line y = k meets the graph. Sketch the graph, then slide the line.</li>
+      <li>For y = |x² − 4|: a “W” shape with minimum 0 at x = ±2 and a local peak 4 at x = 0. So y = k meets it: 2 times (k = 0), 4 times (0 &lt; k &lt; 4), 3 times (k = 4), 2 times (k &gt; 4).</li>
+      <li>Nested equations: f(f(x)) = c means f(x) must equal one of the values u with f(u) = c. Solve for u first, then solve f(x) = u for each u.</li>
+    </ul>
+  </div>
+
+  <h3>6. Functional equations</h3>
+  <div class="card">
+    <p>When a rule is given for <i>all</i> x, substitute special values or replace x by a related expression, then solve the resulting equations together.</p>
+    <p>Example: f(x) + 2f(1/x) = 3x. Replace x by 1/x to get f(1/x) + 2f(x) = 3/x. Solve the two as a system for f(x).</p>
+  </div>
+
+  <h3>Two labs</h3>
+  <div class="grid2">
+    <div class="card tool">
+      <h4>Lab 1: transform a graph</h4>
+      <div class="row"><select id="trF" aria-label="Base function"></select></div>
+      <label for="trA">stretch a = <span id="trAv">1</span></label><input id="trA" type="range" min="-3" max="3" step="0.5" value="1">
+      <label for="trH">shift right h = <span id="trHv">0</span></label><input id="trH" type="range" min="-5" max="5" step="0.5" value="0">
+      <label for="trK">shift up k = <span id="trKv">0</span></label><input id="trK" type="range" min="-5" max="5" step="0.5" value="0">
+      <div class="svgbox"><svg id="trSvg" viewBox="0 0 360 260" width="100%" style="max-width:360px" role="img" aria-label="Graph and its transformation"></svg></div>
+      <div class="out" id="trOut"></div>
+    </div>
+    <div class="card tool">
+      <h4>Lab 2: composition and inverse</h4>
+      <div class="row"><select id="cpF" aria-label="Function f"></select><select id="cpG" aria-label="Function g"></select></div>
+      <label for="cpX">input x</label><input id="cpX" type="number" value="2" step="0.5">
+      <div class="out" id="cpOut"></div>
+      <p class="stat">Compare f(g(x)) with g(f(x)): they usually differ. An inverse pair (for example 2x + 1 and (x − 1)/2) makes f(g(x)) = x.</p>
+    </div>
+  </div>
+
+  <h3 id="mex">Worked examples</h3>
+  <div class="ex"><div class="exh">Example 1 · Composition and solving</div><div class="exb">
+    <p>f(x) = x² − 2x and g(x) = x + 1. Solve (f∘g)(x) = 3.</p>
+    <div class="step"><i>1</i><div>(f∘g)(x) = f(x + 1) = (x + 1)² − 2(x + 1) = x² + 2x + 1 − 2x − 2 = x² − 1.</div></div>
+    <div class="step"><i>2</i><div>x² − 1 = 3 → x² = 4 → <b>x = 2 or x = −2</b>.</div></div>
+  </div></div>
+
+  <div class="ex"><div class="exh">Example 2 · An inverse, and its domain</div><div class="exb">
+    <p>f(x) = (2x + 1)/(x − 3). Find f⁻¹(x).</p>
+    <div class="step"><i>1</i><div>Put y = (2x + 1)/(x − 3). Then y(x − 3) = 2x + 1, so xy − 3y = 2x + 1.</div></div>
+    <div class="step"><i>2</i><div>Collect x: x(y − 2) = 3y + 1, so x = (3y + 1)/(y − 2).</div></div>
+    <div class="step"><i>3</i><div>Swap names: <b>f⁻¹(x) = (3x + 1)/(x − 2)</b>. Check: f(f⁻¹(x)) should return x. Note f never takes the value 2, which is why f⁻¹ excludes x = 2.</div></div>
+  </div></div>
+
+  <div class="ex"><div class="exh">Example 3 · Transformation order</div><div class="exb">
+    <p>The point (2, 5) is on y = f(x). Which point is on y = f(x − 3) + 1?</p>
+    <div class="step"><i>1</i><div>Inside f(x − 3): the graph moves right by 3, so x goes from 2 to 5.</div></div>
+    <div class="step"><i>2</i><div>The “+ 1” outside moves it up by 1: y goes from 5 to 6.</div></div>
+    <div class="step"><i>3</i><div>The point is <b>(5, 6)</b>. Check: f(5 − 3) + 1 = f(2) + 1 = 6 ✓.</div></div>
+  </div></div>
+
+  <div class="ex"><div class="exh">Example 4 · A functional equation</div><div class="exb">
+    <p>f(x) + 2f(1/x) = 3x for all x ≠ 0. Find f(2).</p>
+    <div class="step"><i>1</i><div>x = 2: f(2) + 2f(1/2) = 6.</div></div>
+    <div class="step"><i>2</i><div>x = 1/2: f(1/2) + 2f(2) = 3/2.</div></div>
+    <div class="step"><i>3</i><div>From the second, f(1/2) = 3/2 − 2f(2). Substitute: f(2) + 3 − 4f(2) = 6, so −3f(2) = 3 and <b>f(2) = −1</b>.</div></div>
+  </div></div>
+</section>
+
+<!-- ============ MATHS PRACTICE ============ -->
+<section id="mprac" class="sec-m">
+  <h2>Mathematics practice: 33 questions in four levels</h2>
+  <p class="sub">Paper first, then tap your answer. 22 of these are Level 3 or 4. Level 4 is harder than the real exam.</p>
+  <div class="qh"><span class="stat" id="mStat"></span><button class="btn sec" id="mReset" type="button">Reset this set</button></div>
+  <div id="mBox"></div>
+</section>
+
+<!-- ============ ACTUAL QUESTIONS ============ -->
+<section id="actual" class="sec-m" data-private="true">
+  <h2>Actual exam questions <span class="abadge">ACTUAL</span></h2>
+  <p class="sub">Six questions taken from the real-exam material in your own files. Each shows its source so you can check the wording against the original page. Solve each in two minutes before tapping.</p>
+  <div class="warn"><b>Private study only.</b> CISIA states that exam questions may not be reproduced or circulated, and the Otranto file carries a copyright notice. Keep this page off the public internet: delete this whole <code>&lt;section id="actual"&gt;</code> before deploying, or password-protect the project.</div>
+  <div class="note"><b>How reliable are these labels?</b>I can only confirm what your files show: the source file, the page and the question number. I cannot confirm with CISIA that they are authentic. Answers and explanations are my own, solved independently, not copied from any key. Where the file shows a marked option, I note whether it agrees.</div>
+  <div class="qh"><span class="stat" id="xStat"></span><button class="btn sec" id="xReset" type="button">Reset this set</button></div>
+  <div id="xBox"></div>
+</section>
+
+<!-- ============ DATA LESSON ============ -->
+<section id="dlesson" class="sec-r">
+  <h2>Reasoning lesson: Data and tables</h2>
+  <p class="sub">The exam rewards the candidate who reads the table before the options. Six traps cover most of the section.</p>
+
+  <h3>1. Read before you compute</h3>
+  <div class="card">
+    <ul>
+      <li>Circle <b>units</b> (thousands? percent? per capita?), <b>time periods</b> (cumulative or per period?) and the <b>base</b> of every percentage.</li>
+      <li>Decide what the question compares: <i>numbers</i>, <i>shares</i>, or <i>changes</i>. The options usually differ on exactly this.</li>
+    </ul>
+  </div>
+
+  <h3>2. Percentages, percentage points, successive changes</h3>
+  <div class="card">
+    <ul>
+      <li>Percentage change = (new − old)/old × 100. The base is always the old value.</li>
+      <li><b>Percentage points</b> are differences between percentages: 5% → 6% is +1 point but +20% relative.</li>
+      <li>Successive changes multiply. After a 10% rise each year for three years the factor is 1.1³ = 1.331, a 33.1% rise, not 30%.</li>
+      <li>Largest <i>absolute</i> change and largest <i>percentage</i> change often occur in different periods.</li>
+    </ul>
+  </div>
+
+  <h3>3. Averages</h3>
+  <div class="card">
+    <ul>
+      <li><b>Weighted average:</b> multiply each group’s mean by its size, add, divide by total size. The simple average of the means is wrong unless the groups are equal.</li>
+      <li><b>Average speed</b> = total distance ÷ total time (not the average of speeds): 120 km at 60 km/h and 120 km at 120 km/h take 3 h for 240 km, an average of 80 km/h.</li>
+      <li><b>Mean vs median:</b> an extreme value drags the mean, not the median.</li>
+    </ul>
+  </div>
+
+  <h3>4. Rankings with rules</h3>
+  <div class="card">
+    <ul>
+      <li><b>Lexicographic ranking</b> (gold first, then silver, then bronze): compare the first criterion, and look at the next only for ties.</li>
+      <li><b>Points ranking</b> (for example 3 · 2 · 1): compute each total and sort.</li>
+      <li>The same data can give different orders under the two systems. The real exam asks exactly this: <i>where is country X under each system?</i> Compute all totals; do not guess from the gold column.</li>
+    </ul>
+  </div>
+
+  <h3>5. Subgroups and Simpson’s paradox</h3>
+  <div class="card">
+    <p>A group can do better in <b>every</b> subgroup and still do worse overall, when the groups have different mixes of easy and hard cases. Always ask: <i>how many cases were in each subgroup?</i></p>
+  </div>
+
+  <h3>6. Index numbers and “real” values</h3>
+  <div class="card">
+    <p>To compare a salary with prices, divide the salary index by the price index. A 25% salary rise against a 33.1% price rise is a <i>fall</i> in real terms: 1.25/1.331 ≈ 0.94.</p>
+    <div class="trap"><b>Trap</b>Cumulative columns hide the period: if cumulative rainfall goes 10 → 10 the rainfall that day was 0. Subtract consecutive entries before comparing.</div>
+  </div>
+
+  <h3 id="dex">Worked examples</h3>
+  <div class="ex"><div class="exh">Example 1 · Two ranking systems</div><div class="exb">
+    <p>Country X: 4 gold, 6 silver, 2 bronze. Country Y: 4 gold, 5 silver, 9 bronze. Country Z: 3 gold, 10 silver, 0 bronze. Rank them (a) by gold, then silver, then bronze; (b) by 3·gold + 2·silver + 1·bronze.</p>
+    <div class="step"><i>1</i><div>(a) X and Y tie on gold (4); X has more silver (6 vs 5): X, Y, then Z (3 gold).</div></div>
+    <div class="step"><i>2</i><div>(b) X: 12 + 12 + 2 = 26. Y: 12 + 10 + 9 = 31. Z: 9 + 20 + 0 = 29. Order: Y, Z, X.</div></div>
+    <div class="step"><i>3</i><div>X is first in (a) and last in (b). Never assume the orders agree.</div></div>
+  </div></div>
+  <div class="ex"><div class="exh">Example 2 · Weighted average</div><div class="exb">
+    <p>Class A: 10 students, mean 80. Class B: 40 students, mean 60. Mean of all 50 students?</p>
+    <div class="step"><i>1</i><div>Total = 10 × 80 + 40 × 60 = 800 + 2400 = 3200.</div></div>
+    <div class="step"><i>2</i><div>Mean = 3200/50 = <b>64</b>, not (80 + 60)/2 = 70.</div></div>
+  </div></div>
+  <div class="ex"><div class="exh">Example 3 · Share, not count</div><div class="exb">
+    <p>Sample 1: 1000 people, 80 cyclists. Sample 2: 4000 people, 240 cyclists. Did cycling become more or less common?</p>
+    <div class="step"><i>1</i><div>Counts rose from 80 to 240, but the samples differ in size.</div></div>
+    <div class="step"><i>2</i><div>Shares: 80/1000 = 8% and 240/4000 = 6%. Cycling was <b>less common</b> in the second sample.</div></div>
+  </div></div>
+</section>
+
+<!-- ============ DATA PRACTICE ============ -->
+<section id="dprac" class="sec-r">
+  <h2>Data practice: 17 questions in four levels</h2>
+  <p class="sub">Eleven of these are Level 3 or 4. Read the table first; the question second.</p>
+  <div class="qh"><span class="stat" id="dStat"></span><button class="btn sec r" id="dReset" type="button">Reset this set</button></div>
+  <div id="dBox"></div>
+</section>
+
+<!-- ============ READING ============ -->
+<section id="read" class="sec-e">
+  <h2>Reading drill: claims from data</h2>
+  <p class="sub">Method: separate what the data show from what the speaker concludes. Spend about 8 minutes.</p>
+  <div class="qh"><span class="stat" id="eStat"></span><button class="btn sec e" id="eReset" type="button">Reset this set</button></div>
+  <div id="eBox"></div>
+</section>
+
+<!-- ============ TIMED ============ -->
+<section id="timed">
+  <h2>Timed test: 14 questions, 28 minutes</h2>
+  <p class="sub">Two minutes per question. Press <b>Start</b> here, answer all the questions below, then press <b>Submit</b> at the very bottom of the test. Scoring is real: +1 correct, 0 blank, −0.25 wrong. Tap a chosen option again to clear it. Eight maths questions, then six data questions.</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div class="timer" id="tmr" aria-live="off">28:00</div>
+      <div class="row"><button class="btn" id="tStart" type="button">Start test</button><button class="btn sec" id="tReset" type="button">Reset</button></div>
+    </div>
+  </div>
+  <div class="result" id="tRes" role="status"></div>
+  <div id="tBox"></div>
+  <div class="card endbar" id="tEnd">
+    <b>End of test.</b> Check your blanks, then submit. A wrong answer costs 0.25; a blank costs nothing.
+    <div class="row" style="margin-top:10px"><button class="btn" id="tSubmit" type="button" disabled>Submit test</button><span class="stat" id="tHint">Start the test first.</span></div>
+  </div>
+</section>
+
+<!-- ============ REVISION ============ -->
+<section id="rev">
+  <h2>Revision sheet for Day 4</h2>
+  <div class="grid2">
+    <div class="card sec-m">
+      <h4 style="color:var(--maths)">Mathematics</h4>
+      <ul>
+        <li>Domain: denominator ≠ 0, even root ≥ 0, log argument &gt; 0.</li>
+        <li>(f∘g)(x) = f(g(x)): g first. Inverse: solve for x, swap. f⁻¹(f(x)) = x.</li>
+        <li>g(x) = f(x + 2) ⇒ g(2) = f(4). Unknown f: make f⁻¹ cancel f.</li>
+        <li>f(x − h) + k: right h, up k. f(−x): mirror in the y-axis. Combine changes one point at a time.</li>
+        <li>Strictly increasing: a &lt; b ⇒ f(a) &lt; f(b). Even/odd rules for products and compositions.</li>
+        <li>Solutions of f(x) = k: horizontal line meets the graph. f(f(x)) = c: solve for the inner value first.</li>
+        <li>Rational y = (ax + b)/(cx + d): asymptotes x = −d/c, y = a/c.</li>
+      </ul>
+    </div>
+    <div class="card sec-r">
+      <h4 style="color:var(--reason)">Data</h4>
+      <ul>
+        <li>Check units, period, base. Share vs count vs change.</li>
+        <li>Percent change uses the old value as base. Points ≠ percent.</li>
+        <li>Successive changes multiply. Real value = nominal ÷ price index.</li>
+        <li>Weighted mean = Σ(size × mean) ÷ Σ size. Average speed = distance ÷ time.</li>
+        <li>Rankings: lexicographic vs points. Compute every total.</li>
+        <li>Subgroup counts decide Simpson’s paradox.</li>
+        <li>Cumulative columns: subtract consecutive rows.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="trap"><b>Six traps from today</b>① domain with both conditions (root and denominator); ② f⁻¹ confused with 1/f; ③ reflecting and shifting in the wrong order; ④ forgetting the negative branch when counting graph intersections; ⑤ averaging the means without weights; ⑥ comparing counts when the samples differ in size.</div>
+</section>
+
+<!-- ============ MISTAKES ============ -->
+<section id="mist">
+  <h2>Mistakes to review</h2>
+  <ul class="mist" id="mistList"></ul>
+  <p class="stat">Redo each of these on paper tomorrow morning for five minutes. A mistake you can solve cold the next day is fixed.</p>
+  <div class="row"><button class="btn sec" id="wipe" type="button">Clear all my Day 4 answers and checks</button></div>
+</section>
+
+<nav class="pager" aria-label="Day navigation">
+  <a href="Day-03.html"><small>Previous: Day 03</small>Algebra II and Reading I</a>
+  <a class="mid" href="index.html">20-day overview</a>
+  <a href="Day-05.html"><small>Next: Day 05</small>Exponentials, logs and Chemistry 1</a>
+</nav>
+
+<footer>
+  Independent study material, not issued or endorsed by CISIA. Exam structure and syllabus follow the CISIA CEnT-S page: 65 questions, 140 minutes, six sections. Practice questions are original and each answer was checked by independent calculation. Questions marked ACTUAL come from third-party material in the student’s own files; their authenticity is as labelled by those sources.
+</footer>
+</main>
+
+<aside class="side" id="side" aria-label="Day 4 checklist">
+  <div class="side-in">
+    <div class="side-h"><b>Checklist</b><button class="side-x" id="sideX" type="button" aria-label="Close checklist">Close</button></div>
+    <div class="side-prog"><i id="sideBar"></i></div>
+    <div class="stat" id="sideTxt"></div>
+    <ol class="side-list" id="sideList"></ol>
+    <div class="stat" style="margin-top:8px">Tick a topic when you finish it. Click a name to jump to it.</div>
+  </div>
+</aside>
+</div>
+<button class="side-fab" id="sideBtn" type="button" aria-controls="side">Checklist <span id="sideFab"></span></button>
+
+<script>
+(function(){
+'use strict';
+var L='ABCDE',KEY='cents_day04_v1';
+var S={ans:{},chk:{},t:null};
+function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&typeof o==='object'){S.ans=o.ans||{};S.chk=o.chk||{};}}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({ans:S.ans,chk:S.chk}));}catch(e){}}
+load();
+function $(id){return document.getElementById(id);}
+
+/* ---------- theme ---------- */
+var tb=$('themeBtn');
+function curTheme(){var t=document.documentElement.getAttribute('data-theme');if(t)return t;return window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}
+function paintBtn(){tb.textContent=curTheme()==='dark'?'Light mode':'Dark mode';}
+tb.addEventListener('click',function(){var n=curTheme()==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',n);try{localStorage.setItem('cents_theme',n);}catch(e){}paintBtn();});
+paintBtn();
+
+/* ---------- helpers ---------- */
+function T(head,rows){return '<table class="dt"><tr>'+head.map(function(h){return '<th>'+h+'</th>';}).join('')+'</tr>'+rows.map(function(r){return '<tr>'+r.map(function(c){return '<td>'+c+'</td>';}).join('')+'</tr>';}).join('')+'</table>';}
+var SURVEY=T(['Age group','Respondents','Answered yes'],[['Under 30','200','60%'],['30 to 50','300','40%'],['Over 50','500','20%']]);
+
+/* ---------- banks (every answer verified by independent calculation) ---------- */
+var MATHS=[
+ {lv:1,q:'f(x) = 3x − 2 and g(x) = x<sup>2</sup> + 1. What is (g∘f)(1)?',o:['1','2','4','8','10'],a:1,
+  e:'(g∘f)(1) = g(f(1)). f(1) = 3 − 2 = 1, then g(1) = 1 + 1 = <b>2</b>. Option C, 4, is (f∘g)(1) = f(2): the reverse order.'},
+ {lv:1,q:'What is the natural domain of f(x) = √(x − 3)/(x − 5)?',o:['x ≥ 3','x &gt; 3','x ≥ 3 and x ≠ 5','x ≠ 5','x ≥ 5'],a:2,
+  e:'The root needs x − 3 ≥ 0, so x ≥ 3. The denominator needs x ≠ 5. Both conditions: <b>x ≥ 3 and x ≠ 5</b>.'},
+ {lv:1,q:'f(x) = 2x + 3. What is f<sup>−1</sup>(7)?',o:['1','2','3','4','5'],a:1,
+  e:'f⁻¹(7) is the input that gives 7: 2x + 3 = 7 → x = <b>2</b>.'},
+ {lv:1,q:'Which of the following functions is even?',o:['x<sup>3</sup> − x','|x| + x<sup>2</sup>','x<sup>2</sup> + x','2<sup>x</sup>','x<sup>3</sup>'],a:1,
+  e:'Even means f(−x) = f(x). For |x| + x²: |−x| + (−x)² = |x| + x² ✓. x³ − x and x³ are odd; x² + x and 2^x are neither.'},
+ {lv:2,q:'The point (2, 5) lies on y = f(x). Which point lies on y = f(x − 3) + 1?',o:['(−1, 4)','(5, 6)','(−1, 6)','(5, 4)','(2, 6)'],a:1,
+  e:'f(x − 3) moves the graph <i>right</i> by 3: x becomes 5. The + 1 moves it up: y becomes 6. Point <b>(5, 6)</b>. Check: f(5 − 3) + 1 = f(2) + 1 = 6 ✓.'},
+ {lv:2,q:'If f(x) = (2x + 1)/(x − 3), what is f<sup>−1</sup>(x)?',o:['(3x + 1)/(x − 2)','(x − 3)/(2x + 1)','(3x − 1)/(x + 2)','(x + 3)/(x − 2)','(3x + 1)/(x + 2)'],a:0,
+  e:'y = (2x + 1)/(x − 3) → xy − 3y = 2x + 1 → x(y − 2) = 3y + 1 → x = (3y + 1)/(y − 2). Rename: <b>(3x + 1)/(x − 2)</b>.'},
+ {lv:2,q:'What is the range of f(x) = x<sup>2</sup> − 4x + 7?',o:['y ≥ 3','y ≥ 7','y ≥ −3','all real numbers','y ≤ 3'],a:0,
+  e:'Vertex at x = 2: f(2) = 4 − 8 + 7 = 3. The parabola opens upward, so the range is <b>y ≥ 3</b>. (7 is f(0), the y-intercept.)'},
+ {lv:2,q:'For which values of c does |x − 2| + 1 = c have exactly one solution?',o:['c = 0','c = 1','c = 2','c &gt; 1','c ≥ 1'],a:1,
+  e:'|x − 2| = c − 1. One solution only when c − 1 = 0, i.e. <b>c = 1</b> (the vertex of the V). For c &gt; 1 there are two solutions; for c &lt; 1 none.'},
+ {lv:2,q:'f(x) = 2x − 1 and g(x) = x + 3. How many real numbers x satisfy (f∘g)(x) = (g∘f)(x)?',o:['0','1','2','3','infinitely many'],a:0,
+  e:'(f∘g)(x) = 2(x + 3) − 1 = 2x + 5. (g∘f)(x) = (2x − 1) + 3 = 2x + 2. They are never equal: <b>none</b>.'},
+ {lv:2,q:'f(x) = x<sup>2</sup> and g(x) = f(x + 1) − 4. What is the sum of the zeros of g?',o:['−4','−2','0','2','4'],a:1,
+  e:'g(x) = (x + 1)² − 4 = 0 → x + 1 = ±2 → x = 1 or x = −3. Sum <b>−2</b>.'},
+ {lv:2,q:'Which point lies on the graph of y = 2<sup>x−1</sup> + 3?',o:['(0, 4)','(1, 4)','(2, 6)','(3, 5)','(−1, 3.5)'],a:1,
+  e:'At x = 1: 2⁰ + 3 = 4 ✓. The others fail: x = 0 gives 3.5, x = 2 gives 5, x = 3 gives 7, x = −1 gives 3.25. The graph also has horizontal asymptote y = 3.'},
+ {lv:3,q:'f(x) = x<sup>2</sup> − 2x and g(x) = x + 1. What is the product of the solutions of (f∘g)(x) = 3?',o:['−4','−2','0','2','4'],a:0,
+  e:'(f∘g)(x) = (x + 1)² − 2(x + 1) = x² − 1. Then x² − 1 = 3 → x = ±2. Product <b>−4</b>.'},
+ {lv:3,q:'f(x) = x<sup>2</sup> + 2 for x ≥ 0. What is f<sup>−1</sup>(11)?',o:['−3','3','±3','9','√13'],a:1,
+  e:'f(x) = 11 → x² = 9 → x = ±3, but the domain is x ≥ 0, so only <b>3</b>. The restriction is what makes f invertible.'},
+ {lv:3,q:'How many points do the graphs of y = x<sup>2</sup> and y = 2|x| have in common?',o:['1','2','3','4','5'],a:2,
+  e:'x² = 2|x| → |x|(|x| − 2) = 0 → |x| = 0 or 2 → x = 0, 2, −2: <b>three</b> points.'},
+ {lv:3,q:'f is odd with f(2) = 7, and g is even with g(2) = 3. What is f(−2) · g(−2)?',o:['−21','−10','10','21','−4'],a:0,
+  e:'Odd: f(−2) = −f(2) = −7. Even: g(−2) = g(2) = 3. Product <b>−21</b>.'},
+ {lv:3,q:'The graph of y = f(x) is reflected in the y-axis and then shifted 2 units to the right. What is the equation of the new graph?',o:['y = f(2 − x)','y = f(−x − 2)','y = −f(x − 2)','y = f(x − 2)','y = f(x + 2)'],a:0,
+  e:'Reflection: f(−x). Shift right 2: replace x by (x − 2): f(−(x − 2)) = f(2 − x). Option B (the common slip) is a shift to the <i>left</i> after reflecting.'},
+ {lv:3,q:'For which values of a is f(x) = (a<sup>2</sup> − 4)x + 1 strictly decreasing?',o:['a &lt; 2','−2 &lt; a &lt; 2','a &gt; 2 or a &lt; −2','a &lt; −2','|a| ≤ 2'],a:1,
+  e:'A line decreases strictly when its slope is negative: a² − 4 &lt; 0 → <b>−2 &lt; a &lt; 2</b>. At a = ±2 the function is constant, not decreasing, so option E is wrong.'},
+ {lv:3,q:'f(x + 1) = 2f(x) for all x, and f(0) = 3. What is f(4)?',o:['12','24','32','48','81'],a:3,
+  e:'Each step doubles: f(1) = 6, f(2) = 12, f(3) = 24, f(4) = <b>48</b> (= 3 · 2⁴).'},
+ {lv:3,q:'f is invertible and h(x) = f(2x). What is h<sup>−1</sup>(f(6))?',o:['3','6','12','f(3)','f<sup>−1</sup>(3)'],a:0,
+  e:'We want x with h(x) = f(6), i.e. f(2x) = f(6). Since f is one-to-one, 2x = 6, so x = <b>3</b>.'},
+ {lv:3,q:'f(x) = 2x + 1 for x &lt; 2, and f(x) = x<sup>2</sup> − 3 for x ≥ 2. What is f(f(1))?',o:['3','5','6','7','9'],a:2,
+  e:'f(1) = 2 · 1 + 1 = 3 (since 1 &lt; 2). Then f(3) uses the second rule: 9 − 3 = <b>6</b>.'},
+ {lv:3,q:'f is odd and g is even. Which function is certainly even?',o:['f · g','f + g','f∘g','f/g (where defined)','f − g'],a:2,
+  e:'(f∘g)(−x) = f(g(−x)) = f(g(x)), so <b>f∘g is even</b>. f · g and f/g are odd; f + g and f − g are generally neither.'},
+ {lv:3,q:'The two asymptotes of y = (2x + 1)/(x − 3) meet at the point:',o:['(−3, 2)','(3, 2)','(3, −2)','(2, 3)','(1/2, 3)'],a:1,
+  e:'Vertical asymptote x = 3 (denominator zero). Horizontal asymptote y = 2/1 = 2 (ratio of leading coefficients). They meet at <b>(3, 2)</b>.'},
+ {lv:3,q:'f(x) = √x and g(x) = x<sup>2</sup> − 4. What is the domain of f∘g?',o:['x ≥ 2','|x| ≥ 2','x ≥ 0','|x| ≤ 2','all real numbers'],a:1,
+  e:'(f∘g)(x) = √(x² − 4) needs x² − 4 ≥ 0 → x² ≥ 4 → <b>|x| ≥ 2</b>, i.e. x ≤ −2 or x ≥ 2. Option A forgets the negative side.'},
+ {lv:4,q:'f(x) + 2f(1/x) = 3x for every x ≠ 0. What is f(2)?',o:['−1','1','2','3','4'],a:0,
+  e:'x = 2: f(2) + 2f(1/2) = 6. x = 1/2: f(1/2) + 2f(2) = 3/2. From the second, f(1/2) = 3/2 − 2f(2). Substitute: f(2) + 3 − 4f(2) = 6 → −3f(2) = 3 → <b>f(2) = −1</b>. Check: f(x) = −x + 2/x.'},
+ {lv:4,q:'f(x) = x<sup>2</sup> − 4x + 3. What is the minimum value of f(f(x))?',o:['−1','0','1','3','8'],a:0,
+  e:'Let t = f(x). The values of f are t ≥ −1 (vertex value). Then f(f(x)) = f(t) = (t − 1)(t − 3), whose lowest point is at t = 2 with value −1. Since t = 2 is reachable (it is ≥ −1), the minimum is <b>−1</b>.'},
+ {lv:4,q:'f(x) = x<sup>2</sup> − 4x + 3. How many real solutions does f(f(x)) = 0 have?',o:['1','2','3','4','6'],a:3,
+  e:'f(u) = 0 gives u = 1 or u = 3. So f(x) = 1: x² − 4x + 2 = 0 → x = 2 ± √2 (two solutions). f(x) = 3: x² − 4x = 0 → x = 0 or 4. Total <b>four</b> distinct solutions.'},
+ {lv:4,q:'For how many integers k from −3 to 6 does the line y = k meet the graph of y = |x<sup>2</sup> − 4| at exactly four points?',o:['2','3','4','5','6'],a:1,
+  e:'The graph is a “W”: zero at x = ±2, a local peak of 4 at x = 0. y = k meets it four times only for 0 &lt; k &lt; 4: the integers k = 1, 2, 3. So <b>three</b> values. (k = 4 gives three points; k &gt; 4 or k = 0 gives two; k &lt; 0 gives none.)'},
+ {lv:4,q:'f(x) = 2x + 1 and g(x) = x − 3. What is (f∘g)<sup>−1</sup>(7)?',o:['2','3','5','6','12'],a:3,
+  e:'(f∘g)(x) = 2(x − 3) + 1 = 2x − 5. We need 2x − 5 = 7 → x = <b>6</b>. (Equivalently g⁻¹(f⁻¹(7)): f⁻¹(7) = 3, g⁻¹(3) = 6.)'},
+ {lv:4,q:'f(x) = |x − 1| + |x − 4|. For how many integers x is f(x) ≤ 5?',o:['4','5','6','7','8'],a:2,
+  e:'For 1 ≤ x ≤ 4 the value is 3 ✓. For x &gt; 4: 2x − 5 ≤ 5 → x ≤ 5. For x &lt; 1: 5 − 2x ≤ 5 → x ≥ 0. So 0 ≤ x ≤ 5: the integers 0 to 5, <b>six</b>.'},
+ {lv:4,q:'f(x) = ax + b and f(f(x)) = 4x + 9 for all x. What is the largest possible value of f(1)?',o:['5','−11','3','2','9'],a:0,
+  e:'f(f(x)) = a²x + ab + b. So a² = 4 and b(a + 1) = 9. If a = 2: b = 3, f(1) = 5. If a = −2: b = −9, f(1) = −11. The largest is <b>5</b>.'},
+ {lv:4,q:'For which values of a is f(x) = x<sup>2</sup> − 2ax + 3 strictly increasing on the interval [1, ∞)?',o:['a ≤ 1','a &lt; 1','a ≥ 1','a ≤ 0','a = 1'],a:0,
+  e:'The parabola’s vertex is at x = a, and it increases for x ≥ a. We need [1, ∞) inside [a, ∞), so a ≤ 1. At a = 1 the function is strictly increasing on [1, ∞) (it is still strictly increasing from its vertex), so the answer is <b>a ≤ 1</b>.'},
+ {lv:4,q:'What is the maximum value of f(x) = x/(x<sup>2</sup> + 1)?',o:['1/4','1/2','1','2','There is no maximum'],a:1,
+  e:'For x &gt; 0, x² + 1 ≥ 2x (because (x − 1)² ≥ 0), so f(x) ≤ x/(2x) = 1/2, with equality at x = 1. For x ≤ 0 the function is ≤ 0. Maximum <b>1/2</b>.'},
+ {lv:4,q:'f(x) = x<sup>2</sup> − 2x. How many real solutions does f(f(x)) = x have?',o:['2','3','4','5','6'],a:2,
+  e:'f(f(x)) − x factors as (f(x) − x)(x² − x − 1). The first factor f(x) = x gives x² − 3x = 0, so x = 0 or 3. The second gives x = (1 ± √5)/2. Four real, distinct solutions: <b>four</b>.'}
+];
+var DATA=[
+ {lv:1,q:'Admissions to a course:'+T(['Year','Applicants','Admitted'],[['2022','800','200'],['2023','900','252'],['2024','1000','250']])+'In which year was the admission rate (admitted ÷ applicants) highest?',o:['2022','2023','2024','2022 and 2024','All equal'],a:1,
+  e:'Rates: 200/800 = 25%, 252/900 = 28%, 250/1000 = 25%. Highest in <b>2023</b>. The largest number admitted is in 2023 too, but you must check the rate, not the count.'},
+ {lv:1,q:'A factory makes 240 items a day and 5% are defective. How many non-defective items does it make in 5 days?',o:['1 000','1 140','1 188','1 200','1 260'],a:1,
+  e:'Good items per day: 0.95 × 240 = 228. In 5 days: 228 × 5 = <b>1 140</b>.'},
+ {lv:2,q:'Medals won:'+T(['Country','Gold','Silver','Bronze'],[['A','5','2','9'],['B','4','6','3'],['C','5','3','1'],['D','3','8','7']])+'Ranking 1 sorts by gold, then silver for ties, then bronze. Ranking 2 gives 3 points per gold, 2 per silver, 1 per bronze. Which country is first in Ranking 1, and which in Ranking 2?',o:['C and D','A and D','C and A','A and C','D and D'],a:0,
+  e:'Ranking 1: A and C tie on gold (5); C has more silver (3 vs 2): C first. Ranking 2: A = 15 + 4 + 9 = 28; B = 12 + 12 + 3 = 27; C = 15 + 6 + 1 = 22; D = 9 + 16 + 7 = 32: D first. Answer <b>C and D</b>.'},
+ {lv:2,q:'Sales (units):'+T(['Year','2021','2022','2023','2024'],[['Sales','100','130','117','152']])+'Which year had the largest absolute increase on the previous year, and which the largest percentage increase?',o:['2022 and 2022','2024 and 2022','2024 and 2024','2022 and 2024','2023 and 2024'],a:1,
+  e:'2022: +30 (+30%). 2023: −13. 2024: +35, which is 35/117 ≈ +29.9%. Largest absolute increase: <b>2024</b> (+35). Largest percentage increase: <b>2022</b> (30% vs 29.9%).'},
+ {lv:2,q:'Mean exam scores:'+T(['Class','Students','Mean score'],[['A','20','60'],['B','30','80'],['C','50','70']])+'What is the mean score of all 100 students?',o:['70','71','72','73','75'],a:1,
+  e:'Weighted mean: (20 · 60 + 30 · 80 + 50 · 70)/100 = (1200 + 2400 + 3500)/100 = <b>71</b>. The simple average of the means, 70, ignores class sizes.'},
+ {lv:2,q:'A household spends 35% of €2 400 on rent, 25% on food, 15% on transport and the rest on other things. By how many euros does spending on rent plus food exceed spending on everything else?',o:['240','480','720','960','1 440'],a:1,
+  e:'Rent + food = 60% of 2 400 = 1 440. Everything else = 40% = 960. Difference <b>€480</b>.'},
+ {lv:3,q:'Of 200 customers, 60% bought product A, 45% bought product B, and 20% bought neither. How many bought both?',o:['25','40','50','60','90'],a:2,
+  e:'At least one product: 80% = 160 customers. A: 120. B: 90. Both = 120 + 90 − 160 = <b>50</b>.'},
+ {lv:3,q:'Offers for rice:'+T(['Offer','Price','Weight'],[['X','€18','600 g'],['Y','€25','800 g'],['Z','€32','1.1 kg'],['W','€9','250 g']])+'Which offer is cheapest per 100 g?',o:['X','Y','Z','W','Two are tied'],a:2,
+  e:'Per 100 g: X = 18/6 = €3.00; Y = 25/8 = €3.125; Z = 32/11 ≈ €2.91; W = 9/2.5 = €3.60. Cheapest: <b>Z</b>. Note the unit switch to kg in the table.'},
+ {lv:3,q:'A car travels 120 km at 60 km/h and then 120 km at 120 km/h. What is its average speed over the whole trip?',o:['80 km/h','85 km/h','90 km/h','100 km/h','75 km/h'],a:0,
+  e:'Times: 2 h and 1 h, total 3 h for 240 km. Average speed = 240/3 = <b>80 km/h</b>, not (60 + 120)/2 = 90.'},
+ {lv:3,q:'In 2023, 40% of 500 students took an optional course. In 2024 the number of students rose by 20%, and 50% of them took the course. By what percentage did the number of course takers rise?',o:['10%','20%','25%','50%','60%'],a:3,
+  e:'2023: 0.4 × 500 = 200. 2024: 600 students, 50% = 300. Rise: (300 − 200)/200 = <b>50%</b>.'},
+ {lv:3,q:'Cumulative rainfall (mm) at the end of each day:'+T(['Day','Mon','Tue','Wed','Thu','Fri'],[['Total so far','4','10','10','25','31']])+'On which day did it rain the most?',o:['Monday','Tuesday','Wednesday','Thursday','Friday'],a:3,
+  e:'Subtract consecutive totals: Mon 4, Tue 6, Wed 0, Thu 15, Fri 6. The most was on <b>Thursday</b>. Friday has the largest cumulative total, which is the trap.'},
+ {lv:3,q:'Survey results:'+SURVEY+'If the over-50 respondents are removed, what percentage of the remaining respondents answered yes?',o:['34%','40%','48%','50%','52%'],a:2,
+  e:'Yes answers: under 30: 0.6 × 200 = 120; 30 to 50: 0.4 × 300 = 120. Total 240 out of 500 remaining: <b>48%</b>. (34% is the overall figure including over-50s.)'},
+ {lv:4,q:'Survival after surgery:'+T(['','Easy cases','Hard cases'],[['Hospital A','18 of 20 survived','28 of 80 survived'],['Hospital B','72 of 90 survived','3 of 10 survived']])+'Which statement is correct?',o:['Hospital B has the higher success rate in each type of case','Hospital A has the higher success rate in each type of case, but hospital B has the higher overall rate','Hospital A has the higher rate in both types and also overall','Both hospitals have the same overall rate','Hospital B is better on hard cases and A on easy cases'],a:1,
+  e:'Easy: A 90% vs B 80%. Hard: A 35% vs B 30%. So A is better in both. Overall: A 46/100 = 46%, B 75/100 = 75%. B is higher overall because most of its cases were easy: <b>Simpson’s paradox</b>.'},
+ {lv:4,q:'Prices rose by 10% each year for three years. Over the same three years a salary rose by 25% in total. Compared with the start, the salary in real terms (adjusted for prices):',o:['rose by 15%','rose by 25%','is unchanged','fell by about 6%','fell by about 10%'],a:3,
+  e:'Price factor: 1.1³ = 1.331. Real salary factor: 1.25/1.331 ≈ 0.939, i.e. a fall of about <b>6%</b>. Option A (25 − 10) is the percentage-points slip.'},
+ {lv:4,q:'Company A has 60 employees with an average salary of €2 000. Company B has 40 employees averaging €3 000. After merging, A’s salaries rise by 10% and B’s by 5%. What is the average salary of the merged company?',o:['€2 500','€2 550','€2 580','€2 600','€2 650'],a:2,
+  e:'New totals: A: 60 × 2 200 = 132 000. B: 40 × 3 150 = 126 000. Sum 258 000 over 100 employees: <b>€2 580</b>. (Weighted by headcount, not (2 200 + 3 150)/2.)'},
+ {lv:4,q:'Medals won:'+T(['Country','Gold','Silver','Bronze'],[['P','7','3','2'],['Q','6','6','1'],['R','7','2','8'],['S','4','9','4']])+'System 1 ranks by gold, then silver, then bronze. System 2 awards 4 points per gold, 2 per silver, 1 per bronze. Which country’s rank changes by the most places between the two systems?',o:['P','Q','R','S','None changes'],a:0,
+  e:'System 1: P (7, 3), R (7, 2), Q, S: P first, R second, Q third, S fourth. System 2: P = 28 + 6 + 2 = 36; Q = 24 + 12 + 1 = 37; R = 28 + 4 + 8 = 40; S = 16 + 18 + 4 = 38: R, S, Q, P. P falls from 1st to 4th (3 places); S moves 2; R moves 1; Q stays. Answer <b>P</b>.'},
+ {lv:4,q:'Survey results:'+SURVEY+'What fraction of all “yes” answers came from respondents over 50?',o:['1/2','5/17','1/5','3/10','5/12'],a:1,
+  e:'Yes answers: 120 (under 30) + 120 (30 to 50) + 100 (over 50) = 340. Over 50: 100/340 = <b>5/17</b>. Half of the respondents are over 50, but they say yes least often, so their share of the yes answers is small.'}
+];
+var ACTUAL=[
+ {src:'Actual Test PDF · Mathematics Q4 · page 6',q:'Which of the listed functions is a strictly increasing function?',o:['f(x) = 1/x<sup>3</sup>','f(x) = √(ln x)','f(x) = e<sup>x²</sup>','f(x) = x(x<sup>2</sup> − 1)','f(x) = |x + 1|'],a:1,
+  e:'A: 1/x³ falls on each side of 0. C: e^(x²) is even, so it falls for x &lt; 0. D: x³ − x rises, falls, then rises. E: |x + 1| falls for x &lt; −1. B: √(ln x) is defined for x ≥ 1, and ln x and the square root are both strictly increasing, so it is strictly increasing on its whole domain: <b>B</b>.'},
+ {src:'Actual Test PDF · Mathematics Q9 · page 11',q:'Let f : ℝ → ℝ be an invertible function and let g : ℝ → ℝ be the function defined by g(x) = f(x + 2) for all x ∈ ℝ. Then the value of f<sup>−1</sup>(g(2)) is:',o:['4','f<sup>−1</sup>(f(2) + 2)','0','f<sup>−1</sup>(4)','f(0)'],a:0,
+  e:'g(2) = f(2 + 2) = f(4). So f⁻¹(g(2)) = f⁻¹(f(4)) = <b>4</b>: A. The other options are not equal to 4 in general. Technique: rewrite so that f⁻¹ cancels f.'},
+ {src:'Actual Test PDF · Reasoning (medal table) · pages 21 and 24',q:'Medals won in a tournament:'+T(['Country','Gold','Silver','Bronze'],[['France','8','10','1'],['Germany','6','10','13'],['Italy','10','6','8'],['United States','10','7','5']])+'Ranking A: by gold medals; in a tie, silver are considered; if still tied, bronze. Ranking B: 3 points per gold, 2 per silver, 1 per bronze. How would Italy be ranked in the two systems, A and B?',o:['Ranking A: First; Ranking B: Third','Ranking A: First; Ranking B: First','Ranking A: Second; Ranking B: Second','Ranking A: First; Ranking B: Second','Ranking A: Second; Ranking B: First'],a:2,
+  e:'Ranking A: Italy and the USA tie on 10 gold; the USA has more silver (7 vs 6), so USA first, Italy second. Ranking B: France 24 + 20 + 1 = 45; Germany 18 + 20 + 13 = 51; Italy 30 + 12 + 8 = 50; USA 30 + 14 + 5 = 49. Germany first, Italy second. Answer <b>C</b>. (The file shows C marked.)'},
+ {src:'Actual Test PDF · Reasoning Q12 · page 25 (option E is hidden by scrolling in your photo)',q:'Each year from 2021 to 2024 a sample of people was asked whether they used a bicycle to travel from home to work:'+T(['Year','People in the sample','Bicycle users'],[['2021','100 000','7 000'],['2022','500 000','34 000'],['2023','50 000','4 000'],['2024','10 000','650']])+'In which years after 2021 was there a percentage decrease in bicycle users in the sample compared to the previous year?',o:['Only in 2024','Only in 2022 and 2024','Only in 2023','Only in 2022, 2023 and 2024'],a:1,
+  e:'The sample size changes, so compare <i>shares</i>: 2021: 7%; 2022: 34 000/500 000 = 6.8% (down); 2023: 8% (up); 2024: 650/10 000 = 6.5% (down). The percentage fell in 2022 and 2024: <b>B</b>. The photo has B marked, which agrees. Read as raw counts (7 000, 34 000, 4 000, 650) the answer would be 2023 and 2024, which is why you must decide what “percentage” refers to.'},
+ {src:'Otranto Edu sample · Maths Q2 (file “cents_maths_questions”)',q:'Given the functions f(x) = 3x − 2 and g(x) = x<sup>2</sup> + 1, what is the value of (f∘g)(2)?',o:['11','13','15','19','23'],a:1,
+  e:'(f∘g)(2) = f(g(2)). g(2) = 4 + 1 = 5, then f(5) = 15 − 2 = <b>13</b>.'},
+ {src:'Otranto Edu sample · Maths Q10 (file “cents_maths_questions”)',q:'If the function f(x) is always increasing on the real numbers, which of the following is definitely true?',o:['f(2) &gt; f(5)','f(−1) &lt; f(−3)','f(0) = 0','f(10) &gt; f(8)','f(x) is always positive'],a:3,
+  e:'Increasing: a larger input gives a larger output. 10 &gt; 8, so f(10) &gt; f(8): <b>D</b>. A and B put the larger output on the smaller input. C and E need information that is not given.'}
+];
+var PASSAGES={C:{t:'Passage',x:'A study compared the exam results of students who used a revision app with those who did not. App users scored on average 8 points higher, and the app’s developers cited this as proof that the app works. But students chose for themselves whether to use it, and survey data show that app users already attended more classes and studied for longer before the app was introduced. A statistician involved in the study said that the gap “might shrink, or even vanish” once these differences were taken into account, and called for a trial in which students are assigned to use the app at random.'}};
+var READ=[
+ {p:'C',lv:2,q:'What is the main point of the passage?',o:['The revision app clearly improves exam results','The developers’ conclusion goes beyond what the data can show, so a random trial is needed','Students who use the app study less','The statistician rejects all statistical evidence','App users scored lower than non-users'],a:1,
+  e:'The passage reports a gap, then explains why it may not be caused by the app, and ends with a call for a random trial: B. A is the developers’ claim, which the passage questions. C reverses the facts.'},
+ {p:'C',lv:3,q:'What does the statistician’s remark that the gap “might shrink, or even vanish” imply?',o:['The app is harmful','Part or all of the 8-point gap may come from differences between the groups rather than from the app','The study contained arithmetic mistakes','App users did not attend classes','Random trials never work'],a:1,
+  e:'“Once these differences were taken into account” links the shrinking to the earlier differences in attendance and study time. So the gap may be partly or wholly due to <b>group differences</b>: B. Nothing suggests harm or error.'},
+ {p:'C',lv:2,q:'In the passage, “cited” most nearly means:',o:['quoted a source word for word','referred to as evidence','fined','forgot','summoned'],a:1,
+  e:'The developers “cited this as proof”: they <b>pointed to it as evidence</b>. The legal senses (“cited for an offence”) do not fit.'},
+ {p:'C',lv:3,q:'Which finding would most strengthen the developers’ claim?',o:['A random trial in which students assigned to use the app still scored about 8 points higher','A survey in which app users said they enjoyed the app','App users attended more classes before the app existed','The statistician’s dislike of the app','Non-users scored 8 points lower than the previous year'],a:0,
+  e:'The weakness is that users chose themselves. A random trial removes that choice, so a persisting 8-point gap would strongly support the claim: <b>A</b>. Option C is the problem, not a strengthener, and B is about enjoyment, not results.'}
+];
+var TIMED=[
+ {q:'g(x) = x<sup>2</sup> − 1 and f(x) = 2x + 3. What is (f∘g)(2)?',o:['5','7','9','11','13'],a:2,e:'g(2) = 3, then f(3) = 9. <b>9</b>.'},
+ {q:'f(x) = 5 − 2x. What is f<sup>−1</sup>(1)?',o:['−2','1','2','3','4'],a:2,e:'5 − 2x = 1 → x = <b>2</b>.'},
+ {q:'What is the domain of f(x) = 1/√(x<sup>2</sup> − 9)?',o:['x &gt; 3','|x| ≥ 3','x &lt; −3 or x &gt; 3','−3 &lt; x &lt; 3','x ≠ ±3'],a:2,e:'The root must be strictly positive (it is in a denominator): x² &gt; 9 → <b>x &lt; −3 or x &gt; 3</b>. The endpoints are excluded (B includes them).'},
+ {q:'f(x) = x<sup>2</sup> − x − 6 and g(x) = f(x + 1). What is the sum of the zeros of g?',o:['−5','−1','1','2','5'],a:1,e:'f has zeros 3 and −2. g(x) = f(x + 1) has zeros at x + 1 = 3 and x + 1 = −2: x = 2 and x = −3. Sum <b>−1</b>.'},
+ {q:'f is odd and f(−2) = 5. What is f(2) · f(−2)?',o:['−25','−10','10','25','0'],a:0,e:'Odd: f(2) = −f(−2) = −5. Product (−5)(5) = <b>−25</b>.'},
+ {q:'What is the range of f(x) = −x<sup>2</sup> + 6x − 4?',o:['y ≤ 5','y ≥ 5','y ≤ −4','y ≥ −4','all real numbers'],a:0,e:'Vertex at x = 3: −9 + 18 − 4 = 5. The parabola opens downward: <b>y ≤ 5</b>.'},
+ {q:'The point (3, 2) lies on y = f(x). Which point lies on y = −f(x + 1)?',o:['(4, −2)','(2, −2)','(2, 2)','(4, 2)','(3, −2)'],a:1,e:'f(x + 1) shifts left by 1: x = 2. The minus sign flips y: −2. Point <b>(2, −2)</b>.'},
+ {q:'For f(x) = 2<sup>x</sup>, what is f(x + 3)/f(x)?',o:['3','6','8','9','2<sup>3x</sup>'],a:2,e:'2^(x+3)/2^x = 2³ = <b>8</b>, independent of x.'},
+ {q:'A town’s population falls from 80 000 to 72 000, then rises by 10%. What is it now?',o:['79 200','80 000','79 000','72 000','81 200'],a:0,e:'72 000 × 1.1 = <b>79 200</b>. The fall was 10%, the rise is 10% of a smaller number, so you do not return to 80 000.'},
+ {q:'The mean of five numbers is 20. A sixth number, 32, is added. What is the new mean?',o:['21','22','23','24','26'],a:1,e:'Total 100 + 32 = 132; 132/6 = <b>22</b>.'},
+ {q:'Pack X: 3 pens for €4.50. Pack Y: 5 pens for €7.00. Which is cheaper per pen, and by how much?',o:['X, by €0.10','Y, by €0.10','Y, by €0.20','X, by €0.20','They cost the same'],a:1,e:'X: 4.50/3 = €1.50. Y: 7/5 = €1.40. <b>Y is cheaper by €0.10</b>.'},
+ {q:'The unemployment rate rose from 5% to 6%. By what percentage did the rate increase?',o:['1%','5%','10%','20%','120%'],a:3,e:'It rose by 1 percentage point, but relative to 5% that is 1/5 = <b>20%</b>.'},
+ {q:'In a class of 40, 25% walk, 35% take the bus and the rest come by car. How many come by car?',o:['12','14','16','18','20'],a:2,e:'Car: 100 − 25 − 35 = 40% of 40 = <b>16</b>.'},
+ {q:'Monthly salaries (in thousands): 20, 22, 24, 26, 108. Which statement is true?',o:['The mean (40) describes a typical salary better than the median (24)','The median (24) describes a typical salary better than the mean (40)','Mean and median are equal','The median is 26','The mean is 24'],a:1,e:'Mean = 200/5 = 40; median = 24. The 108 drags the mean up, so the <b>median</b> is the better description of a typical salary.'}
+];
+var TSEC=['M','M','M','M','M','M','M','M','R','R','R','R','R','R'];
+var TSEC_N=TIMED.length,TSEC_SEC=1680;
+
+/* ---------- practice engine ---------- */
+var LVN={1:'Level 1 · warm-up',2:'Level 2 · core (real-exam level)',3:'Level 3 · exam-hard',4:'Level 4 · peak, harder than the real exam'};
+var SETS=[
+ {id:'M',bank:MATHS,box:'mBox',stat:'mStat',reset:'mReset',label:'Maths'},
+ {id:'X',bank:ACTUAL,box:'xBox',stat:'xStat',reset:'xReset',label:'Actual',actual:true},
+ {id:'D',bank:DATA,box:'dBox',stat:'dStat',reset:'dReset',label:'Data'},
+ {id:'E',bank:READ,box:'eBox',stat:'eStat',reset:'eReset',label:'Reading'}
+];
+function setOf(id){return SETS.filter(function(s){return s.id===id;})[0];}
+function buildSet(cfg){
+  var bank=cfg.bank,box=$(cfg.box),html='',last=0,lastP='';
+  bank.forEach(function(q,i){
+    var id=cfg.id+(i+1);
+    if(q.p){if(q.p!==lastP){html+='<div class="lvl">'+PASSAGES[q.p].t+'</div><div class="passage">'+PASSAGES[q.p].x+'</div>';lastP=q.p;}}
+    else if(!cfg.actual&&q.lv!==last){var cnt=bank.filter(function(z){return z.lv===q.lv;}).length;html+='<div class="lvl">'+LVN[q.lv]+'<span>'+cnt+' question'+(cnt>1?'s':'')+'</span></div>';last=q.lv;}
+    html+='<div class="q'+(cfg.actual?' actual':'')+'" id="q_'+id+'">'+(cfg.actual?'<div class="srcline"><span class="abadge">ACTUAL</span> '+q.src+'</div>':'')+'<div class="qt"><span class="qid">'+id+'</span><div class="qtx">'+q.q+'</div></div><div class="opts">'+
+      q.o.map(function(t,k){return '<button type="button" class="opt" data-q="'+id+'" data-k="'+k+'"><b>'+L[k]+'</b><span>'+t+'</span></button>';}).join('')+
+      '</div><div class="fb" id="fb_'+id+'"></div></div>';
+  });
+  box.innerHTML=html;
+  box.addEventListener('click',function(ev){
+    var b=ev.target.closest('.opt');if(!b)return;
+    var id=b.getAttribute('data-q'),k=+b.getAttribute('data-k');
+    if(S.ans[id]!==undefined)return;
+    S.ans[id]=k;save();paint(cfg,id);stats();
+  });
+  $(cfg.reset).addEventListener('click',function(){
+    bank.forEach(function(q,i){delete S.ans[cfg.id+(i+1)];});save();
+    bank.forEach(function(q,i){paint(cfg,cfg.id+(i+1));});stats();
+  });
+  bank.forEach(function(q,i){paint(cfg,cfg.id+(i+1));});
+}
+function paint(cfg,id){
+  var q=cfg.bank[+id.slice(cfg.id.length)-1],card=$('q_'+id),chosen=S.ans[id],fb=$('fb_'+id);
+  card.querySelectorAll('.opt').forEach(function(b){
+    var k=+b.getAttribute('data-k');b.classList.remove('ok','bad');b.disabled=chosen!==undefined;
+    if(chosen!==undefined){if(k===q.a)b.classList.add('ok');else if(k===chosen)b.classList.add('bad');}
+  });
+  if(chosen===undefined){fb.className='fb';fb.innerHTML='';return;}
+  var good=chosen===q.a;fb.className='fb show';
+  fb.innerHTML='<div class="v '+(good?'ok':'bad')+'">'+(good?'Correct.':'Not quite. Correct answer: '+L[q.a]+'.')+'</div>'+q.e;
+}
+function count(cfg){var a=0,c=0;cfg.bank.forEach(function(q,i){var v=S.ans[cfg.id+(i+1)];if(v!==undefined){a++;if(v===q.a)c++;}});return [a,c];}
+
+/* ---------- side checklist ---------- */
+var CHK=[
+ {t:'Plan and objectives',h:'#plan'},
+ {t:'Functions lesson and labs',h:'#mlesson'},
+ {t:'Maths worked examples',h:'#mex'},
+ {t:'Maths practice',h:'#mprac',s:'M'},
+ {t:'Actual exam questions',h:'#actual',s:'X'},
+ {t:'Data lesson',h:'#dlesson'},
+ {t:'Data worked examples',h:'#dex'},
+ {t:'Data practice',h:'#dprac',s:'D'},
+ {t:'Reading drill',h:'#read',s:'E'},
+ {t:'Timed test',h:'#timed'},
+ {t:'Revision sheet',h:'#rev'},
+ {t:'Review my mistakes',h:'#mist'}
+];
+var side=$('side'),sideList=$('sideList');
+sideList.innerHTML=CHK.map(function(c,i){
+  return '<li data-h="'+c.h+'"><label class="sk"><input type="checkbox" data-i="'+i+'"'+(S.chk[i]?' checked':'')+' aria-label="Done: '+c.t+'"></label><a href="'+c.h+'">'+c.t+'</a>'+(c.s?'<small id="cnt_'+c.s+'"></small>':'')+'</li>';
+}).join('');
+sideList.addEventListener('change',function(ev){var c=ev.target;if(c.type!=='checkbox')return;S.chk[c.getAttribute('data-i')]=c.checked;save();stats();});
+sideList.addEventListener('click',function(ev){if(ev.target.tagName==='A'&&window.innerWidth<1100)side.classList.remove('open');});
+$('sideBtn').addEventListener('click',function(){side.classList.toggle('open');});
+$('sideX').addEventListener('click',function(){side.classList.remove('open');});
+if('IntersectionObserver' in window){
+  var secs=CHK.map(function(c){return document.querySelector(c.h);}).filter(Boolean);
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var h='#'+e.target.id;sideList.querySelectorAll('li').forEach(function(li){li.classList.toggle('now',li.getAttribute('data-h')===h);});}});},{rootMargin:'-15% 0px -70% 0px'});
+  secs.forEach(function(s){io.observe(s);});
+}
+
+/* ---------- stats ---------- */
+function stats(){
+  var tot=0,at=0,cor=0;
+  SETS.forEach(function(cfg){
+    var c=count(cfg);tot+=cfg.bank.length;at+=c[0];cor+=c[1];
+    $(cfg.stat).textContent=c[0]+' of '+cfg.bank.length+' answered · '+c[1]+' correct';
+    var el=$('cnt_'+cfg.id);if(el)el.textContent=c[0]+'/'+cfg.bank.length;
+  });
+  var ck=Object.keys(S.chk).filter(function(k){return S.chk[k];}).length;
+  var pct=Math.round(100*(at+ck)/(tot+CHK.length));
+  $('progBar').style.width=pct+'%';$('sideBar').style.width=pct+'%';
+  $('sideTxt').textContent=ck+' of '+CHK.length+' topics ticked · '+at+' of '+tot+' questions answered ('+cor+' correct)';
+  $('sideFab').textContent=ck+'/'+CHK.length;
+  var li='';
+  SETS.forEach(function(cfg){cfg.bank.forEach(function(q,i){var id=cfg.id+(i+1),v=S.ans[id];
+    if(v!==undefined&&v!==q.a){li+='<li><b>'+id+'</b>'+(cfg.actual?' <span class="abadge">ACTUAL</span>':'')+' · '+q.q.replace(/<table[\s\S]*?<\/table>/g,' [table] ')+'<br><span class="stat">Your answer '+L[v]+', correct answer '+L[q.a]+'. <a href="#q_'+id+'">Go to the question</a></span></li>';}});});
+  if(S.t&&S.t.done){TIMED.forEach(function(q,i){var v=S.t.sel[i];if(v!==undefined&&v!==null&&v!==q.a){li+='<li><b>T'+(i+1)+'</b> · '+q.q+'<br><span class="stat">Timed test: your answer '+L[v]+', correct answer '+L[q.a]+'.</span></li>';}});}
+  $('mistList').innerHTML=li||'<li style="border-left-color:var(--ok)">No mistakes logged yet. Keep going.</li>';
+}
+
+/* ---------- timed test (Start at top, Submit at the end) ---------- */
+var timer=null,left=TSEC_SEC;
+var tBox=$('tBox'),tmr=$('tmr'),tStart=$('tStart'),tSubmit=$('tSubmit'),tRes=$('tRes'),tHint=$('tHint');
+function fmt(s){var m=Math.floor(s/60),r=s%60;return (m<10?'0':'')+m+':'+(r<10?'0':'')+r;}
+function renderT(review){
+  var sel=S.t?S.t.sel:{};
+  tBox.innerHTML=TIMED.map(function(q,i){
+    var chosen=sel[i];
+    return '<div class="q '+(TSEC[i]==='R'?'sec-r':'sec-m')+'" id="tq'+i+'"><div class="qt"><span class="qid">T'+(i+1)+'</span><div class="qtx">'+q.q+'</div></div><div class="opts">'+
+      q.o.map(function(t,k){
+        var cls='opt';if(review){if(k===q.a)cls+=' ok';else if(k===chosen)cls+=' bad';}else if(k===chosen)cls+=' sel';
+        return '<button type="button" class="'+cls+'" data-t="'+i+'" data-k="'+k+'"'+(review?' disabled':'')+'><b>'+L[k]+'</b><span>'+t+'</span></button>';}).join('')+
+      '</div>'+(review?'<div class="fb show"><div class="v '+(chosen===q.a?'ok':'bad')+'">'+(chosen===undefined||chosen===null?'Left blank (0 points). Correct answer: '+L[q.a]+'.':(chosen===q.a?'Correct (+1).':'Wrong (−0.25). Correct answer: '+L[q.a]+'.'))+'</div>'+q.e+'</div>':'')+'</div>';
+  }).join('');
+}
+function answeredT(){return S.t?Object.keys(S.t.sel).length:0;}
+function startT(){
+  S.t={sel:{},done:false};left=TSEC_SEC;tRes.className='result';tRes.innerHTML='';
+  renderT(false);tStart.disabled=true;tSubmit.disabled=false;tmr.classList.remove('low');tmr.textContent=fmt(left);
+  tHint.textContent='0 of '+TSEC_N+' answered. Submit when you are done, or when the timer ends.';
+  clearInterval(timer);timer=setInterval(function(){left--;tmr.textContent=fmt(Math.max(left,0));if(left<=180)tmr.classList.add('low');if(left<=0){submitT();}},1000);
+}
+function submitT(){
+  clearInterval(timer);if(!S.t||S.t.done)return;S.t.done=true;
+  var c=0,w=0,b=0;TIMED.forEach(function(q,i){var v=S.t.sel[i];if(v===undefined||v===null)b++;else if(v===q.a)c++;else w++;});
+  var sc=c-0.25*w,used=TSEC_SEC-Math.max(left,0);
+  renderT(true);tStart.disabled=false;tSubmit.disabled=true;tHint.textContent='Submitted. Review your answers above, or press Reset to try again.';
+  tRes.className='result show';
+  tRes.innerHTML='<div class="row" style="justify-content:space-between;align-items:flex-end"><div><div class="stat">Your raw score</div><div class="big">'+sc.toFixed(2)+' <span style="font-size:20px">/ '+TSEC_N+'</span></div></div><div class="stat">Correct '+c+' · Wrong '+w+' · Blank '+b+'<br>Time used '+fmt(used)+' of '+fmt(TSEC_SEC)+'</div></div>'+
+   '<p style="margin:10px 0 0">'+(sc>=0.75*TSEC_N?'Strong. Keep this pace tomorrow.':sc>=0.5*TSEC_N?'Solid base. Review the wrong answers below and note which topic caused each.':'Review the lesson sections for the missed topics, then retry the test tomorrow.')+'</p>';
+  save();stats();
+  try{tRes.scrollIntoView({block:'center'});}catch(e){}
+}
+tStart.addEventListener('click',startT);
+tSubmit.addEventListener('click',submitT);
+$('tReset').addEventListener('click',function(){clearInterval(timer);S.t=null;left=TSEC_SEC;tmr.textContent=fmt(TSEC_SEC);tmr.classList.remove('low');tBox.innerHTML='';tRes.className='result';tRes.innerHTML='';tStart.disabled=false;tSubmit.disabled=true;tHint.textContent='Start the test first.';stats();});
+tBox.addEventListener('click',function(ev){
+  var b=ev.target.closest('.opt');if(!b||!S.t||S.t.done)return;
+  var i=+b.getAttribute('data-t'),k=+b.getAttribute('data-k');
+  if(S.t.sel[i]===k)delete S.t.sel[i];else S.t.sel[i]=k;renderT(false);
+  tHint.textContent=answeredT()+' of '+TSEC_N+' answered. Submit when you are done, or when the timer ends.';
+});
+$('wipe').addEventListener('click',function(){
+  if(!confirm('Clear all Day 4 answers and checklist ticks on this device?'))return;
+  S.ans={};S.chk={};S.t=null;save();location.reload();
+});
+
+/* ---------- labs ---------- */
+var FN=[
+ {n:'x²',f:function(x){return x*x;}},
+ {n:'x³',f:function(x){return x*x*x;}},
+ {n:'√x',f:function(x){return x>=0?Math.sqrt(x):NaN;}},
+ {n:'1/x',f:function(x){return x===0?NaN:1/x;}},
+ {n:'|x|',f:function(x){return Math.abs(x);}},
+ {n:'2^x',f:function(x){return Math.pow(2,x);}},
+ {n:'2x + 1',f:function(x){return 2*x+1;}},
+ {n:'(x − 1)/2',f:function(x){return (x-1)/2;}},
+ {n:'x² − 2x',f:function(x){return x*x-2*x;}}
+];
+['trF','cpF','cpG'].forEach(function(id){$(id).innerHTML=FN.map(function(f,i){return '<option value="'+i+'">'+(id==='cpG'?'g(x) = ':id==='cpF'?'f(x) = ':'f(x) = ')+f.n+'</option>';}).join('');});
+$('cpG').value='6';$('cpF').value='7';
+function nf(v){var r=Math.round(v*1000)/1000;return String(r).replace('-','−');}
+function drawTr(){
+  var f=FN[+$('trF').value].f,a=parseFloat($('trA').value),h=parseFloat($('trH').value),k=parseFloat($('trK').value);
+  $('trAv').textContent=nf(a);$('trHv').textContent=nf(h);$('trKv').textContent=nf(k);
+  var X=function(x){return 180+x*28;},Y=function(y){return 130-y*12;},s='';
+  for(var gx=-6;gx<=6;gx++)s+='<line x1="'+X(gx)+'" y1="0" x2="'+X(gx)+'" y2="260" stroke="var(--line)" stroke-width="'+(gx===0?1.6:.5)+'"/>';
+  for(var gy=-10;gy<=10;gy+=2)s+='<line x1="0" y1="'+Y(gy)+'" x2="360" y2="'+Y(gy)+'" stroke="var(--line)" stroke-width="'+(gy===0?1.6:.5)+'"/>';
+  function curve(fn,col,w,dash){var seg=[],all=[];for(var x=-6.5;x<=6.5;x+=.05){var y=fn(x);if(isFinite(y)&&Math.abs(y)<=10.5){var p=X(x)+','+Y(y);seg.push(p);}else if(seg.length){all.push(seg);seg=[];}}if(seg.length)all.push(seg);
+    return all.map(function(sg){return '<polyline fill="none" stroke="'+col+'" stroke-width="'+w+'"'+(dash?' stroke-dasharray="5 4"':'')+' points="'+sg.join(' ')+'"/>';}).join('');}
+  s+=curve(f,'var(--mute)',1.8,true);
+  s+=curve(function(x){return a*f(x-h)+k;},'var(--maths)',3,false);
+  $('trSvg').innerHTML=s;
+  $('trOut').innerHTML='Dashed: y = f(x). Solid: <b>y = '+nf(a)+' · f(x '+(h>=0?'−':'+')+' '+nf(Math.abs(h))+') '+(k>=0?'+':'−')+' '+nf(Math.abs(k))+'</b>.<br>A point (p, q) on the dashed graph moves to <b>(p '+(h>=0?'+':'−')+' '+nf(Math.abs(h))+', '+nf(a)+'q '+(k>=0?'+':'−')+' '+nf(Math.abs(k))+')</b>.';
+}
+['trF','trA','trH','trK'].forEach(function(id){$(id).addEventListener('input',drawTr);$(id).addEventListener('change',drawTr);});
+drawTr();
+function showCp(){
+  var f=FN[+$('cpF').value],g=FN[+$('cpG').value],x=parseFloat($('cpX').value);
+  if(isNaN(x)){$('cpOut').textContent='Enter a number.';return;}
+  var gx=g.f(x),fx=f.f(x),fg=f.f(gx),gf=g.f(fx);
+  function v(t){return isNaN(t)?'<span class="no">undefined</span>':'<b>'+nf(t)+'</b>';}
+  $('cpOut').innerHTML='g('+nf(x)+') = '+v(gx)+' → f(g('+nf(x)+')) = '+v(fg)+'<br>f('+nf(x)+') = '+v(fx)+' → g(f('+nf(x)+')) = '+v(gf)+'<br>'+(!isNaN(fg)&&!isNaN(gf)&&Math.abs(fg-gf)<1e-9?'They are equal here.':'<b>(f∘g) and (g∘f) differ</b>: order matters.');
+}
+['cpF','cpG','cpX'].forEach(function(id){$(id).addEventListener('input',showCp);$(id).addEventListener('change',showCp);});
+showCp();
+
+/* ---------- init ---------- */
+SETS.forEach(buildSet);
+stats();
+})();
+
+</script>
+</body>
+</html>

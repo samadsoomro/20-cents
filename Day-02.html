@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>CEnT-S Day 02 · Algebra I and the logic of conditions</title>
+<script>
+/* apply saved theme before paint (no flash) */
+(function(){try{var t=localStorage.getItem('cents_theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();
+</script>
+<style>
+:root{
+  --bg:#eef1f7; --grid:rgba(31,58,122,.07); --card:#ffffff; --card2:#f6f8fc; --ink:#13203d; --mute:#58637d;
+  --line:#d5dbea; --maths:#2556c4; --maths-soft:#e4ecff; --reason:#7a3db0; --reason-soft:#f0e6fb;
+  --read:#0b7a6e; --read-soft:#dcf5f1; --ok:#177a45; --ok-soft:#dcf4e6; --bad:#b3302f; --bad-soft:#fbe3e2;
+  --warn:#8a5a00; --warn-soft:#fff1cf; --shadow:0 1px 2px rgba(19,32,61,.06),0 6px 18px rgba(19,32,61,.05);
+  --serif:'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif;
+  --sans:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0c1220; --grid:rgba(140,170,255,.07); --card:#151e33; --card2:#1a2540; --ink:#e8edf8; --mute:#9aa7c4;
+    --line:#2a3757; --maths:#8aaeff; --maths-soft:#1c2c55; --reason:#c9a2ff; --reason-soft:#2c1f45;
+    --read:#4fd6c4; --read-soft:#10332f; --ok:#5fd68f; --ok-soft:#133622; --bad:#ff8a86; --bad-soft:#40201f;
+    --warn:#ffd27a; --warn-soft:#3a2d0e; --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.25);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0c1220; --grid:rgba(140,170,255,.07); --card:#151e33; --card2:#1a2540; --ink:#e8edf8; --mute:#9aa7c4;
+  --line:#2a3757; --maths:#8aaeff; --maths-soft:#1c2c55; --reason:#c9a2ff; --reason-soft:#2c1f45;
+  --read:#4fd6c4; --read-soft:#10332f; --ok:#5fd68f; --ok-soft:#133622; --bad:#ff8a86; --bad-soft:#40201f;
+  --warn:#ffd27a; --warn-soft:#3a2d0e; --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--sans);-webkit-text-size-adjust:100%}
+a{color:var(--maths)}
+:focus-visible{outline:3px solid var(--maths);outline-offset:2px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+
+/* top bar */
+.bar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar-in{max-width:1000px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:10px}
+.bar-in nav{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none}
+.bar-in nav::-webkit-scrollbar{display:none}
+.bar-in nav a{white-space:nowrap;text-decoration:none;color:var(--mute);font-size:14px;padding:6px 10px;border-radius:8px}
+.bar-in nav a:hover{background:var(--card2);color:var(--ink)}
+.home{display:inline-flex;align-items:center;gap:5px;font:600 13px var(--sans);text-decoration:none;color:var(--ink);background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;white-space:nowrap;flex:none;transition:border-color .15s,background .15s,color .15s}
+.home:hover{border-color:var(--maths);background:var(--maths-soft);color:var(--maths)}
+.tbtn{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:999px;padding:6px 12px;font:600 13px var(--sans);cursor:pointer;white-space:nowrap;flex:none}
+.prog{height:4px;background:var(--line)}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--maths),var(--reason),var(--read));transition:width .4s}
+
+/* hero */
+.hero{background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;border-bottom:1px solid var(--line)}
+.hero-in{max-width:1000px;margin:0 auto;padding:44px 16px 34px;display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:end}
+.dnum{font:800 clamp(88px,18vw,168px)/0.8 var(--serif);color:var(--maths);letter-spacing:-4px;margin:0}
+.dnum small{display:block;font:600 15px var(--sans);letter-spacing:0;color:var(--mute);margin-bottom:10px}
+.hero h1{font:700 clamp(26px,4.4vw,40px)/1.15 var(--serif);margin:0 0 10px}
+.hero p{margin:0 0 14px;color:var(--mute);max-width:60ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:13px;font-weight:600;padding:4px 11px;border-radius:999px;border:1px solid transparent}
+.c-m{background:var(--maths-soft);color:var(--maths)} .c-r{background:var(--reason-soft);color:var(--reason)} .c-e{background:var(--read-soft);color:var(--read)} .c-n{background:var(--card2);color:var(--mute);border-color:var(--line)}
+@media(max-width:640px){.hero-in{grid-template-columns:1fr;gap:12px}}
+
+main{max-width:1000px;margin:0 auto;padding:22px 16px 80px}
+section{margin:36px 0}
+h2{font:700 clamp(22px,3.4vw,30px)/1.2 var(--serif);margin:0 0 6px}
+h3{font:700 19px/1.3 var(--serif);margin:26px 0 8px}
+h4{font:700 15px var(--sans);margin:16px 0 6px}
+.sub{color:var(--mute);margin:0 0 16px}
+.sec-m h2{color:var(--maths)} .sec-r h2{color:var(--reason)} .sec-e h2{color:var(--read)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow);margin:14px 0}
+.card.flat{box-shadow:none;background:var(--card2)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px}
+.note,.trap,.tip{border-left:5px solid;border-radius:10px;padding:12px 16px;margin:14px 0}
+.note{background:var(--maths-soft);border-color:var(--maths)}
+.trap{background:var(--bad-soft);border-color:var(--bad)}
+.tip{background:var(--ok-soft);border-color:var(--ok)}
+.note b:first-child,.trap b:first-child,.tip b:first-child{display:block;margin-bottom:2px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--card2);font-weight:700}
+tr:last-child td{border-bottom:0}
+code,.m{font-family:var(--mono);font-size:.93em;background:var(--card2);padding:1px 6px;border-radius:5px;border:1px solid var(--line)}
+.eq{font:italic 1.1em var(--serif);text-align:center;margin:10px 0;padding:10px;background:var(--card2);border-radius:10px}
+ul,ol{padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+
+/* worked examples */
+.ex{border:1px solid var(--line);border-radius:14px;background:var(--card);margin:14px 0;overflow:hidden}
+.ex>.exh{padding:12px 18px;background:var(--card2);font-weight:700;border-bottom:1px solid var(--line)}
+.ex>.exb{padding:14px 18px}
+.step{display:grid;grid-template-columns:28px 1fr;gap:10px;margin:8px 0}
+.step i{font-style:normal;font-weight:700;width:24px;height:24px;border-radius:50%;background:var(--maths);color:var(--card);display:grid;place-items:center;font-size:13px}
+.sec-r .step i{background:var(--reason)}
+
+/* tools */
+.tool{display:grid;gap:10px}
+.tool label{font-weight:600;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input[type=text],input[type=number]{font:16px var(--mono);padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);min-width:0;flex:1 1 160px}
+.btn{border:0;border-radius:9px;padding:9px 16px;font:600 15px var(--sans);cursor:pointer;background:var(--maths);color:var(--card)}
+.btn.sec{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
+.btn.r{background:var(--reason)} .btn.e{background:var(--read)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.out{margin-top:6px;font-size:15px}
+.out table{margin-top:6px}
+.yes{color:var(--ok);font-weight:700}.no{color:var(--bad);font-weight:700}
+svg text{fill:currentColor;font-family:var(--sans)}
+.svgbox{display:grid;place-items:center;padding:6px}
+
+/* questions */
+.qh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+.stat{font-size:14px;color:var(--mute)}
+.lvl{display:flex;align-items:center;gap:10px;margin:22px 0 6px;font:700 17px var(--serif)}
+.lvl span{font:600 12px var(--sans);padding:3px 10px;border-radius:999px;background:var(--card2);color:var(--mute);border:1px solid var(--line)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:12px 0;box-shadow:var(--shadow)}
+.q .qt{display:flex;gap:10px;align-items:flex-start;font-size:16.5px}
+.q .qid{flex:none;font:700 13px var(--mono);padding:3px 8px;border-radius:7px;background:var(--maths-soft);color:var(--maths);margin-top:2px}
+.sec-r .q .qid{background:var(--reason-soft);color:var(--reason)} .sec-e .q .qid{background:var(--read-soft);color:var(--read)}
+.opts{display:grid;gap:8px;margin:12px 0 0}
+.opt{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:center;text-align:left;width:100%;font:15.5px var(--sans);color:var(--ink);background:var(--card2);border:1.5px solid var(--line);border-radius:11px;padding:9px 12px;cursor:pointer;transition:border-color .15s,background .15s}
+.opt:hover:not(:disabled){border-color:var(--maths)}
+.opt b{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 13px var(--sans);background:var(--card);border:1.5px solid var(--line)}
+.opt.sel{border-color:var(--maths);background:var(--maths-soft)} .opt.sel b{background:var(--maths);color:var(--card);border-color:var(--maths)}
+.opt.ok{border-color:var(--ok);background:var(--ok-soft)} .opt.ok b{background:var(--ok);color:var(--card);border-color:var(--ok)}
+.opt.bad{border-color:var(--bad);background:var(--bad-soft)} .opt.bad b{background:var(--bad);color:var(--card);border-color:var(--bad)}
+.opt:disabled{cursor:default}
+.fb{display:none;margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--card2);border:1px solid var(--line);font-size:15px}
+.fb.show{display:block}
+.fb .v{font-weight:700;margin-bottom:4px}
+.fb .v.ok{color:var(--ok)} .fb .v.bad{color:var(--bad)}
+.passage{background:var(--read-soft);border:1px solid var(--line);border-radius:14px;padding:18px 20px;font:17px/1.75 var(--serif);margin:12px 0}
+
+/* timed */
+.timer{font:700 28px var(--mono);padding:6px 14px;border-radius:12px;background:var(--card2);border:1px solid var(--line)}
+.timer.low{color:var(--bad);border-color:var(--bad)}
+.result{display:none;background:var(--card);border:2px solid var(--maths);border-radius:14px;padding:18px 20px;margin:14px 0}
+.result.show{display:block}
+.big{font:800 44px/1 var(--serif);color:var(--maths)}
+
+/* checklist & mistakes */
+.chk{display:grid;gap:8px}
+.chk label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.chk input{width:20px;height:20px;margin-top:2px;accent-color:var(--maths)}
+.mist{list-style:none;padding:0}
+.mist li{padding:10px 12px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--bad);border-radius:10px;margin:8px 0;font-size:15px}
+.pager{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;margin-top:40px}
+.pager a{display:block;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);text-decoration:none;color:var(--ink);font-weight:600}
+.pager a small{display:block;color:var(--mute);font-weight:400}
+.pager a.dis{opacity:.45;pointer-events:none}
+.pager a:nth-child(3){text-align:right}
+.pager a.mid{text-align:center;align-self:stretch;display:grid;place-items:center}
+@media(max-width:640px){.pager{grid-template-columns:1fr}.pager a:nth-child(3){text-align:left}}
+footer{color:var(--mute);font-size:13px;margin-top:30px;border-top:1px solid var(--line);padding-top:14px}
+
+/* day 2 additions */
+.ladder{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.rung{border-radius:12px;padding:10px 12px;border:1.5px solid var(--line);background:var(--card2)}
+.rung b{display:block;font-family:var(--serif);font-size:16px}
+.rung span{font-size:13.5px;color:var(--mute)}
+.rung.l1{border-left:6px solid var(--read)} .rung.l2{border-left:6px solid var(--maths)} .rung.l3{border-left:6px solid var(--reason)} .rung.l4{border-left:6px solid var(--bad);background:var(--bad-soft)}
+select{font:15.5px var(--sans);padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);width:100%;min-width:0;max-width:100%}
+input[type=range]{width:100%;accent-color:var(--maths)}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="bar-in">
+    <a class="home" href="index.html" aria-label="Back to Home">&larr; Back to Home</a>
+    <nav aria-label="Sections">
+      <a href="#plan">Plan</a><a href="#mlesson">Algebra lesson</a><a href="#mprac">Maths practice</a>
+      <a href="#rlesson">Logic lesson</a><a href="#rprac">Logic practice</a><a href="#read">Reading</a>
+      <a href="#timed">Timed test</a><a href="#rev">Revision</a><a href="#done">Checklist</a>
+    </nav>
+    <button class="tbtn" id="themeBtn" type="button" aria-label="Switch light or dark theme">Theme</button>
+  </div>
+  <div class="prog" aria-hidden="true"><i id="progBar"></i></div>
+</div>
+
+<header class="hero">
+  <div class="hero-in">
+    <p class="dnum"><small>Day</small>02</p>
+    <div>
+      <h1>Algebra I and the logic of conditions</h1>
+      <p>Today you learn to manipulate expressions without error, to read a quadratic through its discriminant and its roots, and to untangle “only if”, “unless” and “certainly true” statements. Practice is longer and harder than Day 1: it climbs to a fourth level that goes beyond the real exam.</p>
+      <div class="chips">
+        <span class="chip c-m">Mathematics · Algebra I</span>
+        <span class="chip c-r">Reasoning · Conditions, sets, puzzles</span>
+        <span class="chip c-e">Reading · inference and weakening</span>
+        <span class="chip c-n">About 4 h 10 min</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ PLAN ============ -->
+<section id="plan">
+  <h2>Today’s plan and objectives</h2>
+  <p class="sub">Official CISIA headings covered today, from the CEnT-S syllabus page.</p>
+  <div class="grid2">
+    <div class="card">
+      <h4>By the end of today you can</h4>
+      <ul>
+        <li>expand, factor and rearrange expressions, including symmetric ones such as x² + y² from x + y and xy;</li>
+        <li>simplify algebraic fractions and solve equations with them, rejecting excluded values;</li>
+        <li>use the discriminant and Vieta’s formulas to answer parameter questions without solving the equation;</li>
+        <li>solve radical equations and always check for extraneous roots;</li>
+        <li>translate “only if”, “unless”, “only” and “if and only if” into arrows, and spot the invalid converse;</li>
+        <li>solve truth-teller puzzles, ordering puzzles and three-set Venn problems.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Syllabus coverage</h4>
+      <div class="tw"><table>
+        <tr><th>Section</th><th>Official topic covered</th></tr>
+        <tr><td>Mathematics</td><td>Algebra: operations on expressions, factorisation, algebraic fractions, linear and quadratic equations, discriminant, Vieta, radical equations, transforming expressions</td></tr>
+        <tr><td>Reasoning</td><td>Logic and deductive reasoning: conditionals, necessary and sufficient conditions, quantifiers, “certainly true / except one”, counterexamples, sets</td></tr>
+        <tr><td>Reading</td><td>Inference, vocabulary in context, strengthening and weakening (skill training)</td></tr>
+      </table></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h4>Difficulty ladder: how today’s practice climbs</h4>
+    <div class="ladder">
+      <div class="rung l1"><b>Level 1</b><span>Warm-up. One rule, one step.</span></div>
+      <div class="rung l2"><b>Level 2</b><span>Core. Matches real-exam difficulty.</span></div>
+      <div class="rung l3"><b>Level 3</b><span>Exam-hard. Two ideas combined.</span></div>
+      <div class="rung l4"><b>Level 4 · peak</b><span>Harder than the real exam on purpose.</span></div>
+    </div>
+    <div class="tw" style="margin-top:12px"><table>
+      <tr><th>Day</th><th>Practice questions</th><th>Timed test</th><th>Top level</th></tr>
+      <tr><td>Day 01</td><td>23 (12 maths, 8 logic, 3 reading)</td><td>8 questions, 16 min</td><td>Level 3</td></tr>
+      <tr><td><b>Day 02 (today)</b></td><td><b>36 (20 maths, 12 logic, 4 reading)</b></td><td><b>10 questions, 20 min</b></td><td><b>Level 4</b></td></tr>
+    </table></div>
+    <p class="stat">The count and the difficulty both keep rising each day. By the mock days (17 and 19) you sit 65 questions in 140 minutes.</p>
+  </div>
+
+  <div class="card flat">
+    <h4>Time plan (about 4 h 10 min)</h4>
+    <div class="tw"><table>
+      <tr><th>Block</th><th>Minutes</th><th>What to do</th></tr>
+      <tr><td>Algebra lesson, lab and worked examples</td><td>55</td><td>Re-do each example on paper without looking</td></tr>
+      <tr><td>Maths practice (20 questions)</td><td>60</td><td>Attempt on paper first, then tap your answer</td></tr>
+      <tr><td>Logic lesson and worked examples</td><td>35</td><td>Learn the “only if / unless” table by heart</td></tr>
+      <tr><td>Logic practice (12 questions)</td><td>40</td><td>For every option, hunt for a counterexample</td></tr>
+      <tr><td>Reading drill</td><td>25</td><td>One passage, four questions</td></tr>
+      <tr><td>Timed test (10 questions)</td><td>20</td><td>Real scoring: +1, 0, −0.25</td></tr>
+      <tr><td>Error review and checklist</td><td>15</td><td>Re-do every wrong answer from scratch</td></tr>
+    </table></div>
+  </div>
+
+  <div class="card">
+    <h4>Real-exam patterns behind today’s questions (our versions use different numbers)</h4>
+    <ul>
+      <li>A quadratic with a parameter that must be tangent to the x-axis, or must have a given number of roots.</li>
+      <li>“If x and y are roots of …, what is 1/x + 1/y?”, answered with Vieta and no solving.</li>
+      <li>Equations with fractions or radicals where one candidate answer is extraneous.</li>
+      <li>“All of the listed equalities are certainly true, except one.” Pick the invalid one by testing a number.</li>
+      <li>Ranking and ordering conditions that need a careful reading of “before”, “immediately after” and ties.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ MATHS LESSON ============ -->
+<section id="mlesson" class="sec-m">
+  <h2>Mathematics lesson: Algebra I</h2>
+  <p class="sub">Six tools. Every real algebra question uses at least one of them.</p>
+
+  <h3>1. Identities, factorisation and smart rearrangements</h3>
+  <div class="tw"><table>
+    <tr><th>Identity</th><th>Use it for</th></tr>
+    <tr><td>(a ± b)² = a² ± 2ab + b²</td><td>expanding; completing the square</td></tr>
+    <tr><td>a² − b² = (a − b)(a + b)</td><td>cancelling in fractions; mental arithmetic (97 × 103 = 100² − 3²)</td></tr>
+    <tr><td>a³ ± b³ = (a ± b)(a² ∓ ab + b²)</td><td>simplifying cube expressions</td></tr>
+    <tr><td>x² + (p + q)x + pq = (x + p)(x + q)</td><td>find two numbers with product pq and sum p + q</td></tr>
+    <tr><td>ax + ay + bx + by = (a + b)(x + y)</td><td>grouping</td></tr>
+  </table></div>
+  <div class="card">
+    <h4>Rearrangements that appear again and again</h4>
+    <ul>
+      <li>a² + b² = (a + b)² − 2ab = (a − b)² + 2ab</li>
+      <li>(a + b)² − (a − b)² = 4ab</li>
+      <li>a³ + b³ = (a + b)³ − 3ab(a + b)</li>
+      <li>If x + 1/x = s, then x² + 1/x² = s² − 2 and x³ + 1/x³ = s³ − 3s</li>
+      <li>Completing the square: x² + bx = (x + b/2)² − b²/4</li>
+    </ul>
+    <div class="trap"><b>Trap</b>a² + b² does <u>not</u> factor over the real numbers, and (a + b)³ is <u>not</u> a³ + b³. Check with a = b = 1: (1 + 1)³ = 8 but 1 + 1 = 2.</div>
+  </div>
+
+  <h3>2. Algebraic fractions</h3>
+  <div class="card">
+    <ul>
+      <li><b>Factor first</b>, then cancel <i>factors</i> (never terms). In (x² − 9)/(x² − 3x) = (x − 3)(x + 3) / [x(x − 3)] you may cancel (x − 3), not the 3s or the x’s separately.</li>
+      <li>Every value that makes a denominator 0 is <b>excluded</b>, even if the factor cancels afterwards.</li>
+      <li>To add fractions use the lowest common denominator: 1/(x − 1) + 1/(x + 1) = 2x/(x² − 1).</li>
+      <li>To solve an equation, multiply both sides by the common denominator, solve, then <b>delete any answer that is excluded</b>.</li>
+    </ul>
+    <div class="trap"><b>Trap</b>(x + 3)/x is not 3. You cannot cancel the x in a sum. The extraneous solution is the most-used distractor in algebra questions.</div>
+  </div>
+
+  <h3>3. Linear equations and inequalities</h3>
+  <div class="card">
+    <ul>
+      <li>Clear fractions by multiplying by the LCD, expand brackets, collect x terms, divide.</li>
+      <li>If x disappears and you get a false statement (3 = 5), there is <b>no solution</b>. A true one (4 = 4) means <b>every real number</b> works.</li>
+      <li>Multiplying or dividing an inequality by a negative number <b>reverses</b> it. Absolute-value inequalities come on Day 3.</li>
+    </ul>
+  </div>
+
+  <h3>4. Quadratics: discriminant and Vieta</h3>
+  <div class="card">
+    <div class="eq">ax² + bx + c = 0 → x = [−b ± √Δ] / 2a,   Δ = b² − 4ac</div>
+    <div class="tw"><table>
+      <tr><th>Δ</th><th>Real roots</th><th>Graph</th></tr>
+      <tr><td>Δ &gt; 0</td><td>two distinct</td><td>crosses the x-axis twice</td></tr>
+      <tr><td>Δ = 0</td><td>one (double)</td><td><b>tangent</b> to the x-axis</td></tr>
+      <tr><td>Δ &lt; 0</td><td>none</td><td>never touches the x-axis</td></tr>
+    </table></div>
+    <h4>Vieta: use the roots without finding them</h4>
+    <div class="eq">r + s = −b/a,   rs = c/a</div>
+    <ul>
+      <li>r² + s² = (r + s)² − 2rs &nbsp;·&nbsp; 1/r + 1/s = (r + s)/(rs) &nbsp;·&nbsp; (r − s)² = (r + s)² − 4rs</li>
+      <li>A quadratic with roots r and s is x² − (r + s)x + rs = 0.</li>
+      <li><b>Signs of roots:</b> rs &lt; 0 ⇒ opposite signs (Δ is then automatically positive). rs &gt; 0 and r + s &gt; 0 ⇒ both positive. rs &gt; 0 and r + s &lt; 0 ⇒ both negative.</li>
+    </ul>
+    <div class="trap"><b>Trap</b>“Quadratic equation in x” needs a ≠ 0. For kx² − 4x + 1 = 0, k = 0 gives a linear equation, so k = 0 must be excluded before you apply the discriminant.</div>
+  </div>
+
+  <h3>5. Radical (square-root) equations</h3>
+  <div class="card">
+    <ol>
+      <li>Domain: whatever is under a square root must be ≥ 0.</li>
+      <li>Isolate one radical, then square both sides. With two radicals, isolate one, square, isolate the other, square again.</li>
+      <li>Solve the resulting polynomial equation.</li>
+      <li><b>Check every candidate in the original equation.</b> Squaring can create fake roots. In √A = B, the right side B must be ≥ 0.</li>
+    </ol>
+  </div>
+
+  <h3>6. Hidden quadratics (substitution)</h3>
+  <div class="note"><b>Spot the repeated block</b>In (x² − 2x)² − 2(x² − 2x) − 3 = 0 the block x² − 2x appears twice. Let t = x² − 2x, solve t² − 2t − 3 = 0 for t, then solve each x² − 2x = t separately. Count solutions at the end, and do not count a double root twice.</div>
+
+  <h3>Lab: explore a quadratic</h3>
+  <div class="card tool">
+    <p class="stat">Move the sliders. Watch Δ, the roots and the graph change together. Try making the parabola tangent to the x-axis.</p>
+    <div class="grid2">
+      <div class="tool">
+        <label for="qa">a = <span id="qaV">1</span></label><input id="qa" type="range" min="-3" max="3" step="0.5" value="1">
+        <label for="qb">b = <span id="qbV">−4</span></label><input id="qb" type="range" min="-8" max="8" step="0.5" value="-4">
+        <label for="qc">c = <span id="qcV">3</span></label><input id="qc" type="range" min="-8" max="8" step="0.5" value="3">
+        <div class="out" id="qOut"></div>
+      </div>
+      <div class="svgbox"><svg id="qSvg" viewBox="0 0 360 260" width="100%" style="max-width:380px" role="img" aria-label="Graph of the quadratic"></svg></div>
+    </div>
+  </div>
+
+  <h3>Worked examples</h3>
+
+  <div class="ex"><div class="exh">Example 1 · Symmetric expressions</div><div class="exb">
+    <p>If x + 1/x = 4, find x² + 1/x² and x³ + 1/x³.</p>
+    <div class="step"><i>1</i><div>Square: (x + 1/x)² = x² + 2 + 1/x² = 16, so x² + 1/x² = <b>14</b>.</div></div>
+    <div class="step"><i>2</i><div>Cube: (x + 1/x)³ = x³ + 1/x³ + 3(x + 1/x) = 64, so x³ + 1/x³ = 64 − 12 = <b>52</b>.</div></div>
+    <p class="stat">No need to find x at all (it is 2 ± √3, which is awkward).</p>
+  </div></div>
+
+  <div class="ex"><div class="exh">Example 2 · A fraction equation with a fake solution</div><div class="exb">
+    <p>Solve x/(x − 3) = 3/(x − 3) + 2.</p>
+    <div class="step"><i>1</i><div>Excluded value: x ≠ 3.</div></div>
+    <div class="step"><i>2</i><div>Multiply by (x − 3): x = 3 + 2(x − 3) = 2x − 3, so x = 3.</div></div>
+    <div class="step"><i>3</i><div>But 3 is excluded. The equation has <b>no solution</b>.</div></div>
+  </div></div>
+
+  <div class="ex"><div class="exh">Example 3 · A parameter and the discriminant</div><div class="exb">
+    <p>For which k does kx² − 4x + 1 = 0 have two distinct real roots?</p>
+    <div class="step"><i>1</i><div>It must be a quadratic: k ≠ 0.</div></div>
+    <div class="step"><i>2</i><div>Δ = 16 − 4k &gt; 0 ⇒ k &lt; 4.</div></div>
+    <div class="step"><i>3</i><div>Combine: <b>k &lt; 4 and k ≠ 0</b>. (Forgetting k ≠ 0 is the trap.)</div></div>
+  </div></div>
+
+  <div class="ex"><div class="exh">Example 4 · Vieta without solving</div><div class="exb">
+    <p>The roots of x² − 7x + 5 = 0 are r and s. Find r² + s² and (r − s)².</p>
+    <div class="step"><i>1</i><div>r + s = 7, rs = 5.</div></div>
+    <div class="step"><i>2</i><div>r² + s² = 49 − 10 = <b>39</b>.</div></div>
+    <div class="step"><i>3</i><div>(r − s)² = 49 − 4·5 = <b>29</b>, so |r − s| = √29.</div></div>
+  </div></div>
+
+  <div class="ex"><div class="exh">Example 5 · A radical equation with a fake root</div><div class="exb">
+    <p>Solve √(x + 6) = x.</p>
+    <div class="step"><i>1</i><div>Square: x + 6 = x², so x² − x − 6 = 0, giving x = 3 or x = −2.</div></div>
+    <div class="step"><i>2</i><div>Check x = 3: √9 = 3 ✓. Check x = −2: √4 = 2, but the right side is −2 ✗.</div></div>
+    <div class="step"><i>3</i><div>The only solution is <b>x = 3</b>.</div></div>
+  </div></div>
+</section>
+
+<!-- ============ MATHS PRACTICE ============ -->
+<section id="mprac" class="sec-m">
+  <h2>Mathematics practice: 20 questions in four levels</h2>
+  <p class="sub">Do each question on paper first, then tap your answer. Level 4 is designed to be harder than anything in the real exam.</p>
+  <div class="qh"><span class="stat" id="mStat"></span><button class="btn sec" id="mReset" type="button">Reset this set</button></div>
+  <div id="mBox"></div>
+</section>
+
+<!-- ============ REASONING LESSON ============ -->
+<section id="rlesson" class="sec-r">
+  <h2>Reasoning lesson: conditions, certainty and puzzles</h2>
+  <p class="sub">Day 1 gave you the vocabulary. Today you use it under pressure.</p>
+
+  <h3>1. Translating everyday phrasing into arrows</h3>
+  <div class="tw"><table>
+    <tr><th>Phrase</th><th>Arrow form</th><th>Remember</th></tr>
+    <tr><td>If P, then Q</td><td>P → Q</td><td>P is sufficient; Q is necessary</td></tr>
+    <tr><td>P only if Q</td><td>P → Q</td><td><b>same arrow</b> as “if P then Q”</td></tr>
+    <tr><td>P if Q</td><td>Q → P</td><td>the arrow reverses</td></tr>
+    <tr><td>Only P can Q</td><td>Q → P</td><td>“Only members can enter”: enter → member</td></tr>
+    <tr><td>P unless Q</td><td>not Q → P</td><td>also: not P → Q</td></tr>
+    <tr><td>P if and only if Q</td><td>P ↔ Q</td><td>both arrows</td></tr>
+    <tr><td>Every P is Q</td><td>P → Q</td><td>“No P is Q” is P → not Q</td></tr>
+  </table></div>
+  <div class="card tool">
+    <h4>Lab: translate a phrase</h4>
+    <div class="row"><select id="cvSel" aria-label="Choose a phrase"></select></div>
+    <div class="out" id="cvOut"></div>
+  </div>
+  <div class="trap"><b>Trap</b>“The report is approved <i>only if</i> it is signed” does <u>not</u> mean that every signed report is approved. “Only if” introduces the <b>necessary</b> condition.</div>
+
+  <h3>2. Chains and what they allow</h3>
+  <div class="card">
+    <p>From A → B and B → C you may conclude A → C, and its contrapositive: not C → not A. You may <b>not</b> reverse any arrow. Every arrow can be turned into its contrapositive (not-Q → not-P), so an “only if” chain gives you a “not … then not …” chain for free.</p>
+    <p><b>Valid is not the same as true.</b> A conclusion can follow validly from false premises. The exam asks what follows <i>from the given statements</i>, never what you know about the world.</p>
+  </div>
+
+  <h3>3. “Certainly true”, “could be true”, “cannot be true”</h3>
+  <div class="card">
+    <ul>
+      <li><b>Certainly true:</b> true in every situation the premises allow.</li>
+      <li><b>Could be true:</b> true in at least one allowed situation.</li>
+      <li><b>Cannot be true:</b> false in every allowed situation.</li>
+      <li><b>Method:</b> for each option, try to draw a situation that fits all premises <i>and</i> makes the option false. If you can, it is not certain.</li>
+      <li><b>“…all certainly true except one”:</b> three options will be forced by the premises. The odd one needs an extra assumption, most often that some group is actually <i>non-empty</i>. “Every A is B” does not tell you any A exists.</li>
+    </ul>
+  </div>
+
+  <h3>4. Truth-tellers and liars</h3>
+  <div class="card">
+    <ol>
+      <li>Give each person T (truthful) or F (lying).</li>
+      <li>Assume one person is truthful and follow the consequences. If you reach a contradiction, that person must lie.</li>
+      <li>Write what a lie means: if “A and B both lie” is a lie, then at least one of A and B tells the truth.</li>
+      <li>Check the final assignment against every statement once more.</li>
+    </ol>
+  </div>
+
+  <h3>5. Ordering puzzles</h3>
+  <div class="card">
+    <ul>
+      <li>Draw empty boxes for positions. Place the unambiguous facts first (“E finishes last”).</li>
+      <li>“Immediately after” glues two items together as a block. “Before” only gives an order.</li>
+      <li>Ties are only possible if the statement allows them. Re-read for “no ties”.</li>
+    </ul>
+  </div>
+
+  <h3>6. Three sets</h3>
+  <div class="card">
+    <div class="svgbox">
+      <svg viewBox="0 0 400 280" width="100%" style="max-width:400px" role="img" aria-label="Three overlapping sets T, C and J">
+        <rect x="4" y="4" width="392" height="272" rx="14" fill="none" stroke="var(--line)" stroke-width="2"/>
+        <circle cx="160" cy="112" r="78" fill="var(--maths)" fill-opacity=".22" stroke="var(--maths)" stroke-width="2"/>
+        <circle cx="240" cy="112" r="78" fill="var(--reason)" fill-opacity=".22" stroke="var(--reason)" stroke-width="2"/>
+        <circle cx="200" cy="178" r="78" fill="var(--read)" fill-opacity=".22" stroke="var(--read)" stroke-width="2"/>
+        <text x="112" y="100" font-size="13" text-anchor="middle">T only</text>
+        <text x="288" y="100" font-size="13" text-anchor="middle">C only</text>
+        <text x="200" y="230" font-size="13" text-anchor="middle">J only</text>
+        <text x="200" y="94" font-size="12" text-anchor="middle">T∩C</text>
+        <text x="160" y="170" font-size="12" text-anchor="middle">T∩J</text>
+        <text x="240" y="170" font-size="12" text-anchor="middle">C∩J</text>
+        <text x="200" y="140" font-size="13" text-anchor="middle" font-weight="700">all 3</text>
+        <text x="40" y="30" font-size="14" font-weight="700">T</text><text x="360" y="30" font-size="14" font-weight="700">C</text><text x="360" y="262" font-size="14" font-weight="700">J</text>
+      </svg>
+    </div>
+    <div class="eq">|T ∪ C ∪ J| = |T| + |C| + |J| − |T∩C| − |T∩J| − |C∩J| + |T∩C∩J|</div>
+    <p><b>Fill from the centre outward:</b> start with “all three”, then each “two only” = (pair count) − (all three), then each “one only” = (set count) − (the two-only parts) − (all three). Check that the pieces add to the total.</p>
+  </div>
+
+  <h3>Worked examples</h3>
+  <div class="ex"><div class="exh">Example 1 · A chain with “only if”</div><div class="exb">
+    <p>“A form is accepted only if it is complete. A form is complete only if it is signed.” The form is not signed. What follows?</p>
+    <div class="step"><i>1</i><div>Arrows: accepted → complete → signed.</div></div>
+    <div class="step"><i>2</i><div>Not signed ⇒ not complete ⇒ not accepted. So <b>the form is not accepted</b>.</div></div>
+  </div></div>
+  <div class="ex"><div class="exh">Example 2 · Two speakers</div><div class="exb">
+    <p>Ana: “Ben is lying.” Ben: “Ana and I are both lying.” Who tells the truth?</p>
+    <div class="step"><i>1</i><div>Suppose Ben is truthful. Then he lies (he says he lies), a contradiction. So Ben lies.</div></div>
+    <div class="step"><i>2</i><div>Ben’s statement is false, so it is not true that both lie. Ben does lie, therefore Ana does <i>not</i> lie.</div></div>
+    <div class="step"><i>3</i><div><b>Ana tells the truth, Ben lies.</b> Check: Ana says Ben lies ✓.</div></div>
+  </div></div>
+  <div class="ex"><div class="exh">Example 3 · Ordering</div><div class="exb">
+    <p>Four friends queue: P is ahead of Q. R stands immediately behind Q. S is not last, and S is behind P. Who is last?</p>
+    <div class="step"><i>1</i><div>Block: Q R (R right behind Q). P is ahead of Q, so P … Q R.</div></div>
+    <div class="step"><i>2</i><div>S is behind P but not last. The only slot for S is between P and the block: P, S, Q, R.</div></div>
+    <div class="step"><i>3</i><div>Last is <b>R</b>.</div></div>
+  </div></div>
+  <div class="ex"><div class="exh">Example 4 · Three sets</div><div class="exb">
+    <p>Of 40 students, 20 take art, 18 take music and 15 take drama. 8 take art and music, 6 art and drama, 5 music and drama, and 3 take all three. How many take none?</p>
+    <div class="step"><i>1</i><div>Union = 20 + 18 + 15 − 8 − 6 − 5 + 3 = 37.</div></div>
+    <div class="step"><i>2</i><div>None = 40 − 37 = <b>3</b>.</div></div>
+  </div></div>
+</section>
+
+<!-- ============ REASONING PRACTICE ============ -->
+<section id="rprac" class="sec-r">
+  <h2>Reasoning practice: 12 questions in four levels</h2>
+  <p class="sub">For every “certainly true”, try to break each option. Level 4 questions combine two skills.</p>
+  <div class="qh"><span class="stat" id="rStat"></span><button class="btn sec r" id="rReset" type="button">Reset this set</button></div>
+  <div id="rBox"></div>
+</section>
+
+<!-- ============ READING ============ -->
+<section id="read" class="sec-e">
+  <h2>Reading drill</h2>
+  <p class="sub">Method for today: weakening and strengthening. To weaken a conclusion, find the answer that makes the evidence less convincing, not just any answer that sounds negative. About 9 minutes.</p>
+  <div class="card flat"><b>Three habits:</b> (1) underline the author’s conclusion; (2) ask what evidence supports it; (3) a weakener attacks the link between evidence and conclusion.</div>
+  <div class="passage">For decades, supermarkets have placed sweets at the checkout, and for decades shoppers have blamed themselves for buying them. Recent research suggests the blame may be misplaced. In a trial of eight stores, those that replaced sweets at the till with fruit saw sweet sales fall by a fifth, while fruit sales barely moved. Shoppers did not appear to be hungry for fruit; they simply stopped being offered an easy impulse. Industry groups reply that sales of sweets rose in the aisles of the same stores, so the habit was merely relocated. The researchers concede that their aisle data are incomplete, but note that total sweet sales across the stores were still lower overall.</div>
+  <div class="qh"><span class="stat" id="eStat"></span><button class="btn sec e" id="eReset" type="button">Reset this set</button></div>
+  <div id="eBox"></div>
+</section>
+
+<!-- ============ TIMED ============ -->
+<section id="timed">
+  <h2>Timed test: 10 questions, 20 minutes</h2>
+  <p class="sub">Two minutes per question, as in the real Mathematics and Reasoning sections. Scoring is real: +1 correct, 0 blank, −0.25 wrong. Tap a chosen option again to clear it.</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div class="timer" id="tmr" aria-live="off">20:00</div>
+      <div class="row"><button class="btn" id="tStart" type="button">Start test</button><button class="btn sec" id="tSubmit" type="button" disabled>Submit</button><button class="btn sec" id="tReset" type="button">Reset</button></div>
+    </div>
+  </div>
+  <div class="result" id="tRes" role="status"></div>
+  <div id="tBox"></div>
+</section>
+
+<!-- ============ REVISION ============ -->
+<section id="rev">
+  <h2>Revision sheet for Day 2</h2>
+  <div class="grid2">
+    <div class="card sec-m">
+      <h4 style="color:var(--maths)">Mathematics</h4>
+      <ul>
+        <li>a² − b² = (a − b)(a + b); a³ + b³ = (a + b)³ − 3ab(a + b)</li>
+        <li>a² + b² = (a + b)² − 2ab; (a + b)² − (a − b)² = 4ab</li>
+        <li>x + 1/x = s ⇒ x² + 1/x² = s² − 2; x³ + 1/x³ = s³ − 3s</li>
+        <li>Δ = b² − 4ac: &gt;0 two, =0 tangent, &lt;0 none. Check a ≠ 0.</li>
+        <li>r + s = −b/a; rs = c/a. rs &lt; 0 ⇒ opposite signs.</li>
+        <li>Fractions: factor, cancel factors, exclude zero denominators, check.</li>
+        <li>Radicals: isolate, square, solve, <b>check every root</b>, RHS ≥ 0.</li>
+        <li>Hidden quadratic: substitute t, solve, back-substitute, count distinct.</li>
+      </ul>
+    </div>
+    <div class="card sec-r">
+      <h4 style="color:var(--reason)">Reasoning</h4>
+      <ul>
+        <li>P only if Q = P → Q. P if Q = Q → P. Only P can Q = Q → P.</li>
+        <li>P unless Q = not Q → P = not P → Q.</li>
+        <li>Chain A → B → C gives A → C and not C → not A.</li>
+        <li>Certainly true = true in every allowed situation. Try to break each option.</li>
+        <li>“Every A is B” does not say any A exists.</li>
+        <li>Liars: assume, follow, find the contradiction, verify.</li>
+        <li>3 sets: add singles, subtract pairs, add the triple. Fill from the centre out.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="trap"><b>Five traps from today</b>① cancelling terms instead of factors; ② keeping an extraneous root; ③ forgetting a ≠ 0 in a parameter question; ④ reading “only if” as “if”; ⑤ treating “every A is B” as proof that A exists.</div>
+</section>
+
+<!-- ============ CHECKLIST ============ -->
+<section id="done">
+  <h2>Progress checklist and mistakes to review</h2>
+  <div class="chk" id="chk"></div>
+  <div class="card" style="margin-top:16px">
+    <div class="row" style="justify-content:space-between"><b>Questions attempted today</b><span id="allStat" class="stat"></span></div>
+    <div class="row" style="justify-content:space-between;margin-top:6px"><b>Checklist</b><span id="chkStat" class="stat"></span></div>
+  </div>
+  <h4>Mistakes to review</h4>
+  <ul class="mist" id="mist"></ul>
+  <p class="stat">Redo each of these on paper tomorrow morning for five minutes. A mistake you can solve cold the next day is fixed.</p>
+  <div class="row"><button class="btn sec" id="wipe" type="button">Clear all my Day 2 answers and checks</button></div>
+</section>
+
+<nav class="pager" aria-label="Day navigation">
+  <a href="Day-01.html"><small>Previous: Day 01</small>Numbers and logic</a>
+  <a class="mid" href="index.html">20-day overview</a>
+  <a href="Day-03.html"><small>Next: Day 03</small>Algebra II and Reading I</a>
+</nav>
+
+<footer>
+  Independent study material, not issued or endorsed by CISIA. Exam structure and syllabus follow the CISIA CEnT-S page: 65 questions, 140 minutes, six sections. Real-exam patterns are described in our own words; all practice questions are original and each answer was checked by independent calculation.
+</footer>
+</main>
+
+<script>
+(function(){
+'use strict';
+var L='ABCDE';
+var KEY='cents_day02_v1';
+var S={ans:{},chk:{},t:null};
+function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&typeof o==='object'){S.ans=o.ans||{};S.chk=o.chk||{};}}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({ans:S.ans,chk:S.chk}));}catch(e){}}
+load();
+
+/* ---------- theme ---------- */
+var tb=document.getElementById('themeBtn');
+function curTheme(){var t=document.documentElement.getAttribute('data-theme');if(t)return t;return window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}
+function paintBtn(){tb.textContent=curTheme()==='dark'?'Light mode':'Dark mode';}
+tb.addEventListener('click',function(){var n=curTheme()==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',n);try{localStorage.setItem('cents_theme',n);}catch(e){}paintBtn();});
+paintBtn();
+
+/* ---------- banks (all answers verified by independent calculation) ---------- */
+var MATHS=[
+ {lv:1,q:'Simplify (x + 3)<sup>2</sup> − (x − 3)<sup>2</sup>.',o:['12x','18','6x','12','2x<sup>2</sup> + 18'],a:0,
+  e:'(x² + 6x + 9) − (x² − 6x + 9) = <b>12x</b>. Shortcut: (a + b)² − (a − b)² = 4ab with a = x, b = 3. Option E is what you get by <i>adding</i> the squares.'},
+ {lv:1,q:'3(2x − 1) − 2(x + 4) = 5. What is x?',o:['3','4','5','6','7'],a:1,
+  e:'6x − 3 − 2x − 8 = 5 → 4x − 11 = 5 → 4x = 16 → <b>x = 4</b>. Watch the sign when distributing −2 over (x + 4).'},
+ {lv:1,q:'For x ≠ 0 and x ≠ 3, simplify (x<sup>2</sup> − 9)/(x<sup>2</sup> − 3x).',o:['(x + 3)/x','(x − 3)/x','x + 3','3/x','1'],a:0,
+  e:'Numerator (x − 3)(x + 3); denominator x(x − 3). Cancel the common <i>factor</i> (x − 3): <b>(x + 3)/x</b>. You cannot cancel the x or the 3 inside a sum.'},
+ {lv:1,q:'For which value of k does x<sup>2</sup> − 6x + k = 0 have exactly one real solution?',o:['3','6','9','12','36'],a:2,
+  e:'One solution means Δ = 0: 36 − 4k = 0 → <b>k = 9</b>. Indeed x² − 6x + 9 = (x − 3)², tangent to the x-axis.'},
+ {lv:2,q:'If x + y = 7 and xy = 10, what is x<sup>2</sup> + y<sup>2</sup>?',o:['9','29','39','49','69'],a:1,
+  e:'(x + y)² = x² + y² + 2xy → 49 = x² + y² + 20 → x² + y² = <b>29</b>. (The numbers are 2 and 5: 4 + 25.)'},
+ {lv:2,q:'The roots of x<sup>2</sup> − 5x + 3 = 0 are r and s. What is 1/r<sup>2</sup> + 1/s<sup>2</sup>?',o:['19/9','25/9','5/3','19/3','1/9'],a:0,
+  e:'r + s = 5 and rs = 3. r² + s² = 25 − 6 = 19. Then 1/r² + 1/s² = (r² + s²)/(rs)² = <b>19/9</b>.'},
+ {lv:2,q:'What is the sum of all real solutions of 1/(x − 1) + 1/(x + 1) = 4/3?',o:['−1/2','1','3/2','2','5/2'],a:2,
+  e:'Common denominator: 2x/(x² − 1) = 4/3 → 6x = 4x² − 4 → 2x² − 3x − 2 = 0 → (2x + 1)(x − 2) = 0, so x = 2 or x = −1/2. Neither is ±1, so both are valid. Sum = <b>3/2</b>.'},
+ {lv:2,q:'What is the sum of the real solutions of √(2x + 3) = x?',o:['−1','1','2','3','4'],a:3,
+  e:'Square: 2x + 3 = x² → x² − 2x − 3 = 0 → x = 3 or x = −1. Check: x = 3 gives √9 = 3 ✓; x = −1 gives √1 = 1 ≠ −1 ✗. Only x = 3 survives, so the sum is <b>3</b>. Option A is the extraneous root.'},
+ {lv:2,q:'For which values of k does x<sup>2</sup> + kx + 9 = 0 have two distinct real roots?',o:['k &gt; 6 only','−6 &lt; k &lt; 6','k &lt; −6 or k &gt; 6','k = 6 or k = −6','every real k'],a:2,
+  e:'Δ = k² − 36 &gt; 0 → |k| &gt; 6, i.e. <b>k &lt; −6 or k &gt; 6</b>. Option A forgets the negative side.'},
+ {lv:2,q:'How many real solutions does (x<sup>2</sup> − 1)/(x − 1) = 2x have?',o:['0','1','2','3','infinitely many'],a:0,
+  e:'For x ≠ 1 the left side simplifies to x + 1, so x + 1 = 2x gives x = 1. But x = 1 is excluded from the domain. <b>No solutions.</b>'},
+ {lv:3,q:'The roots of x<sup>2</sup> − 5x + k = 0 are such that one root is twice the other. What is k?',o:['50/9','25/4','6','25/9','10/3'],a:0,
+  e:'Roots r and 2r: sum 3r = 5, so r = 5/3. Product k = r · 2r = 2r² = 2 · 25/9 = <b>50/9</b>.'},
+ {lv:3,q:'The sum of the squares of two consecutive positive integers is 181. What is their product?',o:['56','72','90','110','132'],a:2,
+  e:'n² + (n + 1)² = 181 → 2n² + 2n − 180 = 0 → n² + n − 90 = 0 → n = 9. The numbers are 9 and 10 (81 + 100 = 181), product <b>90</b>.'},
+ {lv:3,q:'For a ≠ b, what is (a<sup>2</sup> − b<sup>2</sup>)/(a − b) − (a<sup>3</sup> − b<sup>3</sup>)/(a<sup>2</sup> + ab + b<sup>2</sup>)?',o:['2a','2b','0','a + b','2(a + b)'],a:1,
+  e:'First fraction: (a − b)(a + b)/(a − b) = a + b. Second: (a − b)(a² + ab + b²)/(a² + ab + b²) = a − b. Difference: (a + b) − (a − b) = <b>2b</b>.'},
+ {lv:3,q:'Solve √(x + 7) − √(x − 1) = 2.',o:['1','2','3','9','no solution'],a:1,
+  e:'Isolate: √(x + 7) = 2 + √(x − 1). Square: x + 7 = 4 + 4√(x − 1) + x − 1 → 4 = 4√(x − 1) → x − 1 = 1 → x = 2. Check: √9 − √1 = 3 − 1 = 2 ✓. Answer <b>2</b>.'},
+ {lv:3,q:'If x + 1/x = 3, what is x<sup>3</sup> + 1/x<sup>3</sup>?',o:['9','15','18','24','27'],a:2,
+  e:'Cube: x³ + 1/x³ + 3(x + 1/x) = 27, so x³ + 1/x³ = 27 − 9 = <b>18</b>. Option E (27) forgets the middle term.'},
+ {lv:3,q:'If a + b = 6 and a<sup>2</sup> + b<sup>2</sup> = 20, what is a<sup>3</sup> + b<sup>3</sup>?',o:['48','56','72','96','108'],a:2,
+  e:'ab = [(a + b)² − (a² + b²)]/2 = (36 − 20)/2 = 8. Then a³ + b³ = (a + b)³ − 3ab(a + b) = 216 − 3·8·6 = 216 − 144 = <b>72</b>.'},
+ {lv:4,q:'For which values of k does x<sup>2</sup> − 2kx + k + 6 = 0 have one positive and one negative root?',o:['k &lt; −6','−6 &lt; k &lt; −2','k &gt; 3','k &lt; −2','k &gt; −6'],a:0,
+  e:'Opposite signs ⇔ product of roots &lt; 0: k + 6 &lt; 0 → <b>k &lt; −6</b>. Then Δ = 4k² − 4(k + 6) = 4(k² − k − 6) is automatically positive (for k = −7 it is 200), so two real roots exist. Option D only guarantees real roots, not opposite signs.'},
+ {lv:4,q:'For how many integer values of k does x<sup>2</sup> − kx + 12 = 0 have two distinct integer roots?',o:['3','4','6','8','12'],a:2,
+  e:'Roots r and s are integers with rs = 12 and r ≠ s: (1, 12), (2, 6), (3, 4) and their negatives (−1, −12), (−2, −6), (−3, −4). Then k = r + s takes the values 13, 8, 7, −13, −8, −7: six different values. (12 is not a square, so r = s never occurs.)'},
+ {lv:4,q:'How many distinct real solutions does (x<sup>2</sup> − 2x)<sup>2</sup> − 2(x<sup>2</sup> − 2x) − 3 = 0 have?',o:['1','2','3','4','5'],a:2,
+  e:'Let t = x² − 2x: t² − 2t − 3 = 0 → t = 3 or t = −1. t = 3: x² − 2x − 3 = 0 → x = 3 or −1. t = −1: x² − 2x + 1 = 0 → x = 1 (double root). Distinct solutions: −1, 1, 3, so <b>three</b>.'},
+ {lv:4,q:'The equation x<sup>2</sup> − 6x + k = 0 has two roots, one of which is the square of the other. What is the positive value of k?',o:['4','8','9','27','36'],a:1,
+  e:'Roots r and r²: r + r² = 6 → r² + r − 6 = 0 → r = 2 or r = −3. Product k = r · r² = r³, which is 8 or −27. The positive value is <b>8</b> (roots 2 and 4: sum 6 ✓).'}
+];
+var REASON=[
+ {lv:1,q:'Every square is a rectangle. Every rectangle is a quadrilateral. Which statement must be true?',o:['Every quadrilateral is a rectangle','Every rectangle is a square','Every square is a quadrilateral','No rectangle is a square','Every quadrilateral is a square'],a:2,
+  e:'Chain: square → rectangle → quadrilateral, so every square is a quadrilateral. The other options reverse an arrow.'},
+ {lv:1,q:'What is the negation of “Nobody in the class is taller than 180 cm”?',o:['Everybody in the class is taller than 180 cm','Somebody in the class is taller than 180 cm','Nobody in the class is 180 cm tall','Somebody in the class is shorter than 180 cm','Everybody in the class is shorter than 180 cm'],a:1,
+  e:'The negation of “none is P” is “at least one is P”: <b>somebody is taller than 180 cm</b>. Option A is far stronger than needed.'},
+ {lv:2,q:'An applicant is accepted only if they pass the test and submit the form. Marta was accepted. Which statement is certainly true?',o:['Marta passed the test and submitted the form','Marta passed the test but may not have submitted the form','Everyone who submits the form is accepted','Marta submitted the form but may not have passed the test','Anyone who passes the test is accepted'],a:0,
+  e:'“Accepted only if (pass and submit)” means accepted → (pass and submit). Marta was accepted, so she did <b>both</b>. C and E turn necessary conditions into sufficient ones.'},
+ {lv:2,q:'In a class of 30 students, 20 study French, 15 study German and 12 study both. How many students study exactly one of the two languages?',o:['3','7','11','23','18'],a:2,
+  e:'French only: 20 − 12 = 8. German only: 15 − 12 = 3. Exactly one: 8 + 3 = <b>11</b>. (The 7 students who study neither is option B, and 23 is the number studying at least one.)'},
+ {lv:2,q:'Anna says: “Bruno is lying.” Bruno says: “Carlo is lying.” Carlo says: “Anna and Bruno are both lying.” Who tells the truth?',o:['Only Anna','Only Bruno','Only Carlo','Anna and Carlo','Nobody'],a:1,
+  e:'Suppose Anna is truthful: then Bruno lies, so Carlo is truthful (his claim “Carlo is lying” is false), but Carlo says Anna lies. Contradiction. So Anna lies, hence Bruno is truthful, hence Carlo lies. Check Carlo: “both lying” is false because Bruno tells the truth ✓. Answer: <b>only Bruno</b>.'},
+ {lv:2,q:'Which number is a counterexample to “If a number is divisible by 6 and by 9, then it is divisible by 54”?',o:['54','108','162','216','36'],a:4,
+  e:'A counterexample is divisible by 6 and by 9 but <i>not</i> by 54. 54, 108, 162 and 216 are all multiples of 54; <b>36</b> is divisible by 6 and by 9 (LCM is 18) but 36/54 is not an integer.'},
+ {lv:3,q:'Five runners A to E finish a race with no ties. A finishes before B. C finishes immediately after B. D finishes before A. E finishes last. Who finishes third?',o:['A','B','C','D','E'],a:1,
+  e:'D before A before B, C directly behind B, E last: the order is D, A, B, C, E. Third is <b>B</b>.'},
+ {lv:3,q:'“If a number is a multiple of 10, then it is even” is equivalent to all of the following except one. Which one?',o:['If a number is odd, then it is not a multiple of 10','Being a multiple of 10 is sufficient for being even','Being even is necessary for being a multiple of 10','Every multiple of 10 is even','Every even number is a multiple of 10'],a:4,
+  e:'A is the contrapositive, B and C are the sufficient/necessary phrasing, D is “every P is Q”. E is the <b>converse</b>, and it is false (6 is even but not a multiple of 10).'},
+ {lv:3,q:'Each person in a survey likes at least one of tea, coffee and juice. 30 like tea, 25 like coffee and 20 like juice. 10 like tea and coffee, 8 like tea and juice, 6 like coffee and juice, and 4 like all three. How many like exactly one drink?',o:['29','35','39','43','55'],a:2,
+  e:'Tea only: 30 − 10 − 8 + 4 = 16. Coffee only: 25 − 10 − 6 + 4 = 13. Juice only: 20 − 8 − 6 + 4 = 10. Exactly one: 16 + 13 + 10 = <b>39</b>. (Exactly two: 6 + 4 + 2 = 12, all three: 4, total 55: option E.)'},
+ {lv:3,q:'A report is approved only if it is signed, and it is signed only if it is dated. Which statement is certainly true?',o:['If the report is dated, it is approved','If the report is not dated, it is not approved','If the report is signed, it is approved','If the report is not approved, it is not signed','If the report is not signed, it is dated'],a:1,
+  e:'Chain: approved → signed → dated. Contrapositive: not dated → not signed → not approved, so <b>B</b>. A, C and D reverse an arrow; E has no support.'},
+ {lv:4,q:'Exactly one person took the cake, and exactly one of these four statements is true. A: “It was C.” B: “It was not me.” C: “It was D.” D: “C is lying.” Who took the cake?',o:['A','B','C','D','Cannot be determined'],a:1,
+  e:'Test each culprit and count the true statements. If A took it: B and D are true (2 true). If B took it: A is false, B (“not me”) is false, C is false, and D is true because C really is lying: exactly <b>1 true</b> ✓. If C took it: A, B and D are true (3). If D took it: B and C are true (2). Only <b>B</b> gives exactly one true statement.'},
+ {lv:4,q:'Every employee who works remotely has a laptop. No employee with a laptop works in the warehouse. Some employees work in the warehouse. All of the following are certainly true except one. Which one?',o:['Some employees do not work remotely','No warehouse employee works remotely','Every remote employee works outside the warehouse','Some employees with a laptop work remotely','No warehouse employee has a laptop'],a:3,
+  e:'Warehouse → no laptop → not remote. That makes A, B, C and E certain. D needs an employee who both works remotely and has a laptop, but the premises never say anyone works remotely at all (“every remote employee…” does not guarantee that there are any). So <b>D</b> is not certain.'}
+];
+var READ=[
+ {lv:1,q:'Which statement best summarises the passage?',o:['Supermarkets should ban sweets entirely','Moving sweets away from the till appears to reduce sweet sales, though industry groups dispute how far','Shoppers are hungry for fruit','Industry groups have proved the trial wrong','Eight stores is too few to draw any conclusion'],a:1,
+  e:'The passage reports a trial result (sales fell), then a criticism (sales moved to the aisles), then the researchers’ reply (still lower overall). B holds all three. A, C and D overstate, and E is not argued in the text.'},
+ {lv:2,q:'According to the researchers, why did sweet sales fall at the till?',o:['Shoppers developed a stronger appetite for fruit','Shoppers were no longer offered an easy impulse purchase','Sweets became more expensive','The stores closed earlier','Industry groups changed the display'],a:1,
+  e:'The text says shoppers “did not appear to be hungry for fruit; they simply stopped being offered an easy impulse”. So <b>B</b>. A is exactly what the passage rejects.'},
+ {lv:2,q:'In the sentence “Recent research suggests the blame may be misplaced”, “misplaced” most nearly means:',o:['lost','wrongly directed','unfairly heavy','forgotten','accidental'],a:1,
+  e:'The shoppers blame themselves, and the research suggests the cause lies elsewhere (the display): the blame is <b>wrongly directed</b>. “Lost” is the everyday meaning, and the exam uses context, not the first dictionary sense.'},
+ {lv:3,q:'Which finding would most weaken the researchers’ conclusion?',o:['Fruit sales rose by a fifth at the tills','Total sweet sales across the stores, aisles included, had not fallen','Shoppers said they liked fruit','The trial lasted eight weeks','Industry groups funded part of the study'],a:1,
+  e:'The conclusion rests on “total sweet sales … were still lower overall”. If total sales, aisles included, had <b>not</b> fallen, the claim collapses. A, C and D do not touch that link, and E raises suspicion without giving evidence about the sales data.'}
+];
+var TIMED=[
+ {q:'The roots of x<sup>2</sup> − x − 12 = 0 are p and q. What is p<sup>2</sup> + q<sup>2</sup>?',o:['7','13','25','49','144'],a:2,e:'p + q = 1 and pq = −12, so p² + q² = 1 − 2(−12) = <b>25</b> (the roots are 4 and −3: 16 + 9).'},
+ {q:'If a − b = 3 and ab = 10, what is a<sup>2</sup> + b<sup>2</sup>?',o:['19','29','39','49','13'],a:1,e:'(a − b)² = a² + b² − 2ab → 9 = a² + b² − 20 → a² + b² = <b>29</b>.'},
+ {q:'Solve (x + 1)/2 − (x − 1)/3 = 2.',o:['5','6','7','8','9'],a:2,e:'Multiply by 6: 3(x + 1) − 2(x − 1) = 12 → x + 5 = 12 → <b>x = 7</b>. Check: 4 − 2 = 2 ✓.'},
+ {q:'What is the solution of √(x + 5) = x − 1?',o:['−1','1','4','−1 and 4','no solution'],a:2,e:'Square: x + 5 = x² − 2x + 1 → x² − 3x − 4 = 0 → x = 4 or −1. Check x = −1: √4 = 2 but x − 1 = −2 ✗. Only <b>x = 4</b> (√9 = 3 ✓).'},
+ {q:'For which values of k does x<sup>2</sup> + 4x + k = 0 have no real roots?',o:['k &lt; 4','k = 4','k &gt; 4','k &gt; 16','k &lt; −4'],a:2,e:'Δ = 16 − 4k &lt; 0 → <b>k &gt; 4</b>.'},
+ {q:'What is the negation of “At most two of the doors are open”?',o:['At least two doors are open','At least three doors are open','Exactly three doors are open','No door is open','At most three doors are open'],a:1,e:'“At most 2” means 0, 1 or 2 open. The negation is “more than 2”, i.e. <b>at least three</b>. C is too narrow (four doors open also negates the original).'},
+ {q:'“A visa is necessary to travel.” Paolo travelled. Sara has a visa. What is certainly true?',o:['Paolo has a visa','Sara travelled','Paolo and Sara both travelled','Sara will travel','Nothing follows about Paolo'],a:0,e:'Necessary: travel → visa. Paolo travelled, so <b>Paolo has a visa</b>. Having a visa (Sara) does not mean she travels.'},
+ {q:'Of 50 people, 28 swim, 22 cycle and 8 do both. How many do neither?',o:['4','8','12','16','20'],a:1,e:'At least one: 28 + 22 − 8 = 42. Neither: 50 − 42 = <b>8</b>.'},
+ {q:'Every bird in the garden is a sparrow or a finch. No finch sings at night. One bird in the garden sings at night. What must it be?',o:['A finch','A sparrow','Neither','Both','It cannot be determined'],a:1,e:'It is a sparrow or a finch. It sings at night, so it is not a finch. Therefore it is <b>a sparrow</b>.'},
+ {q:'“The match is played unless it snows.” The match was not played. What follows?',o:['It snowed','It did not snow','The match was cancelled for another reason','It rained','Nothing follows'],a:0,e:'“P unless Q” means “if not Q then P”. Contrapositive: not P → Q. The match was not played, so <b>it snowed</b>.'}
+];
+var TSEC=['M','M','M','M','M','R','R','R','R','R'];
+var TSEC_N=TIMED.length,TSEC_SEC=1200;
+
+/* ---------- practice engine ---------- */
+var LVN={1:'Level 1 · warm-up',2:'Level 2 · core (real-exam level)',3:'Level 3 · exam-hard',4:'Level 4 · peak, harder than the real exam'};
+function buildSet(boxId,bank,pre,resetId){
+  var box=document.getElementById(boxId),html='',last=0;
+  bank.forEach(function(q,i){
+    if(q.lv!==last){var cnt=bank.filter(function(z){return z.lv===q.lv;}).length;html+='<div class="lvl">'+LVN[q.lv]+'<span>'+cnt+' question'+(cnt>1?'s':'')+'</span></div>';last=q.lv;}
+    var id=pre+(i+1);
+    html+='<div class="q" id="q_'+id+'"><div class="qt"><span class="qid">'+id+'</span><div>'+q.q+'</div></div><div class="opts">'+
+      q.o.map(function(t,k){return '<button type="button" class="opt" data-q="'+id+'" data-k="'+k+'"><b>'+L[k]+'</b><span>'+t+'</span></button>';}).join('')+
+      '</div><div class="fb" id="fb_'+id+'"></div></div>';
+  });
+  box.innerHTML=html;
+  box.addEventListener('click',function(ev){
+    var b=ev.target.closest('.opt');if(!b)return;
+    var id=b.getAttribute('data-q'),k=+b.getAttribute('data-k');
+    if(S.ans[id]!==undefined)return;
+    S.ans[id]=k;save();paint(id,bank,pre);stats();
+  });
+  document.getElementById(resetId).addEventListener('click',function(){
+    bank.forEach(function(q,i){delete S.ans[pre+(i+1)];});save();
+    bank.forEach(function(q,i){paint(pre+(i+1),bank,pre);});stats();
+  });
+  bank.forEach(function(q,i){paint(pre+(i+1),bank,pre);});
+}
+function paint(id,bank,pre){
+  var idx=+id.slice(pre.length)-1,q=bank[idx],card=document.getElementById('q_'+id);
+  var chosen=S.ans[id],fb=document.getElementById('fb_'+id);
+  card.querySelectorAll('.opt').forEach(function(b){
+    var k=+b.getAttribute('data-k');b.classList.remove('ok','bad');b.disabled=chosen!==undefined;
+    if(chosen!==undefined){if(k===q.a)b.classList.add('ok');else if(k===chosen)b.classList.add('bad');}
+  });
+  if(chosen===undefined){fb.className='fb';fb.innerHTML='';return;}
+  var good=chosen===q.a;
+  fb.className='fb show';
+  fb.innerHTML='<div class="v '+(good?'ok':'bad')+'">'+(good?'Correct.':'Not quite. Correct answer: '+L[q.a]+'.')+'</div>'+q.e;
+}
+function count(bank,pre){var a=0,c=0;bank.forEach(function(q,i){var v=S.ans[pre+(i+1)];if(v!==undefined){a++;if(v===q.a)c++;}});return [a,c];}
+function byLevel(bank,pre){var r={};bank.forEach(function(q,i){var v=S.ans[pre+(i+1)];r[q.lv]=r[q.lv]||[0,0];if(v!==undefined){r[q.lv][0]++;if(v===q.a)r[q.lv][1]++;}});return r;}
+function stats(){
+  var m=count(MATHS,'M'),r=count(REASON,'R'),e=count(READ,'E');
+  document.getElementById('mStat').textContent=m[0]+' of '+MATHS.length+' answered · '+m[1]+' correct';
+  document.getElementById('rStat').textContent=r[0]+' of '+REASON.length+' answered · '+r[1]+' correct';
+  document.getElementById('eStat').textContent=e[0]+' of '+READ.length+' answered · '+e[1]+' correct';
+  var tot=MATHS.length+REASON.length+READ.length,at=m[0]+r[0]+e[0];
+  document.getElementById('allStat').textContent=at+' of '+tot+' · '+(m[1]+r[1]+e[1])+' correct';
+  var ck=Object.keys(S.chk).filter(function(k){return S.chk[k];}).length;
+  document.getElementById('chkStat').textContent=ck+' of '+CHK.length+' complete';
+  document.getElementById('progBar').style.width=Math.round(100*(at+ck)/(tot+CHK.length))+'%';
+  var li='';
+  [[MATHS,'M'],[REASON,'R'],[READ,'E']].forEach(function(p){
+    p[0].forEach(function(q,i){var id=p[1]+(i+1),v=S.ans[id];
+      if(v!==undefined&&v!==q.a){li+='<li><b>'+id+'</b> (level '+q.lv+') · '+q.q+'<br><span class="stat">Your answer '+L[v]+', correct answer '+L[q.a]+'. <a href="#q_'+id+'">Go to the question</a></span></li>';}});
+  });
+  if(S.t&&S.t.done){TIMED.forEach(function(q,i){var v=S.t.sel[i];if(v!==undefined&&v!==null&&v!==q.a){li+='<li><b>T'+(i+1)+'</b> · '+q.q+'<br><span class="stat">Timed test: your answer '+L[v]+', correct answer '+L[q.a]+'.</span></li>';}});}
+  document.getElementById('mist').innerHTML=li||'<li style="border-left-color:var(--ok)">No mistakes logged yet. Keep going.</li>';
+}
+
+/* ---------- checklist ---------- */
+var CHK=[
+ 'Read the Algebra lesson and re-did the five worked examples on paper',
+ 'Played with the quadratic lab until I could make it tangent',
+ 'Finished all 20 Mathematics practice questions (including Level 4)',
+ 'Read the Logic lesson and can translate “only if”, “unless” and “only” into arrows',
+ 'Finished all 12 Reasoning practice questions',
+ 'Reading drill: finished the passage and 4 questions',
+ 'Sat the 20-minute timed test',
+ 'Re-did every mistake from scratch on paper'
+];
+(function(){
+  var box=document.getElementById('chk');
+  box.innerHTML=CHK.map(function(t,i){return '<label><input type="checkbox" data-i="'+i+'"'+(S.chk[i]?' checked':'')+'><span>'+t+'</span></label>';}).join('');
+  box.addEventListener('change',function(ev){var c=ev.target;if(c.type!=='checkbox')return;S.chk[c.getAttribute('data-i')]=c.checked;save();stats();});
+})();
+
+/* ---------- timed test ---------- */
+var timer=null,left=TSEC_SEC;
+var tBox=document.getElementById('tBox'),tmr=document.getElementById('tmr'),tStart=document.getElementById('tStart'),tSubmit=document.getElementById('tSubmit'),tRes=document.getElementById('tRes');
+function fmt(s){var m=Math.floor(s/60),r=s%60;return (m<10?'0':'')+m+':'+(r<10?'0':'')+r;}
+function renderT(review){
+  var sel=S.t?S.t.sel:{};
+  tBox.innerHTML=TIMED.map(function(q,i){
+    var chosen=sel[i];
+    return '<div class="q '+(TSEC[i]==='R'?'sec-r':'sec-m')+'" id="tq'+i+'"><div class="qt"><span class="qid">T'+(i+1)+'</span><div>'+q.q+'</div></div><div class="opts">'+
+      q.o.map(function(t,k){
+        var cls='opt';if(review){if(k===q.a)cls+=' ok';else if(k===chosen)cls+=' bad';}else if(k===chosen)cls+=' sel';
+        return '<button type="button" class="'+cls+'" data-t="'+i+'" data-k="'+k+'"'+(review?' disabled':'')+'><b>'+L[k]+'</b><span>'+t+'</span></button>';}).join('')+
+      '</div>'+(review?'<div class="fb show"><div class="v '+(chosen===q.a?'ok':'bad')+'">'+(chosen===undefined||chosen===null?'Left blank (0 points). Correct answer: '+L[q.a]+'.':(chosen===q.a?'Correct (+1).':'Wrong (−0.25). Correct answer: '+L[q.a]+'.'))+'</div>'+q.e+'</div>':'')+'</div>';
+  }).join('');
+}
+function startT(){
+  S.t={sel:{},done:false};left=TSEC_SEC;tRes.className='result';tRes.innerHTML='';
+  renderT(false);tStart.disabled=true;tSubmit.disabled=false;tmr.classList.remove('low');tmr.textContent=fmt(left);
+  clearInterval(timer);timer=setInterval(function(){left--;tmr.textContent=fmt(Math.max(left,0));if(left<=180)tmr.classList.add('low');if(left<=0){submitT();}},1000);
+}
+function submitT(){
+  clearInterval(timer);if(!S.t)return;S.t.done=true;
+  var c=0,w=0,b=0;TIMED.forEach(function(q,i){var v=S.t.sel[i];if(v===undefined||v===null)b++;else if(v===q.a)c++;else w++;});
+  var sc=c-0.25*w,used=TSEC_SEC-Math.max(left,0);
+  renderT(true);tStart.disabled=false;tSubmit.disabled=true;
+  tRes.className='result show';
+  tRes.innerHTML='<div class="row" style="justify-content:space-between;align-items:flex-end"><div><div class="stat">Your raw score</div><div class="big">'+sc.toFixed(2)+' <span style="font-size:20px">/ '+TSEC_N+'</span></div></div><div class="stat">Correct '+c+' · Wrong '+w+' · Blank '+b+'<br>Time used '+fmt(used)+' of '+fmt(TSEC_SEC)+'</div></div>'+
+   '<p style="margin:10px 0 0">'+(sc>=7.5?'Strong. Keep this pace tomorrow.':sc>=5?'Solid base. Review the wrong answers below and note which topic caused each.':'Review the lesson sections for the missed topics, then retry the test tomorrow.')+'</p>';
+  save();stats();
+}
+tStart.addEventListener('click',startT);
+tSubmit.addEventListener('click',submitT);
+document.getElementById('tReset').addEventListener('click',function(){clearInterval(timer);S.t=null;left=TSEC_SEC;tmr.textContent=fmt(TSEC_SEC);tmr.classList.remove('low');tBox.innerHTML='';tRes.className='result';tRes.innerHTML='';tStart.disabled=false;tSubmit.disabled=true;stats();});
+tBox.addEventListener('click',function(ev){
+  var b=ev.target.closest('.opt');if(!b||!S.t||S.t.done)return;
+  var i=+b.getAttribute('data-t'),k=+b.getAttribute('data-k');
+  if(S.t.sel[i]===k)delete S.t.sel[i];else S.t.sel[i]=k;renderT(false);
+});
+
+/* ---------- wipe ---------- */
+document.getElementById('wipe').addEventListener('click',function(){
+  if(!confirm('Clear all Day 2 answers and checklist ticks on this device?'))return;
+  S.ans={};S.chk={};S.t=null;save();location.reload();
+});
+
+/* ---------- lab 1: quadratic explorer ---------- */
+function fnum(v){var r=Math.round(v*1000)/1000;return String(r).replace('-','−');}
+function drawQ(){
+  var a=parseFloat(document.getElementById('qa').value),b=parseFloat(document.getElementById('qb').value),c=parseFloat(document.getElementById('qc').value);
+  document.getElementById('qaV').textContent=fnum(a);document.getElementById('qbV').textContent=fnum(b);document.getElementById('qcV').textContent=fnum(c);
+  var out=document.getElementById('qOut'),svg=document.getElementById('qSvg');
+  var X=function(x){return 180+x*25;},Y=function(y){return 130-y*9;};
+  var s='<rect x="0" y="0" width="360" height="260" fill="none"/>';
+  for(var gx=-7;gx<=7;gx++){s+='<line x1="'+X(gx)+'" y1="0" x2="'+X(gx)+'" y2="260" stroke="var(--line)" stroke-width="'+(gx===0?1.5:.5)+'"/>';}
+  for(var gy=-14;gy<=14;gy+=2){s+='<line x1="0" y1="'+Y(gy)+'" x2="360" y2="'+Y(gy)+'" stroke="var(--line)" stroke-width="'+(gy===0?1.5:.5)+'"/>';}
+  var disc=b*b-4*a*c,txt='';
+  if(a===0){
+    txt='<b>a = 0: not a quadratic.</b> This is the line y = '+fnum(b)+'x + '+fnum(c)+'. In parameter questions, always check a ≠ 0 first.';
+    var p0=[];for(var x0=-7;x0<=7;x0+=.25){var y0=b*x0+c;if(Math.abs(y0)<=14)p0.push(X(x0)+','+Y(y0));}
+    s+='<polyline fill="none" stroke="var(--maths)" stroke-width="2.5" points="'+p0.join(' ')+'"/>';
+  }else{
+    var pts=[],seg=[];
+    for(var x=-7;x<=7.001;x+=.1){var y=a*x*x+b*x+c;if(Math.abs(y)<=14){seg.push(X(x)+','+Y(y));}else if(seg.length){pts.push(seg);seg=[];}}
+    if(seg.length)pts.push(seg);
+    pts.forEach(function(sg){s+='<polyline fill="none" stroke="var(--maths)" stroke-width="2.5" points="'+sg.join(' ')+'"/>';});
+    var kind=disc>1e-9?'two distinct real roots':(Math.abs(disc)<=1e-9?'one double root: the graph is <b>tangent</b> to the x-axis':'no real roots: the graph never touches the x-axis');
+    txt='Δ = b² − 4ac = <b>'+fnum(disc)+'</b>, so '+kind+'.<br>Sum of roots −b/a = <b>'+fnum(-b/a)+'</b>, product c/a = <b>'+fnum(c/a)+'</b>.';
+    if(disc>=-1e-9){var sq=Math.sqrt(Math.max(disc,0)),r1=(-b-sq)/(2*a),r2=(-b+sq)/(2*a);
+      txt+='<br>Roots: <b>'+fnum(Math.min(r1,r2))+'</b> and <b>'+fnum(Math.max(r1,r2))+'</b>.';
+      [r1,r2].forEach(function(r){if(Math.abs(r)<=7)s+='<circle cx="'+X(r)+'" cy="'+Y(0)+'" r="5" fill="var(--reason)"/>';});}
+    var vx=-b/(2*a),vy=a*vx*vx+b*vx+c;
+    if(Math.abs(vx)<=7&&Math.abs(vy)<=14)s+='<circle cx="'+X(vx)+'" cy="'+Y(vy)+'" r="4" fill="var(--read)"/>';
+    txt+='<br>Vertex at x = −b/2a = <b>'+fnum(vx)+'</b>.';
+  }
+  svg.innerHTML=s;out.innerHTML=txt;
+}
+['qa','qb','qc'].forEach(function(id){document.getElementById(id).addEventListener('input',drawQ);});
+drawQ();
+
+/* ---------- lab 2: phrase translator ---------- */
+var CV=[
+ {t:'If P, then Q',f:'P → Q',c:'not Q → not P',n:'P is <b>sufficient</b> for Q; Q is <b>necessary</b> for P.'},
+ {t:'P only if Q',f:'P → Q',c:'not Q → not P',n:'The same arrow as “if P then Q”. It is <b>not</b> Q → P.'},
+ {t:'P if Q',f:'Q → P',c:'not P → not Q',n:'The arrow runs <b>from Q to P</b>. Q is sufficient for P.'},
+ {t:'Only P can Q (e.g. “Only members can enter”)',f:'Q → P',c:'not P → not Q',n:'Being P is <b>necessary</b> for Q.'},
+ {t:'P unless Q',f:'not Q → P',c:'not P → Q',n:'“Either P or Q (or both)”. If Q fails, P must hold.'},
+ {t:'P if and only if Q',f:'P → Q and Q → P',c:'not P → not Q and not Q → not P',n:'P and Q always have the same truth value.'},
+ {t:'Every P is Q',f:'P → Q',c:'not Q → not P',n:'Says nothing about whether any P <b>exists</b>.'},
+ {t:'No P is Q',f:'P → not Q',c:'Q → not P',n:'Symmetric: it is also “no Q is P”.'}
+];
+var cv=document.getElementById('cvSel');
+cv.innerHTML=CV.map(function(x,i){return '<option value="'+i+'">'+x.t+'</option>';}).join('');
+function showCv(){var x=CV[+cv.value];document.getElementById('cvOut').innerHTML='<div class="tw"><table><tr><th>Arrow form</th><td><b>'+x.f+'</b></td></tr><tr><th>Contrapositive</th><td>'+x.c+'</td></tr><tr><th>Remember</th><td>'+x.n+'</td></tr></table></div>';}
+cv.addEventListener('change',showCv);showCv();
+
+/* ---------- init ---------- */
+buildSet('mBox',MATHS,'M','mReset');
+buildSet('rBox',REASON,'R','rReset');
+buildSet('eBox',READ,'E','eReset');
+stats();
+})();
+
+</script>
+</body>
+</html>

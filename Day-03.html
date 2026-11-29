@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>CEnT-S Day 03 · Algebra II and Reading I</title>
+<script>
+/* apply saved theme before paint (no flash) */
+(function(){try{var t=localStorage.getItem('cents_theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();
+</script>
+<style>
+:root{
+  --bg:#eef1f7; --grid:rgba(31,58,122,.07); --card:#ffffff; --card2:#f6f8fc; --ink:#13203d; --mute:#58637d;
+  --line:#d5dbea; --maths:#2556c4; --maths-soft:#e4ecff; --reason:#7a3db0; --reason-soft:#f0e6fb;
+  --read:#0b7a6e; --read-soft:#dcf5f1; --ok:#177a45; --ok-soft:#dcf4e6; --bad:#b3302f; --bad-soft:#fbe3e2;
+  --warn:#8a5a00; --warn-soft:#fff1cf; --shadow:0 1px 2px rgba(19,32,61,.06),0 6px 18px rgba(19,32,61,.05);
+  --serif:'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif;
+  --sans:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0c1220; --grid:rgba(140,170,255,.07); --card:#151e33; --card2:#1a2540; --ink:#e8edf8; --mute:#9aa7c4;
+    --line:#2a3757; --maths:#8aaeff; --maths-soft:#1c2c55; --reason:#c9a2ff; --reason-soft:#2c1f45;
+    --read:#4fd6c4; --read-soft:#10332f; --ok:#5fd68f; --ok-soft:#133622; --bad:#ff8a86; --bad-soft:#40201f;
+    --warn:#ffd27a; --warn-soft:#3a2d0e; --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.25);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0c1220; --grid:rgba(140,170,255,.07); --card:#151e33; --card2:#1a2540; --ink:#e8edf8; --mute:#9aa7c4;
+  --line:#2a3757; --maths:#8aaeff; --maths-soft:#1c2c55; --reason:#c9a2ff; --reason-soft:#2c1f45;
+  --read:#4fd6c4; --read-soft:#10332f; --ok:#5fd68f; --ok-soft:#133622; --bad:#ff8a86; --bad-soft:#40201f;
+  --warn:#ffd27a; --warn-soft:#3a2d0e; --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--sans);-webkit-text-size-adjust:100%}
+a{color:var(--maths)}
+:focus-visible{outline:3px solid var(--maths);outline-offset:2px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+
+/* top bar */
+.bar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar-in{max-width:1000px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:10px}
+.bar-in nav{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none}
+.bar-in nav::-webkit-scrollbar{display:none}
+.bar-in nav a{white-space:nowrap;text-decoration:none;color:var(--mute);font-size:14px;padding:6px 10px;border-radius:8px}
+.bar-in nav a:hover{background:var(--card2);color:var(--ink)}
+.home{display:inline-flex;align-items:center;gap:5px;font:600 13px var(--sans);text-decoration:none;color:var(--ink);background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;white-space:nowrap;flex:none;transition:border-color .15s,background .15s,color .15s}
+.home:hover{border-color:var(--maths);background:var(--maths-soft);color:var(--maths)}
+.tbtn{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:999px;padding:6px 12px;font:600 13px var(--sans);cursor:pointer;white-space:nowrap;flex:none}
+.prog{height:4px;background:var(--line)}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--maths),var(--reason),var(--read));transition:width .4s}
+
+/* hero */
+.hero{background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;border-bottom:1px solid var(--line)}
+.hero-in{max-width:1000px;margin:0 auto;padding:44px 16px 34px;display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:end}
+.dnum{font:800 clamp(88px,18vw,168px)/0.8 var(--serif);color:var(--maths);letter-spacing:-4px;margin:0}
+.dnum small{display:block;font:600 15px var(--sans);letter-spacing:0;color:var(--mute);margin-bottom:10px}
+.hero h1{font:700 clamp(26px,4.4vw,40px)/1.15 var(--serif);margin:0 0 10px}
+.hero p{margin:0 0 14px;color:var(--mute);max-width:60ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:13px;font-weight:600;padding:4px 11px;border-radius:999px;border:1px solid transparent}
+.c-m{background:var(--maths-soft);color:var(--maths)} .c-r{background:var(--reason-soft);color:var(--reason)} .c-e{background:var(--read-soft);color:var(--read)} .c-n{background:var(--card2);color:var(--mute);border-color:var(--line)}
+@media(max-width:640px){.hero-in{grid-template-columns:1fr;gap:12px}}
+
+main{max-width:1000px;margin:0 auto;padding:22px 16px 80px}
+section{margin:36px 0}
+h2{font:700 clamp(22px,3.4vw,30px)/1.2 var(--serif);margin:0 0 6px}
+h3{font:700 19px/1.3 var(--serif);margin:26px 0 8px}
+h4{font:700 15px var(--sans);margin:16px 0 6px}
+.sub{color:var(--mute);margin:0 0 16px}
+.sec-m h2{color:var(--maths)} .sec-r h2{color:var(--reason)} .sec-e h2{color:var(--read)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow);margin:14px 0}
+.card.flat{box-shadow:none;background:var(--card2)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px}
+.note,.trap,.tip{border-left:5px solid;border-radius:10px;padding:12px 16px;margin:14px 0}
+.note{background:var(--maths-soft);border-color:var(--maths)}
+.trap{background:var(--bad-soft);border-color:var(--bad)}
+.tip{background:var(--ok-soft);border-color:var(--ok)}
+.note b:first-child,.trap b:first-child,.tip b:first-child{display:block;margin-bottom:2px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--card2);font-weight:700}
+tr:last-child td{border-bottom:0}
+code,.m{font-family:var(--mono);font-size:.93em;background:var(--card2);padding:1px 6px;border-radius:5px;border:1px solid var(--line)}
+.eq{font:italic 1.1em var(--serif);text-align:center;margin:10px 0;padding:10px;background:var(--card2);border-radius:10px}
+ul,ol{padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+
+/* worked examples */
+.ex{border:1px solid var(--line);border-radius:14px;background:var(--card);margin:14px 0;overflow:hidden}
+.ex>.exh{padding:12px 18px;background:var(--card2);font-weight:700;border-bottom:1px solid var(--line)}
+.ex>.exb{padding:14px 18px}
+.step{display:grid;grid-template-columns:28px 1fr;gap:10px;margin:8px 0}
+.step i{font-style:normal;font-weight:700;width:24px;height:24px;border-radius:50%;background:var(--maths);color:var(--card);display:grid;place-items:center;font-size:13px}
+.sec-r .step i{background:var(--reason)}
+
+/* tools */
+.tool{display:grid;gap:10px}
+.tool label{font-weight:600;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input[type=text],input[type=number]{font:16px var(--mono);padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);min-width:0;flex:1 1 160px}
+.btn{border:0;border-radius:9px;padding:9px 16px;font:600 15px var(--sans);cursor:pointer;background:var(--maths);color:var(--card)}
+.btn.sec{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
+.btn.r{background:var(--reason)} .btn.e{background:var(--read)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.out{margin-top:6px;font-size:15px}
+.out table{margin-top:6px}
+.yes{color:var(--ok);font-weight:700}.no{color:var(--bad);font-weight:700}
+svg text{fill:currentColor;font-family:var(--sans)}
+.svgbox{display:grid;place-items:center;padding:6px}
+
+/* questions */
+.qh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+.stat{font-size:14px;color:var(--mute)}
+.lvl{display:flex;align-items:center;gap:10px;margin:22px 0 6px;font:700 17px var(--serif)}
+.lvl span{font:600 12px var(--sans);padding:3px 10px;border-radius:999px;background:var(--card2);color:var(--mute);border:1px solid var(--line)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:12px 0;box-shadow:var(--shadow)}
+.q .qt{display:flex;gap:10px;align-items:flex-start;font-size:16.5px}
+.q .qid{flex:none;font:700 13px var(--mono);padding:3px 8px;border-radius:7px;background:var(--maths-soft);color:var(--maths);margin-top:2px}
+.sec-r .q .qid{background:var(--reason-soft);color:var(--reason)} .sec-e .q .qid{background:var(--read-soft);color:var(--read)}
+.opts{display:grid;gap:8px;margin:12px 0 0}
+.opt{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:center;text-align:left;width:100%;font:15.5px var(--sans);color:var(--ink);background:var(--card2);border:1.5px solid var(--line);border-radius:11px;padding:9px 12px;cursor:pointer;transition:border-color .15s,background .15s}
+.opt:hover:not(:disabled){border-color:var(--maths)}
+.opt b{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 13px var(--sans);background:var(--card);border:1.5px solid var(--line)}
+.opt.sel{border-color:var(--maths);background:var(--maths-soft)} .opt.sel b{background:var(--maths);color:var(--card);border-color:var(--maths)}
+.opt.ok{border-color:var(--ok);background:var(--ok-soft)} .opt.ok b{background:var(--ok);color:var(--card);border-color:var(--ok)}
+.opt.bad{border-color:var(--bad);background:var(--bad-soft)} .opt.bad b{background:var(--bad);color:var(--card);border-color:var(--bad)}
+.opt:disabled{cursor:default}
+.fb{display:none;margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--card2);border:1px solid var(--line);font-size:15px}
+.fb.show{display:block}
+.fb .v{font-weight:700;margin-bottom:4px}
+.fb .v.ok{color:var(--ok)} .fb .v.bad{color:var(--bad)}
+.passage{background:var(--read-soft);border:1px solid var(--line);border-radius:14px;padding:18px 20px;font:17px/1.75 var(--serif);margin:12px 0}
+
+/* timed */
+.timer{font:700 28px var(--mono);padding:6px 14px;border-radius:12px;background:var(--card2);border:1px solid var(--line)}
+.timer.low{color:var(--bad);border-color:var(--bad)}
+.result{display:none;background:var(--card);border:2px solid var(--maths);border-radius:14px;padding:18px 20px;margin:14px 0}
+.result.show{display:block}
+.big{font:800 44px/1 var(--serif);color:var(--maths)}
+
+/* checklist & mistakes */
+.chk{display:grid;gap:8px}
+.chk label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.chk input{width:20px;height:20px;margin-top:2px;accent-color:var(--maths)}
+.mist{list-style:none;padding:0}
+.mist li{padding:10px 12px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--bad);border-radius:10px;margin:8px 0;font-size:15px}
+.pager{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;margin-top:40px}
+.pager a{display:block;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);text-decoration:none;color:var(--ink);font-weight:600}
+.pager a small{display:block;color:var(--mute);font-weight:400}
+.pager a.dis{opacity:.45;pointer-events:none}
+.pager a:nth-child(3){text-align:right}
+.pager a.mid{text-align:center;align-self:stretch;display:grid;place-items:center}
+@media(max-width:640px){.pager{grid-template-columns:1fr}.pager a:nth-child(3){text-align:left}}
+footer{color:var(--mute);font-size:13px;margin-top:30px;border-top:1px solid var(--line);padding-top:14px}
+
+/* day 2 additions */
+.ladder{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.rung{border-radius:12px;padding:10px 12px;border:1.5px solid var(--line);background:var(--card2)}
+.rung b{display:block;font-family:var(--serif);font-size:16px}
+.rung span{font-size:13.5px;color:var(--mute)}
+.rung.l1{border-left:6px solid var(--read)} .rung.l2{border-left:6px solid var(--maths)} .rung.l3{border-left:6px solid var(--reason)} .rung.l4{border-left:6px solid var(--bad);background:var(--bad-soft)}
+select{font:15.5px var(--sans);padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);width:100%;min-width:0;max-width:100%}
+input[type=range]{width:100%;accent-color:var(--maths)}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="bar-in">
+    <a class="home" href="index.html" aria-label="Back to Home">&larr; Back to Home</a>
+    <nav aria-label="Sections">
+      <a href="#plan">Plan</a><a href="#mlesson">Algebra II</a><a href="#mprac">Maths practice</a>
+      <a href="#rprac">Logic review</a><a href="#readl">Reading lesson</a><a href="#read">Reading practice</a>
+      <a href="#timed">Timed test</a><a href="#rev">Revision</a><a href="#done">Checklist</a>
+    </nav>
+    <button class="tbtn" id="themeBtn" type="button" aria-label="Switch light or dark theme">Theme</button>
+  </div>
+  <div class="prog" aria-hidden="true"><i id="progBar"></i></div>
+</div>
+
+<header class="hero">
+  <div class="hero-in">
+    <p class="dnum"><small>Day</small>03</p>
+    <div>
+      <h1>Algebra II: absolute values, inequalities, systems</h1>
+      <p>Today you learn the tools behind the “how many integers satisfy…” and “for which values of k…” questions, and you meet Reading as a trainable skill. Maths is longer and harder than Day 2, and Logic comes back as spaced review so nothing fades.</p>
+      <div class="chips">
+        <span class="chip c-m">Mathematics · Algebra II</span>
+        <span class="chip c-r">Logic · spaced review</span>
+        <span class="chip c-e">Reading I · main idea and inference</span>
+        <span class="chip c-n">About 4 h 20 min</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ PLAN ============ -->
+<section id="plan">
+  <h2>Today’s plan and objectives</h2>
+  <p class="sub">Official CISIA headings covered today, from the CEnT-S syllabus page.</p>
+  <div class="grid2">
+    <div class="card">
+      <h4>By the end of today you can</h4>
+      <ul>
+        <li>solve absolute-value equations and inequalities, and count the integers in the answer;</li>
+        <li>solve linear, quadratic and rational inequalities with a sign chart, without ever multiplying by an unknown denominator;</li>
+        <li>decide how many solutions a linear system has, with or without a parameter;</li>
+        <li>solve simple systems that mix squares or absolute values;</li>
+        <li>use the remainder and factor theorems to find unknown coefficients;</li>
+        <li>handle inequalities with a condition (positive numbers, “always true”);</li>
+        <li>read a passage for its main idea, its inferences and its weak points.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Syllabus coverage</h4>
+      <div class="tw"><table>
+        <tr><th>Section</th><th>Official topic covered</th></tr>
+        <tr><td>Mathematics</td><td>Algebra: absolute value, inequalities, linear systems (also with a parameter), polynomials: remainder and factor theorem</td></tr>
+        <tr><td>Reasoning</td><td>Logic review: negation, “unless”, sets, truth-tellers, quantifiers</td></tr>
+        <tr><td>Reading and comprehension</td><td>Main idea, detail, inference, vocabulary in context, strengthening and weakening</td></tr>
+      </table></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h4>Difficulty ladder and workload</h4>
+    <div class="ladder">
+      <div class="rung l1"><b>Level 1</b><span>Warm-up. One rule, one step.</span></div>
+      <div class="rung l2"><b>Level 2</b><span>Core. Matches real-exam difficulty.</span></div>
+      <div class="rung l3"><b>Level 3</b><span>Exam-hard. Two ideas combined.</span></div>
+      <div class="rung l4"><b>Level 4 · peak</b><span>Harder than the real exam on purpose.</span></div>
+    </div>
+    <div class="tw" style="margin-top:12px"><table>
+      <tr><th>Day</th><th>Practice questions</th><th>Timed test</th><th>Level 4 questions</th></tr>
+      <tr><td>Day 01</td><td>23</td><td>8 questions, 16 min</td><td>0</td></tr>
+      <tr><td>Day 02</td><td>36</td><td>10 questions, 20 min</td><td>4</td></tr>
+      <tr><td><b>Day 03 (today)</b></td><td><b>38 (24 maths, 6 logic, 8 reading)</b></td><td><b>12 questions, 24 min</b></td><td><b>5</b></td></tr>
+    </table></div>
+    <p class="stat">Total today: 50 questions. The Level 4 maths questions need two or three ideas at once. If you can solve them, the real exam’s Algebra questions will feel routine.</p>
+  </div>
+
+  <div class="card flat">
+    <h4>Time plan (about 4 h 20 min)</h4>
+    <div class="tw"><table>
+      <tr><th>Block</th><th>Minutes</th><th>What to do</th></tr>
+      <tr><td>Algebra II lesson, labs, worked examples</td><td>60</td><td>Re-do each example on paper without looking</td></tr>
+      <tr><td>Maths practice (24 questions)</td><td>70</td><td>Paper first, then tap your answer</td></tr>
+      <tr><td>Logic review (6 questions)</td><td>15</td><td>Answers should now come faster</td></tr>
+      <tr><td>Reading lesson</td><td>20</td><td>Learn the six question types</td></tr>
+      <tr><td>Reading practice (2 passages, 8 questions)</td><td>35</td><td>About 4 minutes per passage reading, 1 per question</td></tr>
+      <tr><td>Timed test (12 questions)</td><td>24</td><td>Real scoring: +1, 0, −0.25</td></tr>
+      <tr><td>Error review and checklist</td><td>20</td><td>Re-do every wrong answer from scratch</td></tr>
+    </table></div>
+  </div>
+
+  <div class="card">
+    <h4>Real-exam patterns behind today’s questions (our versions use different numbers)</h4>
+    <ul>
+      <li>“How many integer values of x satisfy |2x − 5| &lt; 7?”: absolute value, then count carefully.</li>
+      <li>“If x² &lt; x, which statement is always true?” (inequalities with a condition).</li>
+      <li>“For the system to have infinitely many solutions, what is m + n?”: compare ratios of coefficients.</li>
+      <li>“If the polynomial is divisible by (x − 1) and (x + 2), what is a + b?”: factor theorem, two equations.</li>
+      <li>A system whose second equation has a parameter, where the known point is substituted first.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ MATHS LESSON ============ -->
+<section id="mlesson" class="sec-m">
+  <h2>Mathematics lesson: Algebra II</h2>
+  <p class="sub">Six tools. As on Day 2, each ends with the trap that real questions use.</p>
+
+  <h3>1. Absolute value</h3>
+  <div class="card">
+    <div class="eq">|x| = x if x ≥ 0, −x if x &lt; 0 &nbsp;&nbsp;·&nbsp;&nbsp; |x − a| = distance from x to a</div>
+    <div class="tw"><table>
+      <tr><th>Form</th><th>Solution</th><th>Picture</th></tr>
+      <tr><td>|x − a| &lt; r (r &gt; 0)</td><td>a − r &lt; x &lt; a + r</td><td>a segment centred on a</td></tr>
+      <tr><td>|x − a| &gt; r</td><td>x &lt; a − r or x &gt; a + r</td><td>two rays, a gap in the middle</td></tr>
+      <tr><td>|A| = |B|</td><td>A = B or A = −B</td><td>both cases</td></tr>
+      <tr><td>|A| = c</td><td>if c &lt; 0 no solution; otherwise A = c or A = −c</td><td></td></tr>
+      <tr><td>|A| = B (B an expression)</td><td>solve A = B and A = −B, then <b>keep only those with B ≥ 0</b></td><td></td></tr>
+    </table></div>
+    <ul>
+      <li><b>Two absolute values</b> (|x − 3| + |x + 1|): split the line at the zeros (−1 and 3) and work in each piece.</li>
+      <li><b>Counting integers:</b> list them, and watch the ends. For −7/3 &lt; x &lt; 5 the integers are −2 up to 4, which is 7, not 6.</li>
+    </ul>
+    <div class="trap"><b>Trap</b>|x| &lt; −2 has no solution, while |x| &gt; −2 is true for every real number. And in |A| = B always test the solutions: a root with B &lt; 0 is fake.</div>
+  </div>
+
+  <h3>2. Linear, quadratic and rational inequalities</h3>
+  <div class="card">
+    <ul>
+      <li><b>Linear:</b> as an equation, but reverse the sign when you multiply or divide by a negative number.</li>
+      <li><b>Quadratic:</b> find the roots, sketch the parabola. If a &gt; 0: &gt; 0 outside the roots, &lt; 0 between them. If Δ &lt; 0 the sign never changes (always the sign of a).</li>
+      <li><b>Rational (a fraction with x in the denominator):</b> never multiply by the denominator, its sign is unknown. Move everything to one side, factor, mark the zeros of numerator and denominator on a line, and test the sign in each region.</li>
+      <li>Zeros of the numerator are included only when the inequality is ≤ or ≥. Zeros of the denominator are <b>always excluded</b>.</li>
+    </ul>
+    <div class="eq">(x − 1)/(x + 2) ≥ 0 ⇒ x &lt; −2 or x ≥ 1</div>
+    <div class="trap"><b>Trap</b>Writing “x² &lt; 9 ⇒ x &lt; 3” loses half the answer. It is −3 &lt; x &lt; 3. And x² &gt; 9 means x &lt; −3 <i>or</i> x &gt; 3, never “−3 &gt; x &gt; 3”.</div>
+  </div>
+
+  <h3>3. Linear systems and parameters</h3>
+  <div class="card">
+    <p>For a₁x + b₁y = c₁ and a₂x + b₂y = c₂:</p>
+    <div class="tw"><table>
+      <tr><th>Condition</th><th>Solutions</th><th>Geometry</th></tr>
+      <tr><td>a₁/a₂ ≠ b₁/b₂</td><td>exactly one</td><td>lines cross</td></tr>
+      <tr><td>a₁/a₂ = b₁/b₂ ≠ c₁/c₂</td><td>none</td><td>parallel lines</td></tr>
+      <tr><td>a₁/a₂ = b₁/b₂ = c₁/c₂</td><td>infinitely many</td><td>the same line</td></tr>
+    </table></div>
+    <ul>
+      <li>With a parameter, first look for a <b>known value</b> (“(m, 1) is a solution”): substitute it, and the parameter often disappears.</li>
+      <li>“Exactly one solution” ⇔ the determinant a₁b₂ − a₂b₁ ≠ 0. Then check the special parameter values one by one.</li>
+    </ul>
+    <div class="trap"><b>Trap</b>The ratios must be compared <i>with signs</i>: for 2x − y = 1 and ax + 3y = 7, parallel needs a/2 = 3/(−1), so a = −6, not 6. After finding the parameter, check the constants: if all three ratios match, the answer changes from “none” to “infinitely many”.</div>
+  </div>
+
+  <h3>4. Systems that mix squares or absolute values</h3>
+  <div class="card">
+    <ul>
+      <li>Use symmetric tricks: from x + y = s and x² + y² = q you get xy = (s² − q)/2, and then (x − y)² = 2q − s².</li>
+      <li>For |x| + |y| = c, square it: x² + y² + 2|xy| = c². With a second equation in x² + y² you obtain |xy| and the solutions follow.</li>
+      <li>Think of the picture: |x| + |y| = 4 is a diamond; x² + y² = 8 is a circle that just touches it.</li>
+    </ul>
+  </div>
+
+  <h3>5. Polynomials: remainder and factor theorems</h3>
+  <div class="card">
+    <ul>
+      <li><b>Remainder theorem:</b> the remainder of P(x) divided by (x − c) is <b>P(c)</b>. No long division needed.</li>
+      <li><b>Factor theorem:</b> (x − c) divides P(x) exactly when P(c) = 0.</li>
+      <li>Divisible by (x − 1)(x − 2) ⇒ P(1) = 0 <b>and</b> P(2) = 0: two equations for two unknown coefficients.</li>
+      <li>For a divisor x + 1 use c = −1.</li>
+    </ul>
+    <div class="trap"><b>Trap</b>Dividing by (x + 3) means c = −3, not +3. And “remainder 4 on division by (x − 2)” gives P(2) = 4, not P(2) = 0.</div>
+  </div>
+
+  <h3>6. Inequalities with a condition</h3>
+  <div class="card">
+    <ul>
+      <li><b>Squares are never negative:</b> (a − b)² ≥ 0 gives a² + b² ≥ 2ab, and for a, b &gt; 0 also (a + b)/2 ≥ √(ab) (equality only when a = b).</li>
+      <li>So for x &gt; 0: x + 1/x ≥ 2, and generally px + q/x ≥ 2√(pq). This gives minima without calculus.</li>
+      <li>“Always true for all real x” for ax² + bx + c &gt; 0 means a &gt; 0 and Δ &lt; 0 <b>and</b> you must check the case a = 0 separately.</li>
+    </ul>
+  </div>
+
+  <h3>Two labs</h3>
+  <div class="grid2">
+    <div class="card tool">
+      <h4>Lab 1: absolute value on a number line</h4>
+      <div class="row"><label for="avA">|x −</label><input id="avA" type="number" value="2" step="0.5" style="max-width:90px"><label for="avOp">)</label>
+        <select id="avOp" style="max-width:90px" aria-label="Comparison"><option value="lt">&lt;</option><option value="le">≤</option><option value="gt">&gt;</option><option value="ge">≥</option></select>
+        <input id="avR" type="number" value="3" step="0.5" style="max-width:90px" aria-label="Right-hand side"></div>
+      <div id="avSvg" class="svgbox"></div>
+      <div class="out" id="avOut"></div>
+    </div>
+    <div class="card tool">
+      <h4>Lab 2: a quadratic inequality</h4>
+      <div class="row"><input id="qiA" type="number" value="1" step="0.5" style="max-width:70px" aria-label="a"><span>x² +</span><input id="qiB" type="number" value="-2" step="0.5" style="max-width:70px" aria-label="b"><span>x +</span><input id="qiC" type="number" value="-8" step="0.5" style="max-width:70px" aria-label="c">
+        <select id="qiOp" style="max-width:90px" aria-label="Comparison"><option value="lt">&lt; 0</option><option value="le">≤ 0</option><option value="gt">&gt; 0</option><option value="ge">≥ 0</option></select></div>
+      <div id="qiSvg" class="svgbox"></div>
+      <div class="out" id="qiOut"></div>
+    </div>
+  </div>
+
+  <h3>Worked examples</h3>
+
+  <div class="ex"><div class="exh">Example 1 · Counting integers</div><div class="exb">
+    <p>How many integers satisfy |3x + 2| ≤ 8?</p>
+    <div class="step"><i>1</i><div>−8 ≤ 3x + 2 ≤ 8, so −10 ≤ 3x ≤ 6, so −10/3 ≤ x ≤ 2.</div></div>
+    <div class="step"><i>2</i><div>−10/3 is about −3.33, so the smallest integer is −3. The largest is 2.</div></div>
+    <div class="step"><i>3</i><div>The integers −3, −2, −1, 0, 1, 2: <b>six</b>.</div></div>
+  </div></div>
+
+  <div class="ex"><div class="exh">Example 2 · |A| = B needs a check</div><div class="exb">
+    <p>Solve |x − 1| = 2x − 3.</p>
+    <div class="step"><i>1</i><div>The right side must be ≥ 0, so x ≥ 3/2.</div></div>
+    <div class="step"><i>2</i><div>Case x − 1 = 2x − 3 gives x = 2 ✓ (2 ≥ 3/2).</div></div>
+    <div class="step"><i>3</i><div>Case x − 1 = −(2x − 3) gives 3x = 4, x = 4/3, but 4/3 &lt; 3/2 ✗.</div></div>
+    <div class="step"><i>4</i><div>The only solution is <b>x = 2</b>.</div></div>
+  </div></div>
+
+  <div class="ex"><div class="exh">Example 3 · A rational inequality by sign chart</div><div class="exb">
+    <p>Solve (x − 1)/(x + 2) ≥ 0.</p>
+    <div class="step"><i>1</i><div>Zeros: x = 1 (numerator, included because of ≥) and x = −2 (denominator, always excluded).</div></div>
+    <div class="step"><i>2</i><div>Test a point in each region: x = −3 gives (−4)/(−1) = +4 ✓; x = 0 gives (−1)/2 &lt; 0 ✗; x = 5 gives 4/7 &gt; 0 ✓.</div></div>
+    <div class="step"><i>3</i><div>Solution: <b>x &lt; −2 or x ≥ 1</b>.</div></div>
+  </div></div>
+
+  <div class="ex"><div class="exh">Example 4 · A system with a parameter</div><div class="exb">
+    <p>For which k does x + 2y = 4, 3x + ky = 12 have infinitely many solutions?</p>
+    <div class="step"><i>1</i><div>All ratios equal: 1/3 = 2/k = 4/12.</div></div>
+    <div class="step"><i>2</i><div>4/12 = 1/3 ✓, and 2/k = 1/3 gives <b>k = 6</b>. (The second equation is just 3 times the first.)</div></div>
+  </div></div>
+
+  <div class="ex"><div class="exh">Example 5 · The factor theorem with two unknowns</div><div class="exb">
+    <p>P(x) = x³ + ax² + bx − 6 is divisible by (x − 1)(x − 2). Find a + b.</p>
+    <div class="step"><i>1</i><div>P(1) = 0: 1 + a + b − 6 = 0, so a + b = 5.</div></div>
+    <div class="step"><i>2</i><div>P(2) = 0: 8 + 4a + 2b − 6 = 0, so 2a + b = −1.</div></div>
+    <div class="step"><i>3</i><div>Subtract: a = −6, b = 11. So a + b = <b>5</b> (already given by the first equation!). Check: x³ − 6x² + 11x − 6 = (x − 1)(x − 2)(x − 3) ✓.</div></div>
+    <p class="stat">Lesson: sometimes the answer is available after one equation. Always look at what is asked before solving everything.</p>
+  </div></div>
+</section>
+
+<!-- ============ MATHS PRACTICE ============ -->
+<section id="mprac" class="sec-m">
+  <h2>Mathematics practice: 24 questions in four levels</h2>
+  <p class="sub">Paper first, then tap your answer. Level 4 is built to be harder than anything in the real exam.</p>
+  <div class="qh"><span class="stat" id="mStat"></span><button class="btn sec" id="mReset" type="button">Reset this set</button></div>
+  <div id="mBox"></div>
+</section>
+
+<!-- ============ LOGIC REVIEW ============ -->
+<section id="rprac" class="sec-r">
+  <h2>Logic review: 6 questions</h2>
+  <p class="sub">Topics from Days 1 and 2 return in new disguises. Seeing a topic again two days later is what moves it into long-term memory.</p>
+  <div class="qh"><span class="stat" id="rStat"></span><button class="btn sec r" id="rReset" type="button">Reset this set</button></div>
+  <div id="rBox"></div>
+</section>
+
+<!-- ============ READING LESSON ============ -->
+<section id="readl" class="sec-e">
+  <h2>Reading lesson: six question types</h2>
+  <p class="sub">The Reading section is 10 questions in 30 minutes: three minutes each, and the passage time is included. The section tests comprehension, not outside knowledge, so this is a skill you train rather than facts you memorise.</p>
+  <div class="tw"><table>
+    <tr><th>Type</th><th>Typical wording</th><th>How to attack it</th></tr>
+    <tr><td>Main idea</td><td>“best summarises”, “main purpose”</td><td>Cover the whole passage. The right option includes the <i>turn</i> (“however…”) as well as the opening claim.</td></tr>
+    <tr><td>Detail</td><td>“according to the passage”</td><td>Find the exact sentence. Compare words, not impressions.</td></tr>
+    <tr><td>Inference</td><td>“can be inferred”, “implies”</td><td>The answer must be forced by the text. If it needs an outside fact, reject it.</td></tr>
+    <tr><td>Vocabulary in context</td><td>“most nearly means”</td><td>Replace the word with each option in the sentence. The everyday sense is often a trap.</td></tr>
+    <tr><td>Attitude / tone</td><td>“author’s view”</td><td>Look at evaluating words (“merely”, “although”). Strong tone options are usually too strong.</td></tr>
+    <tr><td>Strengthen / weaken</td><td>“would most weaken”</td><td>Name the conclusion and the evidence. Weaken the <i>link</i> between them, not a side detail.</td></tr>
+  </table></div>
+  <div class="card">
+    <h4>The four-step routine (3 minutes per question, about 8 minutes per passage and four questions)</h4>
+    <ol>
+      <li><b>Skim the questions</b> (10 seconds each) so you know what to notice.</li>
+      <li><b>Read once at normal speed</b>, marking the claim, the contrast word (“however”, “but”, “although”) and any number.</li>
+      <li><b>Answer in order</b>, finding the supporting sentence before choosing.</li>
+      <li><b>Eliminate by sin:</b> too strong (“always”, “never”, “prove”), outside the text, reversed, or true but not asked.</li>
+    </ol>
+    <div class="trap"><b>Trap</b>“Proves”, “shows”, “establishes” are much stronger than “suggests” or “is consistent with”. A passage that reports one study rarely supports a sweeping conclusion.</div>
+  </div>
+</section>
+
+<!-- ============ READING PRACTICE ============ -->
+<section id="read" class="sec-e">
+  <h2>Reading practice: 2 passages, 8 questions</h2>
+  <p class="sub">Time yourself: about 8 minutes per passage with its four questions.</p>
+  <div class="qh"><span class="stat" id="eStat"></span><button class="btn sec e" id="eReset" type="button">Reset this set</button></div>
+  <div id="eBox"></div>
+</section>
+
+<!-- ============ TIMED ============ -->
+<section id="timed">
+  <h2>Timed test: 12 questions, 24 minutes</h2>
+  <p class="sub">Two minutes per question. Scoring is real: +1 correct, 0 blank, −0.25 wrong. Tap a chosen option again to clear it. Eight maths questions, then four logic.</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div class="timer" id="tmr" aria-live="off">24:00</div>
+      <div class="row"><button class="btn" id="tStart" type="button">Start test</button><button class="btn sec" id="tSubmit" type="button" disabled>Submit</button><button class="btn sec" id="tReset" type="button">Reset</button></div>
+    </div>
+  </div>
+  <div class="result" id="tRes" role="status"></div>
+  <div id="tBox"></div>
+</section>
+
+<!-- ============ REVISION ============ -->
+<section id="rev">
+  <h2>Revision sheet for Day 3</h2>
+  <div class="grid2">
+    <div class="card sec-m">
+      <h4 style="color:var(--maths)">Mathematics</h4>
+      <ul>
+        <li>|x − a| &lt; r ⇔ a − r &lt; x &lt; a + r. |x − a| &gt; r ⇔ outside. |A| = B needs B ≥ 0.</li>
+        <li>Count integers by listing them. Check both ends.</li>
+        <li>Quadratic inequality: roots, then sign of a. Rational: sign chart, never multiply by a variable.</li>
+        <li>Denominator zeros: always excluded. Numerator zeros: only for ≤ and ≥.</li>
+        <li>System: ratios a₁/a₂, b₁/b₂, c₁/c₂ (with signs). Check the special parameter values.</li>
+        <li>x + y = s, x² + y² = q ⇒ xy = (s² − q)/2; (x − y)² = 2q − s².</li>
+        <li>Remainder of P(x) ÷ (x − c) is P(c). Divisible ⇔ P(c) = 0.</li>
+        <li>x &gt; 0: px + q/x ≥ 2√(pq).</li>
+      </ul>
+    </div>
+    <div class="card sec-e">
+      <h4 style="color:var(--read)">Reading</h4>
+      <ul>
+        <li>Skim questions, read once, find the supporting sentence, then choose.</li>
+        <li>Main idea includes the turn (“however…”).</li>
+        <li>Inference must be forced by the text.</li>
+        <li>Vocabulary: substitute each option into the sentence.</li>
+        <li>Reject: too strong, outside the text, reversed, true but not asked.</li>
+        <li>Weaken the link between evidence and conclusion.</li>
+        <li>Budget: 3 minutes per question including the passage.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="trap"><b>Five traps from today</b>① dropping the negative integers when counting; ② keeping a root that makes |A| = B false; ③ multiplying a rational inequality by the denominator; ④ comparing system ratios without signs; ⑤ using +c instead of −c in the remainder theorem.</div>
+</section>
+
+<!-- ============ CHECKLIST ============ -->
+<section id="done">
+  <h2>Progress checklist and mistakes to review</h2>
+  <div class="chk" id="chk"></div>
+  <div class="card" style="margin-top:16px">
+    <div class="row" style="justify-content:space-between"><b>Questions attempted today</b><span id="allStat" class="stat"></span></div>
+    <div class="row" style="justify-content:space-between;margin-top:6px"><b>Checklist</b><span id="chkStat" class="stat"></span></div>
+  </div>
+  <h4>Mistakes to review</h4>
+  <ul class="mist" id="mist"></ul>
+  <p class="stat">Redo each of these on paper tomorrow morning for five minutes. A mistake you can solve cold the next day is fixed.</p>
+  <div class="row"><button class="btn sec" id="wipe" type="button">Clear all my Day 3 answers and checks</button></div>
+</section>
+
+<nav class="pager" aria-label="Day navigation">
+  <a href="Day-02.html"><small>Previous: Day 02</small>Algebra I and the logic of conditions</a>
+  <a class="mid" href="index.html">20-day overview</a>
+  <a href="Day-04.html"><small>Next: Day 04</small>Functions and data tables</a>
+</nav>
+
+<footer>
+  Independent study material, not issued or endorsed by CISIA. Exam structure and syllabus follow the CISIA CEnT-S page: 65 questions, 140 minutes, six sections. Real-exam patterns are described in our own words; all practice questions are original and each answer was checked by independent calculation.
+</footer>
+</main>
+
+<script>
+(function(){
+'use strict';
+var L='ABCDE';
+var KEY='cents_day03_v1';
+var S={ans:{},chk:{},t:null};
+function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&typeof o==='object'){S.ans=o.ans||{};S.chk=o.chk||{};}}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({ans:S.ans,chk:S.chk}));}catch(e){}}
+load();
+
+/* ---------- theme ---------- */
+var tb=document.getElementById('themeBtn');
+function curTheme(){var t=document.documentElement.getAttribute('data-theme');if(t)return t;return window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}
+function paintBtn(){tb.textContent=curTheme()==='dark'?'Light mode':'Dark mode';}
+tb.addEventListener('click',function(){var n=curTheme()==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',n);try{localStorage.setItem('cents_theme',n);}catch(e){}paintBtn();});
+paintBtn();
+
+/* ---------- banks (all answers verified by independent calculation) ---------- */
+var MATHS=[
+ {lv:1,q:'How many integers x satisfy |x − 2| ≤ 3?',o:['5','6','7','8','9'],a:2,
+  e:'−3 ≤ x − 2 ≤ 3 → −1 ≤ x ≤ 5. The integers −1, 0, 1, 2, 3, 4, 5: <b>seven</b>. Both ends count because of ≤.'},
+ {lv:1,q:'How many integers satisfy both 2x + 5 &gt; 11 and x − 1 ≤ 4?',o:['1','2','3','4','5'],a:1,
+  e:'2x + 5 &gt; 11 → x &gt; 3. x − 1 ≤ 4 → x ≤ 5. So 3 &lt; x ≤ 5: the integers 4 and 5, <b>two</b>.'},
+ {lv:1,q:'What is the remainder when P(x) = x<sup>3</sup> − 2x + 5 is divided by (x − 2)?',o:['5','7','9','11','13'],a:2,
+  e:'Remainder theorem: P(2) = 8 − 4 + 5 = <b>9</b>.'},
+ {lv:1,q:'If x + y = 7 and x − y = 3, what is xy?',o:['8','10','12','14','21'],a:1,
+  e:'Add: 2x = 10, x = 5. Then y = 2. So xy = <b>10</b>.'},
+ {lv:2,q:'How many integers satisfy x<sup>2</sup> − 2x − 8 &lt; 0?',o:['3','4','5','6','7'],a:2,
+  e:'x² − 2x − 8 = (x − 4)(x + 2). The parabola opens upward, so it is negative between the roots: −2 &lt; x &lt; 4. Integers −1, 0, 1, 2, 3: <b>five</b> (the roots themselves give 0, which is not &lt; 0).'},
+ {lv:2,q:'What is the sum of all solutions of |2x − 3| = x + 3?',o:['0','3','6','9','12'],a:2,
+  e:'The right side x + 3 must be ≥ 0. Case 2x − 3 = x + 3: x = 6 (right side 9 ✓). Case 2x − 3 = −(x + 3): 3x = 0, x = 0 (right side 3 ✓). Sum <b>6</b>.'},
+ {lv:2,q:'How many integers satisfy (x − 3)/(x + 1) ≤ 0?',o:['3','4','5','6','infinitely many'],a:1,
+  e:'Zeros: x = 3 (included, since ≤), x = −1 (excluded, denominator). Test x = 0: (−3)/1 &lt; 0 ✓; x = 5: 2/6 &gt; 0 ✗; x = −2: (−5)/(−1) &gt; 0 ✗. Solution −1 &lt; x ≤ 3: the integers 0, 1, 2, 3: <b>four</b>.'},
+ {lv:2,q:'For which value of a does the system 2x − y = 1, ax + 3y = 7 have no solution?',o:['−6','−3','3','6','2/3'],a:0,
+  e:'Parallel lines need a/2 = 3/(−1) = −3, so <b>a = −6</b>. Check the constants: 1 against 7, and 7/1 is not −3, so there really is no solution (not infinitely many). Option D forgets the minus sign.'},
+ {lv:2,q:'P(x) = x<sup>3</sup> + ax − 10 leaves remainder 4 when divided by (x − 2). What is a?',o:['1','2','3','4','5'],a:2,
+  e:'P(2) = 8 + 2a − 10 = 4 → 2a = 6 → <b>a = 3</b>.'},
+ {lv:2,q:'For which values of k is x<sup>2</sup> − (k − 1)x + 4 &gt; 0 for every real x?',o:['−3 &lt; k &lt; 5','k &lt; −3 or k &gt; 5','−5 &lt; k &lt; 3','k &lt; 5','every real k'],a:0,
+  e:'a = 1 &gt; 0, so we need no real roots: Δ = (k − 1)² − 16 &lt; 0 → |k − 1| &lt; 4 → <b>−3 &lt; k &lt; 5</b>.'},
+ {lv:2,q:'a and b are positive numbers with ab = 16. What is the smallest possible value of a + b?',o:['4','6','8','10','16'],a:2,
+  e:'(√a − √b)² ≥ 0 gives a + b ≥ 2√(ab) = 2 · 4 = 8, with equality at a = b = 4. Minimum <b>8</b>.'},
+ {lv:3,q:'How many integers satisfy |x − 3| + |x + 1| ≤ 6?',o:['5','6','7','8','9'],a:2,
+  e:'Split at −1 and 3. For −1 ≤ x ≤ 3 the sum is 4 ✓ (always). For x &gt; 3: 2x − 2 ≤ 6 → x ≤ 4. For x &lt; −1: 2 − 2x ≤ 6 → x ≥ −2. So −2 ≤ x ≤ 4: the integers −2 to 4, <b>seven</b>.'},
+ {lv:3,q:'If x + y = 7 and x<sup>2</sup> + y<sup>2</sup> = 25, what is (x − y)<sup>2</sup>?',o:['1','4','7','9','25'],a:0,
+  e:'xy = (49 − 25)/2 = 12. Then (x − y)² = x² + y² − 2xy = 25 − 24 = <b>1</b>. (The numbers are 3 and 4.)'},
+ {lv:3,q:'Among the integers from −5 to 5, how many satisfy (x<sup>2</sup> − 4)/(x − 1) ≥ 0?',o:['5','6','7','8','9'],a:2,
+  e:'Zeros of the numerator: ±2 (included). Zero of the denominator: 1 (excluded). Signs: x &lt; −2: negative; −2 &lt; x &lt; 1: positive; 1 &lt; x &lt; 2: negative; x &gt; 2: positive. Solution [−2, 1) ∪ [2, ∞). Integers in [−5, 5]: −2, −1, 0 and 2, 3, 4, 5: <b>seven</b>.'},
+ {lv:3,q:'The polynomial 2x<sup>3</sup> − 3x<sup>2</sup> + ax + b is divisible by (x − 1) and leaves remainder 6 when divided by (x + 1). What is a · b?',o:['−30','−6','6','30','−11'],a:0,
+  e:'P(1) = 0: 2 − 3 + a + b = 0 → a + b = 1. P(−1) = 6: −2 − 3 − a + b = 6 → b − a = 11. Adding: 2b = 12, b = 6, a = −5. So ab = <b>−30</b>.'},
+ {lv:3,q:'For which values of k does the system kx + y = 2, x + ky = k + 1 have exactly one solution?',o:['k ≠ 1','k ≠ −1','k ≠ 1 and k ≠ −1','k = 1','k = −1'],a:2,
+  e:'Determinant: k · k − 1 · 1 = k² − 1 ≠ 0 → k ≠ ±1. Check the special values: k = 1 gives x + y = 2 twice (infinitely many); k = −1 gives −x + y = 2 and x − y = 0, which contradict each other (none). So exactly one solution only for <b>k ≠ 1 and k ≠ −1</b>.'},
+ {lv:3,q:'For x &gt; 0, what is the minimum value of 2x + 8/x?',o:['4','6','8','10','16'],a:2,
+  e:'2x + 8/x ≥ 2√(2x · 8/x) = 2√16 = <b>8</b>, reached when 2x = 8/x, i.e. x = 2.'},
+ {lv:3,q:'How many integers satisfy |x<sup>2</sup> − 4| &lt; 5?',o:['3','5','6','7','9'],a:1,
+  e:'−5 &lt; x² − 4 &lt; 5 → −1 &lt; x² &lt; 9. The left part is always true. So x² &lt; 9 → −3 &lt; x &lt; 3: the integers −2, −1, 0, 1, 2: <b>five</b>. (|x| ≤ 3 would give 7: the boundary is excluded.)'},
+ {lv:3,q:'How many real solutions does (x<sup>2</sup> − x − 6)/(x − 3) = 0 have?',o:['0','1','2','3','infinitely many'],a:1,
+  e:'x² − x − 6 = (x − 3)(x + 2). The roots are 3 and −2, but x = 3 makes the denominator zero. Only <b>x = −2</b> remains: one solution.'},
+ {lv:4,q:'For how many real values of k does the equation ||x| − 2| = k have exactly three real solutions?',o:['0','1','2','3','4'],a:1,
+  e:'Picture y = ||x| − 2|: a W shape with minimum 0 at x = ±2 and a local peak of 2 at x = 0. k = 0: two solutions (±2). 0 &lt; k &lt; 2: four solutions. <b>k = 2: three solutions</b> (x = 0, ±4). k &gt; 2: two solutions. So exactly one value of k.'},
+ {lv:4,q:'For which values of m is (m − 2)x<sup>2</sup> − 2(m − 2)x + 1 &gt; 0 for every real x?',o:['2 &lt; m &lt; 3','2 ≤ m &lt; 3','m &lt; 3','m &gt; 2','2 ≤ m ≤ 3'],a:1,
+  e:'If m = 2 the expression is the constant 1 &gt; 0, so m = 2 works. If m ≠ 2 we need m − 2 &gt; 0 and Δ = 4(m − 2)² − 4(m − 2) &lt; 0 → (m − 2)(m − 3) &lt; 0 → 2 &lt; m &lt; 3. Together: <b>2 ≤ m &lt; 3</b>. At m = 3 the expression is (x − 1)², zero at x = 1, so 3 is excluded.'},
+ {lv:4,q:'How many real solutions (x, y) does the system |x| + |y| = 4, x<sup>2</sup> + y<sup>2</sup> = 8 have?',o:['0','2','4','8','infinitely many'],a:2,
+  e:'Square the first: x² + y² + 2|xy| = 16 → 8 + 2|xy| = 16 → |xy| = 4. With |x|² + |y|² = 8 and |x||y| = 4: (|x| − |y|)² = 8 − 8 = 0, so |x| = |y| = 2. The solutions (±2, ±2): <b>four</b>. (The circle just touches the diamond at its edge midpoints.)'},
+ {lv:4,q:'The polynomial x<sup>4</sup> + ax<sup>2</sup> + b is divisible by (x − 1)(x − 2). What is a · b?',o:['−20','−9','−1','9','20'],a:0,
+  e:'P(1) = 0: 1 + a + b = 0. P(2) = 0: 16 + 4a + b = 0. Subtract: 15 + 3a = 0 → a = −5, b = 4. Then ab = <b>−20</b>. (Indeed x⁴ − 5x² + 4 = (x² − 1)(x² − 4).)'},
+ {lv:4,q:'How many integers x satisfy (x<sup>2</sup> − 5x + 4)/(x<sup>2</sup> − 9) ≤ 0?',o:['3','4','5','6','7'],a:2,
+  e:'Numerator (x − 1)(x − 4); denominator (x − 3)(x + 3). Critical points −3, 1, 3, 4. Signs: x &lt; −3: +; −3 &lt; x &lt; 1: −; 1 &lt; x &lt; 3: +; 3 &lt; x &lt; 4: −; x &gt; 4: +. For ≤ 0 take (−3, 1] and (3, 4] (numerator zeros 1 and 4 included, denominator zeros excluded). Integers: −2, −1, 0, 1 and 4: <b>five</b>.'}
+];
+var REASON=[
+ {lv:1,q:'What is the negation of “Some of the lamps are on, and all of the doors are closed”?',o:['No lamp is on, and no door is closed','No lamp is on, or at least one door is open','All lamps are off and all doors are open','Some lamps are off, and some doors are open','No lamp is on, and at least one door is open'],a:1,
+  e:'Negate “A and B” as “not A or not B” (De Morgan). “Some lamps are on” negates to “no lamp is on”. “All doors are closed” negates to “at least one door is open”. So: <b>no lamp is on, or at least one door is open</b>.'},
+ {lv:1,q:'“Sara will call unless her phone is broken.” Sara did not call. What follows?',o:['Her phone is broken','Her phone is not broken','She forgot','She will call tomorrow','Nothing follows'],a:0,
+  e:'“P unless Q” = if not Q then P. Contrapositive: not P → Q. Sara did not call, so <b>her phone is broken</b>.'},
+ {lv:2,q:'Of 60 people, 35 speak French, 28 speak Spanish and 10 speak both. How many speak neither?',o:['3','5','7','10','17'],a:2,
+  e:'At least one: 35 + 28 − 10 = 53. Neither: 60 − 53 = <b>7</b>.'},
+ {lv:2,q:'“Completing the course is necessary to obtain the certificate.” Nora completed the course. What is certainly true?',o:['Nora has the certificate','Nora will get the certificate','Nora did not get the certificate','Nothing follows about the certificate','Nora has not completed the exam'],a:3,
+  e:'Necessary: certificate → course. Nora has the course, which is the <i>consequent</i>. Nothing follows about the certificate: <b>nothing follows</b>.'},
+ {lv:3,q:'On an island each person is a knight (always truthful) or a knave (always lying). A says: “B and I are the same type.” B says: “A and I are different types.” Which statement is true?',o:['A is a knight and B is a knave','A is a knave and B is a knight','Both are knights','Both are knaves','It cannot be determined'],a:1,
+  e:'Suppose A is a knight: then they are the same type, so B is a knight, but then B’s claim “different” would be true while it is false (they are the same). Contradiction. So A is a knave: his claim is false, so they are of different types, and B (a knight) says “different types”, which is true ✓. Answer: <b>A knave, B knight</b>.'},
+ {lv:3,q:'All poets are readers. Some readers are chess players. No chess player is a poet. Which statement is certainly true?',o:['Some readers are not poets','All readers are poets','Some poets are chess players','No reader is a chess player','Every chess player is a poet'],a:0,
+  e:'Some readers are chess players, and no chess player is a poet, so those readers are <b>not poets</b>: A. B, C and E contradict the premises, and D contradicts “some readers are chess players”.'}
+];
+var PASSAGES={
+ A:{t:'Passage A',x:'A medium-sized software firm trialled a four-day working week for six months, paying staff the same salary for 80 per cent of the hours. At the end, managers reported that output, measured by completed projects, was unchanged, and absences due to illness fell by almost a third. Staff survey scores for wellbeing rose sharply. However, the trial included only the firm’s development teams, who set their own deadlines; the customer-support teams, who must answer calls during fixed hours, stayed on five days. A union representative welcomed the results but warned that they should not be used to argue that every workplace could shorten its week at no cost. Independent economists noted that the gains in wellbeing may partly reflect novelty, and that six months is too short to judge whether productivity would persist.'},
+ B:{t:'Passage B',x:'When a coastal town banned cars from its seafront promenade on summer weekends, café owners predicted a collapse in trade. Instead, the council’s figures showed a 12 per cent rise in card payments on the car-free days. Critics replied that card payments are a poor proxy: visitors who once paid cash for parking might now spend the same money on food, so the rise could reflect a change in how visitors paid rather than in how much they spent. The council accepts the point and has promised to count footfall, which cannot be disguised in this way, in next summer’s trial.'}
+};
+var READ=[
+ {p:'A',lv:1,q:'Which statement best summarises Passage A?',o:['A four-day week has been shown to work in every kind of workplace','The trial gave encouraging results, but its wider application is limited by who took part and how long it ran','Managers and staff disagree about the four-day week','Economists have rejected the trial','The firm’s output fell but wellbeing rose'],a:1,
+  e:'The passage gives positive results, then qualifies them (only development teams; six months only). B includes both halves. A is the sweeping claim the union and economists warn against. D and E contradict the text.'},
+ {p:'A',lv:2,q:'Which group was <b>not</b> part of the four-day-week trial?',o:['Development teams','Managers','Customer-support teams','The firm’s economists','All employees took part'],a:2,
+  e:'The text says the customer-support teams “stayed on five days”. Detail question: find the sentence. (The economists were independent observers, not staff.)'},
+ {p:'A',lv:2,q:'In the passage, “novelty” most nearly means:',o:['rarity','the quality of being new','fashion','strangeness','dislike'],a:1,
+  e:'The economists suggest the wellbeing rise may fade once the arrangement stops being new. “Novelty” = <b>the quality of being new</b>. “Strangeness” is a different (and tempting) sense.'},
+ {p:'A',lv:3,q:'Which finding would most strengthen the economists’ caution?',o:['Productivity rose in the final month','Wellbeing scores had begun to fall back by the sixth month','Illness absences fell in other firms too','The union supported the trial','Customer-support staff asked to join'],a:1,
+  e:'Their caution is that wellbeing gains may be a novelty effect. A fall back by month six supports that directly. A is evidence for the firm’s side, and C, D and E do not touch the novelty claim.'},
+ {p:'B',lv:1,q:'What is the main purpose of Passage B?',o:['To prove that banning cars helps businesses','To report a result, a criticism of the measure used, and the council’s response','To argue that card payments are unreliable in all cases','To describe how councils count footfall','To criticise café owners'],a:1,
+  e:'The structure is: ban and prediction, result, criticism, council’s reaction. B follows it. A overstates, and C is wider than the text (the critics only say card payments are a poor proxy <i>here</i>).'},
+ {p:'B',lv:2,q:'The critics’ objection is that the rise in card payments could be caused by:',o:['More visitors arriving by car','A change in the way visitors paid, not in how much they spent','Café owners raising prices','The council counting footfall','A fall in cash use across the whole country'],a:1,
+  e:'“…the rise could reflect a change in how visitors paid rather than in how much they spent.” Detail: <b>B</b>. The other options are not in the text.'},
+ {p:'B',lv:2,q:'In the passage, “proxy” most nearly means:',o:['a legal representative','a stand-in measure','a prediction','an exaggeration','a rival'],a:1,
+  e:'A “poor proxy” is an indirect measure that stands in for the thing you really want to know (spending). <b>A stand-in measure</b>. The legal sense (“by proxy”) is the trap.'},
+ {p:'B',lv:3,q:'The council’s promise to count footfall implies that the council believes:',o:['Card payments are never useful','Footfall is harder to misread than card payments as evidence of trade','The ban has failed','Café owners were right','The trial should be cancelled'],a:1,
+  e:'The text says footfall “cannot be disguised in this way”. So the council treats it as less open to misinterpretation: <b>B</b>. A is too strong, and C, D and E are not implied (the council “accepts the point”, it does not admit failure).'}
+];
+var TIMED=[
+ {q:'How many integers satisfy |3x − 1| &lt; 8?',o:['4','5','6','7','8'],a:1,e:'−8 &lt; 3x − 1 &lt; 8 → −7 &lt; 3x &lt; 9 → −7/3 &lt; x &lt; 3. The integers −2, −1, 0, 1, 2: <b>five</b>.'},
+ {q:'How many integers satisfy x<sup>2</sup> − 5x + 6 ≤ 0?',o:['1','2','3','4','infinitely many'],a:1,e:'(x − 2)(x − 3) ≤ 0 → 2 ≤ x ≤ 3. The integers 2 and 3: <b>two</b>.'},
+ {q:'What is the solution set of (x + 1)/(x − 2) &gt; 0?',o:['x &lt; −1 or x &gt; 2','−1 &lt; x &lt; 2','x &gt; 2 only','x &lt; −1 only','every x except 2'],a:0,e:'Zeros −1 and 2 (both excluded, strict inequality). Test x = 0: 1/(−2) &lt; 0 ✗. Test x = −2 and x = 3: positive ✓. Solution <b>x &lt; −1 or x &gt; 2</b>.'},
+ {q:'If 3x + 2y = 13 and x − y = 1, what is x + y?',o:['4','5','6','7','8'],a:1,e:'From the second, x = y + 1. Then 3(y + 1) + 2y = 13 → 5y = 10 → y = 2, x = 3. Sum <b>5</b>.'},
+ {q:'For which k does kx + 2y = 4, 3x + 6y = 12 have infinitely many solutions?',o:['1','2','3','6','9'],a:0,e:'Ratios: k/3 = 2/6 = 4/12 = 1/3. So <b>k = 1</b> (the first equation is a third of the second).'},
+ {q:'What is the remainder when x<sup>3</sup> − 3x<sup>2</sup> + x + 7 is divided by (x + 1)?',o:['−2','0','2','7','9'],a:2,e:'c = −1: P(−1) = −1 − 3 − 1 + 7 = <b>2</b>.'},
+ {q:'Solve |x − 1| = 2x − 5.',o:['2','4','2 and 4','no solution','6'],a:1,e:'The right side must be ≥ 0, so x ≥ 2.5. Case x − 1 = 2x − 5: x = 4 ✓. Case 1 − x = 2x − 5: x = 2, but 2 &lt; 2.5 (right side −1) ✗. Only <b>x = 4</b>.'},
+ {q:'For x &gt; 0, what is the minimum of x + 4/x?',o:['2','3','4','5','8'],a:2,e:'x + 4/x ≥ 2√4 = <b>4</b>, at x = 2.'},
+ {q:'What is the negation of “All the windows are open”?',o:['No window is open','At least one window is closed','All the windows are closed','Some windows are open','Most windows are closed'],a:1,e:'The negation of “all are P” is “at least one is not P”: <b>at least one window is closed</b>.'},
+ {q:'“I will go to the park unless it rains.” I did not go to the park. What follows?',o:['It rained','It did not rain','I was ill','Nothing follows','It will rain tomorrow'],a:0,e:'Not Q → P. Contrapositive: not P → Q. I did not go, so <b>it rained</b>.'},
+ {q:'Among 40 people, 22 drink tea, 25 drink coffee and 12 drink both. How many drink neither?',o:['0','3','5','7','12'],a:2,e:'At least one: 22 + 25 − 12 = 35. Neither: 40 − 35 = <b>5</b>.'},
+ {q:'Four books W, X, Y, Z stand in a row. X is left of Y. Z is immediately right of Y. W is left of X. At which position (from the left) is Y?',o:['1st','2nd','3rd','4th','Cannot be determined'],a:2,e:'W before X before Y, and Z directly after Y: W, X, Y, Z. Y is <b>third</b>.'}
+];
+var TSEC=['M','M','M','M','M','M','M','M','R','R','R','R'];
+var TSEC_N=TIMED.length,TSEC_SEC=1440;
+
+/* ---------- practice engine ---------- */
+var LVN={1:'Level 1 · warm-up',2:'Level 2 · core (real-exam level)',3:'Level 3 · exam-hard',4:'Level 4 · peak, harder than the real exam'};
+function buildSet(boxId,bank,pre,resetId){
+  var box=document.getElementById(boxId),html='',last=0,lastP='';
+  bank.forEach(function(q,i){
+    if(q.p){if(q.p!==lastP){html+='<div class="lvl">'+PASSAGES[q.p].t+'</div><div class="passage">'+PASSAGES[q.p].x+'</div>';lastP=q.p;}}
+    else if(q.lv!==last){var cnt=bank.filter(function(z){return z.lv===q.lv;}).length;html+='<div class="lvl">'+LVN[q.lv]+'<span>'+cnt+' question'+(cnt>1?'s':'')+'</span></div>';last=q.lv;}
+    var id=pre+(i+1);
+    html+='<div class="q" id="q_'+id+'"><div class="qt"><span class="qid">'+id+'</span><div>'+q.q+'</div></div><div class="opts">'+
+      q.o.map(function(t,k){return '<button type="button" class="opt" data-q="'+id+'" data-k="'+k+'"><b>'+L[k]+'</b><span>'+t+'</span></button>';}).join('')+
+      '</div><div class="fb" id="fb_'+id+'"></div></div>';
+  });
+  box.innerHTML=html;
+  box.addEventListener('click',function(ev){
+    var b=ev.target.closest('.opt');if(!b)return;
+    var id=b.getAttribute('data-q'),k=+b.getAttribute('data-k');
+    if(S.ans[id]!==undefined)return;
+    S.ans[id]=k;save();paint(id,bank,pre);stats();
+  });
+  document.getElementById(resetId).addEventListener('click',function(){
+    bank.forEach(function(q,i){delete S.ans[pre+(i+1)];});save();
+    bank.forEach(function(q,i){paint(pre+(i+1),bank,pre);});stats();
+  });
+  bank.forEach(function(q,i){paint(pre+(i+1),bank,pre);});
+}
+function paint(id,bank,pre){
+  var idx=+id.slice(pre.length)-1,q=bank[idx],card=document.getElementById('q_'+id);
+  var chosen=S.ans[id],fb=document.getElementById('fb_'+id);
+  card.querySelectorAll('.opt').forEach(function(b){
+    var k=+b.getAttribute('data-k');b.classList.remove('ok','bad');b.disabled=chosen!==undefined;
+    if(chosen!==undefined){if(k===q.a)b.classList.add('ok');else if(k===chosen)b.classList.add('bad');}
+  });
+  if(chosen===undefined){fb.className='fb';fb.innerHTML='';return;}
+  var good=chosen===q.a;
+  fb.className='fb show';
+  fb.innerHTML='<div class="v '+(good?'ok':'bad')+'">'+(good?'Correct.':'Not quite. Correct answer: '+L[q.a]+'.')+'</div>'+q.e;
+}
+function count(bank,pre){var a=0,c=0;bank.forEach(function(q,i){var v=S.ans[pre+(i+1)];if(v!==undefined){a++;if(v===q.a)c++;}});return [a,c];}
+function byLevel(bank,pre){var r={};bank.forEach(function(q,i){var v=S.ans[pre+(i+1)];r[q.lv]=r[q.lv]||[0,0];if(v!==undefined){r[q.lv][0]++;if(v===q.a)r[q.lv][1]++;}});return r;}
+function stats(){
+  var m=count(MATHS,'M'),r=count(REASON,'R'),e=count(READ,'E');
+  document.getElementById('mStat').textContent=m[0]+' of '+MATHS.length+' answered · '+m[1]+' correct';
+  document.getElementById('rStat').textContent=r[0]+' of '+REASON.length+' answered · '+r[1]+' correct';
+  document.getElementById('eStat').textContent=e[0]+' of '+READ.length+' answered · '+e[1]+' correct';
+  var tot=MATHS.length+REASON.length+READ.length,at=m[0]+r[0]+e[0];
+  document.getElementById('allStat').textContent=at+' of '+tot+' · '+(m[1]+r[1]+e[1])+' correct';
+  var ck=Object.keys(S.chk).filter(function(k){return S.chk[k];}).length;
+  document.getElementById('chkStat').textContent=ck+' of '+CHK.length+' complete';
+  document.getElementById('progBar').style.width=Math.round(100*(at+ck)/(tot+CHK.length))+'%';
+  var li='';
+  [[MATHS,'M'],[REASON,'R'],[READ,'E']].forEach(function(p){
+    p[0].forEach(function(q,i){var id=p[1]+(i+1),v=S.ans[id];
+      if(v!==undefined&&v!==q.a){li+='<li><b>'+id+'</b> (level '+q.lv+') · '+q.q+'<br><span class="stat">Your answer '+L[v]+', correct answer '+L[q.a]+'. <a href="#q_'+id+'">Go to the question</a></span></li>';}});
+  });
+  if(S.t&&S.t.done){TIMED.forEach(function(q,i){var v=S.t.sel[i];if(v!==undefined&&v!==null&&v!==q.a){li+='<li><b>T'+(i+1)+'</b> · '+q.q+'<br><span class="stat">Timed test: your answer '+L[v]+', correct answer '+L[q.a]+'.</span></li>';}});}
+  document.getElementById('mist').innerHTML=li||'<li style="border-left-color:var(--ok)">No mistakes logged yet. Keep going.</li>';
+}
+
+/* ---------- checklist ---------- */
+var CHK=[
+ 'Read the Algebra II lesson and re-did the five worked examples on paper',
+ 'Tried both labs (absolute value and quadratic inequality)',
+ 'Finished all 24 Mathematics practice questions (including Level 4)',
+ 'Finished the 6 Logic review questions',
+ 'Read the Reading lesson and know the six question types',
+ 'Reading practice: both passages and all 8 questions',
+ 'Sat the 24-minute timed test',
+ 'Re-did every mistake from scratch on paper'
+];
+(function(){
+  var box=document.getElementById('chk');
+  box.innerHTML=CHK.map(function(t,i){return '<label><input type="checkbox" data-i="'+i+'"'+(S.chk[i]?' checked':'')+'><span>'+t+'</span></label>';}).join('');
+  box.addEventListener('change',function(ev){var c=ev.target;if(c.type!=='checkbox')return;S.chk[c.getAttribute('data-i')]=c.checked;save();stats();});
+})();
+
+/* ---------- timed test ---------- */
+var timer=null,left=TSEC_SEC;
+var tBox=document.getElementById('tBox'),tmr=document.getElementById('tmr'),tStart=document.getElementById('tStart'),tSubmit=document.getElementById('tSubmit'),tRes=document.getElementById('tRes');
+function fmt(s){var m=Math.floor(s/60),r=s%60;return (m<10?'0':'')+m+':'+(r<10?'0':'')+r;}
+function renderT(review){
+  var sel=S.t?S.t.sel:{};
+  tBox.innerHTML=TIMED.map(function(q,i){
+    var chosen=sel[i];
+    return '<div class="q '+(TSEC[i]==='R'?'sec-r':'sec-m')+'" id="tq'+i+'"><div class="qt"><span class="qid">T'+(i+1)+'</span><div>'+q.q+'</div></div><div class="opts">'+
+      q.o.map(function(t,k){
+        var cls='opt';if(review){if(k===q.a)cls+=' ok';else if(k===chosen)cls+=' bad';}else if(k===chosen)cls+=' sel';
+        return '<button type="button" class="'+cls+'" data-t="'+i+'" data-k="'+k+'"'+(review?' disabled':'')+'><b>'+L[k]+'</b><span>'+t+'</span></button>';}).join('')+
+      '</div>'+(review?'<div class="fb show"><div class="v '+(chosen===q.a?'ok':'bad')+'">'+(chosen===undefined||chosen===null?'Left blank (0 points). Correct answer: '+L[q.a]+'.':(chosen===q.a?'Correct (+1).':'Wrong (−0.25). Correct answer: '+L[q.a]+'.'))+'</div>'+q.e+'</div>':'')+'</div>';
+  }).join('');
+}
+function startT(){
+  S.t={sel:{},done:false};left=TSEC_SEC;tRes.className='result';tRes.innerHTML='';
+  renderT(false);tStart.disabled=true;tSubmit.disabled=false;tmr.classList.remove('low');tmr.textContent=fmt(left);
+  clearInterval(timer);timer=setInterval(function(){left--;tmr.textContent=fmt(Math.max(left,0));if(left<=180)tmr.classList.add('low');if(left<=0){submitT();}},1000);
+}
+function submitT(){
+  clearInterval(timer);if(!S.t)return;S.t.done=true;
+  var c=0,w=0,b=0;TIMED.forEach(function(q,i){var v=S.t.sel[i];if(v===undefined||v===null)b++;else if(v===q.a)c++;else w++;});
+  var sc=c-0.25*w,used=TSEC_SEC-Math.max(left,0);
+  renderT(true);tStart.disabled=false;tSubmit.disabled=true;
+  tRes.className='result show';
+  tRes.innerHTML='<div class="row" style="justify-content:space-between;align-items:flex-end"><div><div class="stat">Your raw score</div><div class="big">'+sc.toFixed(2)+' <span style="font-size:20px">/ '+TSEC_N+'</span></div></div><div class="stat">Correct '+c+' · Wrong '+w+' · Blank '+b+'<br>Time used '+fmt(used)+' of '+fmt(TSEC_SEC)+'</div></div>'+
+   '<p style="margin:10px 0 0">'+(sc>=0.75*TSEC_N?'Strong. Keep this pace tomorrow.':sc>=0.5*TSEC_N?'Solid base. Review the wrong answers below and note which topic caused each.':'Review the lesson sections for the missed topics, then retry the test tomorrow.')+'</p>';
+  save();stats();
+}
+tStart.addEventListener('click',startT);
+tSubmit.addEventListener('click',submitT);
+document.getElementById('tReset').addEventListener('click',function(){clearInterval(timer);S.t=null;left=TSEC_SEC;tmr.textContent=fmt(TSEC_SEC);tmr.classList.remove('low');tBox.innerHTML='';tRes.className='result';tRes.innerHTML='';tStart.disabled=false;tSubmit.disabled=true;stats();});
+tBox.addEventListener('click',function(ev){
+  var b=ev.target.closest('.opt');if(!b||!S.t||S.t.done)return;
+  var i=+b.getAttribute('data-t'),k=+b.getAttribute('data-k');
+  if(S.t.sel[i]===k)delete S.t.sel[i];else S.t.sel[i]=k;renderT(false);
+});
+
+/* ---------- wipe ---------- */
+document.getElementById('wipe').addEventListener('click',function(){
+  if(!confirm('Clear all Day 3 answers and checklist ticks on this device?'))return;
+  S.ans={};S.chk={};S.t=null;save();location.reload();
+});
+
+/* ---------- labs ---------- */
+function r3(v){var r=Math.round(v*1000)/1000;return String(r).replace('-','−');}
+function inIv(x,iv){return iv.some(function(s){return (x>s.lo||(s.lc&&x===s.lo))&&(x<s.hi||(s.hc&&x===s.hi));});}
+function descIv(iv){
+  if(!iv.length)return 'no real solution';
+  return iv.map(function(s){
+    if(s.lo===s.hi)return 'x = '+r3(s.lo);
+    if(s.lo===-Infinity&&s.hi===Infinity)return 'all real numbers';
+    var l=s.lo===-Infinity?'x &lt; '+r3(s.hi)+(s.hc?'':''):'', t='';
+    if(s.lo===-Infinity)return 'x '+(s.hc?'≤':'&lt;')+' '+r3(s.hi);
+    if(s.hi===Infinity)return 'x '+(s.lc?'≥':'&gt;')+' '+r3(s.lo);
+    return r3(s.lo)+' '+(s.lc?'≤':'&lt;')+' x '+(s.hc?'≤':'&lt;')+' '+r3(s.hi);
+  }).join(' &nbsp;or&nbsp; ');
+}
+function countInts(iv){
+  if(iv.some(function(s){return !isFinite(s.lo)||!isFinite(s.hi);}))return 'infinitely many integers';
+  var n=0;for(var k=-500;k<=500;k++){if(inIv(k,iv))n++;}return n+' integer'+(n===1?'':'s');
+}
+function nlSvg(iv){
+  var X=function(x){return 20+(x+10)*19;},s='<svg viewBox="0 0 420 74" width="100%" style="max-width:420px" role="img" aria-label="Solution on a number line"><line x1="10" y1="40" x2="410" y2="40" stroke="var(--mute)" stroke-width="2"/>';
+  for(var t=-10;t<=10;t++){s+='<line x1="'+X(t)+'" y1="'+(t%2===0?33:36)+'" x2="'+X(t)+'" y2="'+(t%2===0?47:44)+'" stroke="var(--mute)"/>';if(t%2===0)s+='<text x="'+X(t)+'" y="64" font-size="11" text-anchor="middle">'+String(t).replace('-','−')+'</text>';}
+  iv.forEach(function(q){
+    var lo=Math.max(q.lo,-10.6),hi=Math.min(q.hi,10.6);
+    if(q.lo===q.hi){s+='<circle cx="'+X(q.lo)+'" cy="40" r="6" fill="var(--maths)"/>';return;}
+    s+='<line x1="'+X(lo)+'" y1="40" x2="'+X(hi)+'" y2="40" stroke="var(--maths)" stroke-width="7" stroke-linecap="butt" opacity=".75"/>';
+    if(isFinite(q.lo)&&q.lo>=-10.6)s+='<circle cx="'+X(q.lo)+'" cy="40" r="6" fill="'+(q.lc?'var(--maths)':'var(--card)')+'" stroke="var(--maths)" stroke-width="2.5"/>';
+    if(isFinite(q.hi)&&q.hi<=10.6)s+='<circle cx="'+X(q.hi)+'" cy="40" r="6" fill="'+(q.hc?'var(--maths)':'var(--card)')+'" stroke="var(--maths)" stroke-width="2.5"/>';
+  });
+  return s+'</svg>';
+}
+function showIv(svgId,outId,iv,extra){
+  document.getElementById(svgId).innerHTML=nlSvg(iv);
+  document.getElementById(outId).innerHTML='Solution: <b>'+descIv(iv)+'</b>.<br>'+countInts(iv)+' in the solution set.'+(extra||'');
+}
+function lab1(){
+  var a=parseFloat(document.getElementById('avA').value),r=parseFloat(document.getElementById('avR').value),op=document.getElementById('avOp').value,iv=[],I=Infinity;
+  if(isNaN(a)||isNaN(r)){document.getElementById('avOut').textContent='Enter two numbers.';return;}
+  if(op==='lt'){if(r>0)iv=[{lo:a-r,hi:a+r,lc:false,hc:false}];}
+  else if(op==='le'){if(r===0)iv=[{lo:a,hi:a,lc:true,hc:true}];else if(r>0)iv=[{lo:a-r,hi:a+r,lc:true,hc:true}];}
+  else if(op==='gt'){if(r<0)iv=[{lo:-I,hi:I,lc:false,hc:false}];else if(r===0)iv=[{lo:-I,hi:a,lc:false,hc:false},{lo:a,hi:I,lc:false,hc:false}];else iv=[{lo:-I,hi:a-r,lc:false,hc:false},{lo:a+r,hi:I,lc:false,hc:false}];}
+  else{if(r<=0)iv=[{lo:-I,hi:I,lc:false,hc:false}];else iv=[{lo:-I,hi:a-r,lc:false,hc:true},{lo:a+r,hi:I,lc:true,hc:false}];}
+  var note='';if(r<0)note='<br><span class="stat">A distance is never negative, so |…| &lt; negative is impossible and |…| &gt; negative is always true.</span>';
+  showIv('avSvg','avOut',iv,note);
+}
+function lab2(){
+  var a=parseFloat(document.getElementById('qiA').value),b=parseFloat(document.getElementById('qiB').value),c=parseFloat(document.getElementById('qiC').value),op=document.getElementById('qiOp').value,iv=[],I=Infinity;
+  if(isNaN(a)||isNaN(b)||isNaN(c)){document.getElementById('qiOut').textContent='Enter three numbers.';return;}
+  var want=(op==='lt'||op==='le')?-1:1,incl=(op==='le'||op==='ge'),all={lo:-I,hi:I,lc:false,hc:false},note='';
+  if(a===0){
+    note='<br><span class="stat">a = 0: this is not a quadratic any more.</span>';
+    if(b===0){if((c<0&&want<0)||(c>0&&want>0)||(c===0&&incl))iv=[all];}
+    else{var x0=-c/b,pos=b>0;var right=(want>0)===pos;iv=right?[{lo:x0,hi:I,lc:incl,hc:false}]:[{lo:-I,hi:x0,lc:false,hc:incl}];}
+  }else{
+    var d=b*b-4*a*c,sa=a>0?1:-1;
+    if(d>1e-12){var sq=Math.sqrt(d),r1=Math.min((-b-sq)/(2*a),(-b+sq)/(2*a)),r2=Math.max((-b-sq)/(2*a),(-b+sq)/(2*a));
+      if(want===sa)iv=[{lo:-I,hi:r1,lc:false,hc:incl},{lo:r2,hi:I,lc:incl,hc:false}];else iv=[{lo:r1,hi:r2,lc:incl,hc:incl}];
+      note='<br><span class="stat">Roots '+r3(r1)+' and '+r3(r2)+'. The parabola opens '+(a>0?'upward':'downward')+'.</span>';}
+    else if(Math.abs(d)<=1e-12){var rr=-b/(2*a);
+      if(want===sa)iv=incl?[all]:[{lo:-I,hi:rr,lc:false,hc:false},{lo:rr,hi:I,lc:false,hc:false}];else iv=incl?[{lo:rr,hi:rr,lc:true,hc:true}]:[];
+      note='<br><span class="stat">Δ = 0: one double root at '+r3(rr)+'. The graph touches the axis there.</span>';}
+    else{if(want===sa)iv=[all];note='<br><span class="stat">Δ &lt; 0: no real roots, so the sign never changes (it is the sign of a).</span>';}
+  }
+  showIv('qiSvg','qiOut',iv,note);
+}
+['avA','avR','avOp','qiA','qiB','qiC','qiOp'].forEach(function(id){var el=document.getElementById(id);el.addEventListener('input',id.indexOf('av')===0?lab1:lab2);el.addEventListener('change',id.indexOf('av')===0?lab1:lab2);});
+lab1();lab2();
+
+/* ---------- init ---------- */
+buildSet('mBox',MATHS,'M','mReset');
+buildSet('rBox',REASON,'R','rReset');
+buildSet('eBox',READ,'E','eReset');
+stats();
+})();
+
+</script>
+</body>
+</html>

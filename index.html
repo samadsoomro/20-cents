@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>CEnT-S 20 · 20-Day Preparation Programme</title>
+<script>
+/* apply saved theme before paint (no flash) */
+(function(){try{var t=localStorage.getItem('cents_theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();
+</script>
+<style>
+:root{
+  --bg:#eef1f7; --grid:rgba(31,58,122,.07); --card:#ffffff; --card2:#f6f8fc; --ink:#13203d; --mute:#58637d;
+  --line:#d5dbea; --maths:#2556c4; --maths-soft:#e4ecff; --reason:#7a3db0; --reason-soft:#f0e6fb;
+  --read:#0b7a6e; --read-soft:#dcf5f1; --chem:#b4501a; --chem-soft:#fde8dc;
+  --ok:#177a45; --ok-soft:#dcf4e6; --bad:#b3302f; --bad-soft:#fbe3e2;
+  --warn:#8a5a00; --warn-soft:#fff1cf; --shadow:0 1px 2px rgba(19,32,61,.06),0 6px 18px rgba(19,32,61,.05);
+  --shadow-hover:0 4px 12px rgba(19,32,61,.09),0 14px 28px rgba(37,86,196,.10);
+  --serif:'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif;
+  --sans:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0c1220; --grid:rgba(140,170,255,.07); --card:#151e33; --card2:#1a2540; --ink:#e8edf8; --mute:#9aa7c4;
+    --line:#2a3757; --maths:#8aaeff; --maths-soft:#1c2c55; --reason:#c9a2ff; --reason-soft:#2c1f45;
+    --read:#4fd6c4; --read-soft:#10332f; --chem:#ffa66b; --chem-soft:#3a2315;
+    --ok:#5fd68f; --ok-soft:#133622; --bad:#ff8a86; --bad-soft:#40201f;
+    --warn:#ffd27a; --warn-soft:#3a2d0e; --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.25);
+    --shadow-hover:0 6px 18px rgba(0,0,0,.5),0 14px 30px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0c1220; --grid:rgba(140,170,255,.07); --card:#151e33; --card2:#1a2540; --ink:#e8edf8; --mute:#9aa7c4;
+  --line:#2a3757; --maths:#8aaeff; --maths-soft:#1c2c55; --reason:#c9a2ff; --reason-soft:#2c1f45;
+  --read:#4fd6c4; --read-soft:#10332f; --chem:#ffa66b; --chem-soft:#3a2315;
+  --ok:#5fd68f; --ok-soft:#133622; --bad:#ff8a86; --bad-soft:#40201f;
+  --warn:#ffd27a; --warn-soft:#3a2d0e; --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.25);
+  --shadow-hover:0 6px 18px rgba(0,0,0,.5),0 14px 30px rgba(0,0,0,.35);
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--sans);-webkit-text-size-adjust:100%}
+a{color:var(--maths)}
+:focus-visible{outline:3px solid var(--maths);outline-offset:2px;border-radius:8px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+
+/* top bar */
+.bar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar-in{max-width:1040px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:10px}
+.brand{font-weight:700;text-decoration:none;color:var(--ink);padding:6px 8px;white-space:nowrap;letter-spacing:-.2px;flex:none}
+.bar-in nav{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none}
+.bar-in nav::-webkit-scrollbar{display:none}
+.bar-in nav a{white-space:nowrap;text-decoration:none;color:var(--mute);font-size:14px;padding:6px 10px;border-radius:8px}
+.bar-in nav a:hover{background:var(--card2);color:var(--ink)}
+.tbtn{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:999px;padding:6px 12px;font:600 13px var(--sans);cursor:pointer;white-space:nowrap;flex:none}
+.prog{height:4px;background:var(--line)}
+.prog i{display:block;height:100%;width:30%;background:linear-gradient(90deg,var(--maths),var(--reason),var(--read));transition:width .4s}
+
+/* hero */
+.hero{background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;border-bottom:1px solid var(--line)}
+.hero-in{max-width:1040px;margin:0 auto;padding:46px 16px 36px;display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:end}
+.dnum{font:800 clamp(84px,16vw,156px)/0.8 var(--serif);color:var(--maths);letter-spacing:-4px;margin:0}
+.dnum small{display:block;font:600 15px var(--sans);letter-spacing:0;color:var(--mute);margin-bottom:10px}
+.hero h1{font:700 clamp(26px,4.4vw,40px)/1.15 var(--serif);margin:0 0 10px}
+.hero p{margin:0 0 16px;color:var(--mute);max-width:64ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:13px;font-weight:600;padding:4px 11px;border-radius:999px;border:1px solid transparent}
+.c-m{background:var(--maths-soft);color:var(--maths)}
+.c-r{background:var(--reason-soft);color:var(--reason)}
+.c-e{background:var(--read-soft);color:var(--read)}
+.c-c{background:var(--chem-soft);color:var(--chem)}
+.c-n{background:var(--card2);color:var(--mute);border-color:var(--line)}
+.c-a{background:#a9701a;color:#fff}
+@media(max-width:640px){.hero-in{grid-template-columns:1fr;gap:12px;padding:32px 16px 28px}}
+
+/* main layout */
+main{max-width:1040px;margin:0 auto;padding:26px 16px 76px}
+section{margin:34px 0}
+section:first-child{margin-top:8px}
+.sec-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+h2{font:700 clamp(22px,3.2vw,29px)/1.2 var(--serif);margin:0}
+.sub{color:var(--mute);margin:4px 0 0;font-size:15px}
+
+/* overview strip */
+.overview-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.stat-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px 17px;box-shadow:var(--shadow)}
+.stat-k{font:600 12px var(--sans);text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin-bottom:4px}
+.stat-v{font:700 22px/1.2 var(--serif);color:var(--ink)}
+.stat-s{font-size:13.5px;color:var(--mute);margin-top:4px}
+
+/* daily lesson cards */
+.days-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:16px}
+.day-card{
+  display:flex;flex-direction:column;justify-content:space-between;gap:14px;
+  background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;
+  box-shadow:var(--shadow);text-decoration:none;color:var(--ink);
+  transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease;
+}
+.day-card:hover{transform:translateY(-2px);border-color:var(--maths);box-shadow:var(--shadow-hover)}
+.day-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.day-badge{
+  font:700 13px var(--mono);padding:4px 10px;border-radius:8px;
+  background:var(--maths-soft);color:var(--maths);letter-spacing:.02em
+}
+.day-time{font-size:13px;color:var(--mute);font-weight:500}
+.day-title{font:700 20px/1.25 var(--serif);margin:10px 0 8px;color:var(--ink)}
+.day-card:hover .day-title{color:var(--maths)}
+.day-desc{margin:0 0 12px;font-size:14.5px;color:var(--mute);line-height:1.55}
+.day-topics{margin:0;padding-left:18px;font-size:14px;color:var(--ink)}
+.day-topics li{margin:4px 0}
+.day-topics b{font-weight:600}
+.day-foot{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
+  padding-top:12px;border-top:1px solid var(--line);font-size:13.5px
+}
+.day-meta{color:var(--mute)}
+.day-go{font-weight:700;color:var(--maths);white-space:nowrap}
+.prog-pill{
+  display:inline-block;font:600 12px var(--sans);padding:2px 9px;border-radius:999px;
+  background:var(--ok-soft);color:var(--ok);margin-left:6px
+}
+
+/* upcoming days note */
+.roadmap-note{
+  margin-top:16px;background:var(--card2);border:1px dashed var(--line);border-radius:14px;
+  padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+  font-size:14.5px;color:var(--mute)
+}
+.roadmap-note strong{color:var(--ink)}
+
+/* reserved PDF textbook section */
+.guide-card{
+  background:var(--card);border:1px solid var(--line);border-left:6px solid var(--warn);
+  border-radius:16px;padding:22px 24px;box-shadow:var(--shadow);
+  display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap
+}
+.guide-copy{max-width:62ch}
+.guide-badge{
+  display:inline-block;font:700 12px var(--sans);text-transform:uppercase;letter-spacing:.05em;
+  padding:3px 10px;border-radius:999px;background:var(--warn-soft);color:var(--warn);margin-bottom:8px
+}
+.guide-card h3{font:700 22px/1.25 var(--serif);margin:0 0 6px}
+.guide-card p{margin:0;color:var(--mute);font-size:15px}
+.guide-action{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.btn-soon{
+  display:inline-flex;align-items:center;gap:8px;
+  border:1px solid var(--line);border-radius:11px;padding:11px 18px;
+  font:600 14.5px var(--sans);background:var(--card2);color:var(--mute);
+  cursor:not-allowed;opacity:.88
+}
+
+footer{color:var(--mute);font-size:13px;margin-top:40px;border-top:1px solid var(--line);padding-top:16px}
+@media(max-width:520px){
+  .days-grid{grid-template-columns:1fr}
+  .guide-card{padding:18px}
+}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="bar-in">
+    <a class="brand" href="index.html">CEnT-S 20</a>
+    <nav aria-label="Sections">
+      <a href="#overview">Overview</a>
+      <a href="#lessons">Daily lessons</a>
+      <a href="#guide">Study guide PDF</a>
+    </nav>
+    <button class="tbtn" id="themeBtn" type="button" aria-label="Switch light or dark theme">Theme</button>
+  </div>
+  <div class="prog" aria-hidden="true"><i id="progBar"></i></div>
+</div>
+
+<header class="hero">
+  <div class="hero-in">
+    <p class="dnum"><small>Days</small>20</p>
+    <div>
+      <h1>20-Day CEnT-S Preparation Programme</h1>
+      <p>Structured daily modules built around the official CISIA CEnT-S syllabus. Each lesson pairs concise theory and worked examples with interactive labs, multi-level practice sets, and a timed simulation scored with real exam rules (+1, 0, &minus;0.25).</p>
+      <div class="chips">
+        <span class="chip c-m">Days 01&ndash;06 available</span>
+        <span class="chip c-r">Mathematics &middot; Reasoning &amp; Data</span>
+        <span class="chip c-c">Chemistry</span>
+        <span class="chip c-e">Reading comprehension</span>
+        <span class="chip c-n">65 questions &middot; 140 min target</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <section id="overview" aria-labelledby="overview-h">
+    <div class="sec-head">
+      <div>
+        <h2 id="overview-h">Programme overview</h2>
+        <p class="sub">Pick up where you left off. Your answers, checklists, and theme preference are saved locally in this browser.</p>
+      </div>
+    </div>
+    <div class="overview-grid">
+      <div class="stat-card">
+        <div class="stat-k">Published lessons</div>
+        <div class="stat-v">6 of 20 Days</div>
+        <div class="stat-s">Days 01&ndash;06 ready to study</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-k">Subjects covered so far</div>
+        <div class="stat-v">4 Core Areas</div>
+        <div class="stat-s">Maths, Logic &amp; Data, Chemistry, Reading</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-k">Exam simulation</div>
+        <div class="stat-v">+1 / 0 / &minus;0.25</div>
+        <div class="stat-s">Timed test included in every day</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-k">Your device progress</div>
+        <div class="stat-v" id="devProg">Ready</div>
+        <div class="stat-s" id="devSub">Open any day to start tracking</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="lessons" aria-labelledby="lessons-h">
+    <div class="sec-head">
+      <div>
+        <h2 id="lessons-h">Available daily lessons</h2>
+        <p class="sub">Select any day below to open its full lesson, interactive practice bank, and timed test.</p>
+      </div>
+    </div>
+
+    <div class="days-grid">
+
+      <!-- Day 01 -->
+      <a class="day-card" href="Day-01.html" data-key="cents_day01_v1">
+        <div>
+          <div class="day-top">
+            <span class="day-badge">DAY 01</span>
+            <span class="day-time">About 3 h 50 min</span>
+          </div>
+          <h3 class="day-title">Numbers, percentages and the language of logic</h3>
+          <div class="chips" style="margin-bottom:12px">
+            <span class="chip c-m">Maths &middot; Numbers</span>
+            <span class="chip c-r">Reasoning &middot; Logic</span>
+            <span class="chip c-e">Reading &middot; Method drill</span>
+          </div>
+          <ul class="day-topics">
+            <li><b>Numbers:</b> divisibility, remainders, GCD/LCM, powers, roots, percentage chains.</li>
+            <li><b>Logic:</b> connectives, quantifiers (&ldquo;all&rdquo;, &ldquo;some&rdquo;), negation, counterexamples, sets.</li>
+            <li><b>Reading:</b> main idea, inference, and author attitude (1 passage).</li>
+          </ul>
+        </div>
+        <div class="day-foot">
+          <span class="day-meta">23 practice q &middot; Timed: 8 q (16 min)</span>
+          <span class="day-go">Open Day 01 &rarr;</span>
+        </div>
+      </a>
+
+      <!-- Day 02 -->
+      <a class="day-card" href="Day-02.html" data-key="cents_day02_v1">
+        <div>
+          <div class="day-top">
+            <span class="day-badge">DAY 02</span>
+            <span class="day-time">About 4 h 10 min</span>
+          </div>
+          <h3 class="day-title">Algebra I and the logic of conditions</h3>
+          <div class="chips" style="margin-bottom:12px">
+            <span class="chip c-m">Maths &middot; Algebra I</span>
+            <span class="chip c-r">Reasoning &middot; Conditions &amp; puzzles</span>
+            <span class="chip c-e">Reading &middot; Inference</span>
+          </div>
+          <ul class="day-topics">
+            <li><b>Algebra I:</b> expressions, algebraic fractions, quadratics, discriminant, Vieta, radicals.</li>
+            <li><b>Conditions:</b> &ldquo;only if&rdquo;, &ldquo;unless&rdquo;, necessary/sufficient, truth-teller &amp; 3-set Venn puzzles.</li>
+            <li><b>Reading:</b> inference, vocabulary in context, strengthening &amp; weakening.</li>
+          </ul>
+        </div>
+        <div class="day-foot">
+          <span class="day-meta">36 practice q &middot; Timed: 10 q (20 min)</span>
+          <span class="day-go">Open Day 02 &rarr;</span>
+        </div>
+      </a>
+
+      <!-- Day 03 -->
+      <a class="day-card" href="Day-03.html" data-key="cents_day03_v1">
+        <div>
+          <div class="day-top">
+            <span class="day-badge">DAY 03</span>
+            <span class="day-time">About 4 h 20 min</span>
+          </div>
+          <h3 class="day-title">Algebra II: absolute values, inequalities, systems</h3>
+          <div class="chips" style="margin-bottom:12px">
+            <span class="chip c-m">Maths &middot; Algebra II</span>
+            <span class="chip c-r">Logic &middot; Spaced review</span>
+            <span class="chip c-e">Reading I &middot; 6 question types</span>
+          </div>
+          <ul class="day-topics">
+            <li><b>Algebra II:</b> absolute-value &amp; sign-chart inequalities, linear systems with parameters, remainder &amp; factor theorems.</li>
+            <li><b>Logic review:</b> spaced review of negation, &ldquo;unless&rdquo;, sets, truth-tellers, quantifiers.</li>
+            <li><b>Reading I:</b> structured lesson on six question types across 2 passages.</li>
+          </ul>
+        </div>
+        <div class="day-foot">
+          <span class="day-meta">38 practice q &middot; Timed: 12 q (24 min)</span>
+          <span class="day-go">Open Day 03 &rarr;</span>
+        </div>
+      </a>
+
+      <!-- Day 04 -->
+      <a class="day-card" href="Day-04.html" data-key="cents_day04_v1">
+        <div>
+          <div class="day-top">
+            <span class="day-badge">DAY 04</span>
+            <span class="day-time">About 4 h 40 min</span>
+          </div>
+          <h3 class="day-title">Functions, and reading data tables</h3>
+          <div class="chips" style="margin-bottom:12px">
+            <span class="chip c-m">Maths &middot; Functions</span>
+            <span class="chip c-r">Reasoning &middot; Data &amp; tables</span>
+            <span class="chip c-e">Reading &middot; Data claims</span>
+            <span class="chip c-a">6 Actual q</span>
+          </div>
+          <ul class="day-topics">
+            <li><b>Functions:</b> domain &amp; range, composition, inverses, graph shifts/stretches, parity, monotonicity.</li>
+            <li><b>Data &amp; tables:</b> percentage vs percentage points, weighted averages, rankings, rates, index numbers.</li>
+            <li><b>Reading:</b> evaluating claims made from data tables.</li>
+          </ul>
+        </div>
+        <div class="day-foot">
+          <span class="day-meta">60 practice q &middot; Timed: 14 q (28 min)</span>
+          <span class="day-go">Open Day 04 &rarr;</span>
+        </div>
+      </a>
+
+      <!-- Day 05 -->
+      <a class="day-card" href="Day-05.html" data-key="cents_day05_v1">
+        <div>
+          <div class="day-top">
+            <span class="day-badge">DAY 05</span>
+            <span class="day-time">About 5 h</span>
+          </div>
+          <h3 class="day-title">Exponentials and logarithms, then the atom and the periodic table</h3>
+          <div class="chips" style="margin-bottom:12px">
+            <span class="chip c-m">Maths &middot; Exp &amp; logs</span>
+            <span class="chip c-c">Chemistry 1 &middot; Atoms &amp; trends</span>
+            <span class="chip c-e">Reading &middot; Science</span>
+            <span class="chip c-a">12 Actual q</span>
+          </div>
+          <ul class="day-topics">
+            <li><b>Exp &amp; logs:</b> equal bases, substitution, log laws, change of base, domains, log inequalities.</li>
+            <li><b>Chemistry 1:</b> separation &amp; classical laws, isotopes/ions, electron configurations, quantum numbers, periodic trends.</li>
+            <li><b>Reading:</b> science passage (main idea, inference, attitude, sentence purpose).</li>
+          </ul>
+        </div>
+        <div class="day-foot">
+          <span class="day-meta">126 practice q &middot; Timed: 28 q (56 min)</span>
+          <span class="day-go">Open Day 05 &rarr;</span>
+        </div>
+      </a>
+
+      <!-- Day 06 -->
+      <a class="day-card" href="Day-06.html" data-key="cents_day06_v1">
+        <div>
+          <div class="day-top">
+            <span class="day-badge">DAY 06</span>
+            <span class="day-time">About 5 h 15 min</span>
+          </div>
+          <h3 class="day-title">Plane and solid geometry, then bonding and molecular shape</h3>
+          <div class="chips" style="margin-bottom:12px">
+            <span class="chip c-m">Maths &middot; Geometry I</span>
+            <span class="chip c-c">Chemistry 2 &middot; Bonding &amp; VSEPR</span>
+            <span class="chip c-e">Reading &middot; Engineering</span>
+            <span class="chip c-a">12 Actual q</span>
+          </div>
+          <ul class="day-topics">
+            <li><b>Geometry I:</b> polygons, Pythagoras, circles, similarity scaling (k, k&sup2;, k&sup3;), solids &amp; surface area/volume.</li>
+            <li><b>Chemistry 2:</b> Lewis structures, ionic/covalent/metallic bonds, VSEPR geometry, hybridisation, intermolecular forces.</li>
+            <li><b>Reading:</b> engineering text (inference, sentence function, strengthening &amp; weakening).</li>
+          </ul>
+        </div>
+        <div class="day-foot">
+          <span class="day-meta">Multi-level practice &middot; Timed: 30 q (60 min)</span>
+          <span class="day-go">Open Day 06 &rarr;</span>
+        </div>
+      </a>
+
+    </div>
+
+    <div class="roadmap-note">
+      <span><strong>Days 07&ndash;20:</strong> Additional daily lessons will be added here progressively as the 20-day programme expands.</span>
+      <span class="chip c-n">6 lessons live now</span>
+    </div>
+  </section>
+
+  <!-- Reserved section for the future Complete CEnT-S Preparation Guide PDF -->
+  <section id="guide" aria-labelledby="guide-h">
+    <div class="sec-head">
+      <div>
+        <h2 id="guide-h">Reference textbook</h2>
+        <p class="sub">Companion PDF resource for offline reading and full-syllabus revision.</p>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="guide-copy">
+        <span class="guide-badge">Coming Soon</span>
+        <h3>Complete CEnT-S Preparation Guide &mdash; Coming Soon</h3>
+        <p>A comprehensive PDF textbook covering the complete CEnT-S syllabus is currently being prepared and will be linked directly here once added to this repository.</p>
+      </div>
+      <div class="guide-action">
+        <!-- Reserved button for the future CEnT-S PDF textbook -->
+        <button class="btn-soon" type="button" disabled aria-disabled="true">Complete CEnT-S Preparation Guide &mdash; Coming Soon</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Independent study material, not issued or endorsed by CISIA. Exam structure and syllabus follow the CISIA CEnT-S page: 65 questions, 140 minutes, six sections.
+  </footer>
+
+</main>
+
+<script>
+(function(){
+  'use strict';
+  var tb = document.getElementById('themeBtn');
+  function curTheme(){
+    var t = document.documentElement.getAttribute('data-theme');
+    if(t) return t;
+    return window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  function paintBtn(){
+    tb.textContent = curTheme() === 'dark' ? 'Light mode' : 'Dark mode';
+  }
+  tb.addEventListener('click', function(){
+    var n = curTheme() === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', n);
+    try{ localStorage.setItem('cents_theme', n); }catch(e){}
+    paintBtn();
+  });
+  paintBtn();
+
+  /* Read-only local progress summary across existing lesson keys */
+  var cards = document.querySelectorAll('.day-card[data-key]');
+  var activeDays = 0, totalAns = 0;
+  for(var i = 0; i < cards.length; i++){
+    var k = cards[i].getAttribute('data-key');
+    try{
+      var raw = localStorage.getItem(k);
+      if(!raw) continue;
+      var data = JSON.parse(raw);
+      if(!data || typeof data !== 'object') continue;
+      var ansCount = data.ans ? Object.keys(data.ans).length : 0;
+      var chkCount = data.chk ? Object.keys(data.chk).filter(function(x){ return data.chk[x]; }).length : 0;
+      if(ansCount > 0 || chkCount > 0){
+        activeDays++;
+        totalAns += ansCount;
+        var meta = cards[i].querySelector('.day-meta');
+        if(meta){
+          var pill = document.createElement('span');
+          pill.className = 'prog-pill';
+          pill.textContent = ansCount + ' answered';
+          meta.appendChild(pill);
+        }
+      }
+    }catch(e){}
+  }
+  if(activeDays > 0){
+    document.getElementById('devProg').textContent = activeDays + ' / 6 Started';
+    document.getElementById('devSub').textContent = totalAns + ' practice answers saved locally';
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>CEnT-S Day 06 · Geometry and bonding</title>
+<script>
+/* apply saved theme before paint (no flash) */
+(function(){try{var t=localStorage.getItem('cents_theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();
+</script>
+<style>
+:root{
+  --bg:#eef1f7; --grid:rgba(31,58,122,.07); --card:#ffffff; --card2:#f6f8fc; --ink:#13203d; --mute:#58637d;
+  --line:#d5dbea; --maths:#2556c4; --maths-soft:#e4ecff; --reason:#7a3db0; --reason-soft:#f0e6fb;
+  --read:#0b7a6e; --read-soft:#dcf5f1; --ok:#177a45; --ok-soft:#dcf4e6; --bad:#b3302f; --bad-soft:#fbe3e2;
+  --warn:#8a5a00; --warn-soft:#fff1cf; --shadow:0 1px 2px rgba(19,32,61,.06),0 6px 18px rgba(19,32,61,.05);
+  --serif:'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif;
+  --sans:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0c1220; --grid:rgba(140,170,255,.07); --card:#151e33; --card2:#1a2540; --ink:#e8edf8; --mute:#9aa7c4;
+    --line:#2a3757; --maths:#8aaeff; --maths-soft:#1c2c55; --reason:#c9a2ff; --reason-soft:#2c1f45;
+    --read:#4fd6c4; --read-soft:#10332f; --ok:#5fd68f; --ok-soft:#133622; --bad:#ff8a86; --bad-soft:#40201f;
+    --warn:#ffd27a; --warn-soft:#3a2d0e; --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.25);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0c1220; --grid:rgba(140,170,255,.07); --card:#151e33; --card2:#1a2540; --ink:#e8edf8; --mute:#9aa7c4;
+  --line:#2a3757; --maths:#8aaeff; --maths-soft:#1c2c55; --reason:#c9a2ff; --reason-soft:#2c1f45;
+  --read:#4fd6c4; --read-soft:#10332f; --ok:#5fd68f; --ok-soft:#133622; --bad:#ff8a86; --bad-soft:#40201f;
+  --warn:#ffd27a; --warn-soft:#3a2d0e; --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--sans);-webkit-text-size-adjust:100%}
+a{color:var(--maths)}
+:focus-visible{outline:3px solid var(--maths);outline-offset:2px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+
+/* top bar */
+.bar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar-in{max-width:1000px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:10px}
+.bar-in nav{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none}
+.bar-in nav::-webkit-scrollbar{display:none}
+.bar-in nav a{white-space:nowrap;text-decoration:none;color:var(--mute);font-size:14px;padding:6px 10px;border-radius:8px}
+.bar-in nav a:hover{background:var(--card2);color:var(--ink)}
+.home{display:inline-flex;align-items:center;gap:5px;font:600 13px var(--sans);text-decoration:none;color:var(--ink);background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;white-space:nowrap;flex:none;transition:border-color .15s,background .15s,color .15s}
+.home:hover{border-color:var(--maths);background:var(--maths-soft);color:var(--maths)}
+.tbtn{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:999px;padding:6px 12px;font:600 13px var(--sans);cursor:pointer;white-space:nowrap;flex:none}
+.prog{height:4px;background:var(--line)}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--maths),var(--reason),var(--read));transition:width .4s}
+
+/* hero */
+.hero{background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;border-bottom:1px solid var(--line)}
+.hero-in{max-width:1000px;margin:0 auto;padding:44px 16px 34px;display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:end}
+.dnum{font:800 clamp(88px,18vw,168px)/0.8 var(--serif);color:var(--maths);letter-spacing:-4px;margin:0}
+.dnum small{display:block;font:600 15px var(--sans);letter-spacing:0;color:var(--mute);margin-bottom:10px}
+.hero h1{font:700 clamp(26px,4.4vw,40px)/1.15 var(--serif);margin:0 0 10px}
+.hero p{margin:0 0 14px;color:var(--mute);max-width:60ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:13px;font-weight:600;padding:4px 11px;border-radius:999px;border:1px solid transparent}
+.c-m{background:var(--maths-soft);color:var(--maths)} .c-r{background:var(--reason-soft);color:var(--reason)} .c-e{background:var(--read-soft);color:var(--read)} .c-n{background:var(--card2);color:var(--mute);border-color:var(--line)}
+@media(max-width:640px){.hero-in{grid-template-columns:1fr;gap:12px}}
+
+main{max-width:1000px;margin:0 auto;padding:22px 16px 80px}
+section{margin:36px 0}
+h2{font:700 clamp(22px,3.4vw,30px)/1.2 var(--serif);margin:0 0 6px}
+h3{font:700 19px/1.3 var(--serif);margin:26px 0 8px}
+h4{font:700 15px var(--sans);margin:16px 0 6px}
+.sub{color:var(--mute);margin:0 0 16px}
+.sec-m h2{color:var(--maths)} .sec-r h2{color:var(--reason)} .sec-e h2{color:var(--read)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow);margin:14px 0}
+.card.flat{box-shadow:none;background:var(--card2)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px}
+.note,.trap,.tip{border-left:5px solid;border-radius:10px;padding:12px 16px;margin:14px 0}
+.note{background:var(--maths-soft);border-color:var(--maths)}
+.trap{background:var(--bad-soft);border-color:var(--bad)}
+.tip{background:var(--ok-soft);border-color:var(--ok)}
+.note b:first-child,.trap b:first-child,.tip b:first-child{display:block;margin-bottom:2px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--card2);font-weight:700}
+tr:last-child td{border-bottom:0}
+code,.m{font-family:var(--mono);font-size:.93em;background:var(--card2);padding:1px 6px;border-radius:5px;border:1px solid var(--line)}
+.eq{font:italic 1.1em var(--serif);text-align:center;margin:10px 0;padding:10px;background:var(--card2);border-radius:10px}
+ul,ol{padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+
+/* worked examples */
+.ex{border:1px solid var(--line);border-radius:14px;background:var(--card);margin:14px 0;overflow:hidden}
+.ex>.exh{padding:12px 18px;background:var(--card2);font-weight:700;border-bottom:1px solid var(--line)}
+.ex>.exb{padding:14px 18px}
+.step{display:grid;grid-template-columns:28px 1fr;gap:10px;margin:8px 0}
+.step i{font-style:normal;font-weight:700;width:24px;height:24px;border-radius:50%;background:var(--maths);color:var(--card);display:grid;place-items:center;font-size:13px}
+.sec-r .step i{background:var(--reason)}
+
+/* tools */
+.tool{display:grid;gap:10px}
+.tool label{font-weight:600;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input[type=text],input[type=number]{font:16px var(--mono);padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);min-width:0;flex:1 1 160px}
+.btn{border:0;border-radius:9px;padding:9px 16px;font:600 15px var(--sans);cursor:pointer;background:var(--maths);color:var(--card)}
+.btn.sec{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
+.btn.r{background:var(--reason)} .btn.e{background:var(--read)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.out{margin-top:6px;font-size:15px}
+.out table{margin-top:6px}
+.yes{color:var(--ok);font-weight:700}.no{color:var(--bad);font-weight:700}
+svg text{fill:currentColor;font-family:var(--sans)}
+.svgbox{display:grid;place-items:center;padding:6px}
+
+/* questions */
+.qh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+.stat{font-size:14px;color:var(--mute)}
+.lvl{display:flex;align-items:center;gap:10px;margin:22px 0 6px;font:700 17px var(--serif)}
+.lvl span{font:600 12px var(--sans);padding:3px 10px;border-radius:999px;background:var(--card2);color:var(--mute);border:1px solid var(--line)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:12px 0;box-shadow:var(--shadow)}
+.q .qt{display:flex;gap:10px;align-items:flex-start;font-size:16.5px}
+.q .qid{flex:none;font:700 13px var(--mono);padding:3px 8px;border-radius:7px;background:var(--maths-soft);color:var(--maths);margin-top:2px}
+.sec-r .q .qid{background:var(--reason-soft);color:var(--reason)} .sec-e .q .qid{background:var(--read-soft);color:var(--read)}
+.opts{display:grid;gap:8px;margin:12px 0 0}
+.opt{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:center;text-align:left;width:100%;font:15.5px var(--sans);color:var(--ink);background:var(--card2);border:1.5px solid var(--line);border-radius:11px;padding:9px 12px;cursor:pointer;transition:border-color .15s,background .15s}
+.opt:hover:not(:disabled){border-color:var(--maths)}
+.opt b{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 13px var(--sans);background:var(--card);border:1.5px solid var(--line)}
+.opt.sel{border-color:var(--maths);background:var(--maths-soft)} .opt.sel b{background:var(--maths);color:var(--card);border-color:var(--maths)}
+.opt.ok{border-color:var(--ok);background:var(--ok-soft)} .opt.ok b{background:var(--ok);color:var(--card);border-color:var(--ok)}
+.opt.bad{border-color:var(--bad);background:var(--bad-soft)} .opt.bad b{background:var(--bad);color:var(--card);border-color:var(--bad)}
+.opt:disabled{cursor:default}
+.fb{display:none;margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--card2);border:1px solid var(--line);font-size:15px}
+.fb.show{display:block}
+.fb .v{font-weight:700;margin-bottom:4px}
+.fb .v.ok{color:var(--ok)} .fb .v.bad{color:var(--bad)}
+.passage{background:var(--read-soft);border:1px solid var(--line);border-radius:14px;padding:18px 20px;font:17px/1.75 var(--serif);margin:12px 0}
+
+/* timed */
+.timer{font:700 28px var(--mono);padding:6px 14px;border-radius:12px;background:var(--card2);border:1px solid var(--line)}
+.timer.low{color:var(--bad);border-color:var(--bad)}
+.result{display:none;background:var(--card);border:2px solid var(--maths);border-radius:14px;padding:18px 20px;margin:14px 0}
+.result.show{display:block}
+.big{font:800 44px/1 var(--serif);color:var(--maths)}
+
+/* checklist & mistakes */
+.chk{display:grid;gap:8px}
+.chk label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.chk input{width:20px;height:20px;margin-top:2px;accent-color:var(--maths)}
+.mist{list-style:none;padding:0}
+.mist li{padding:10px 12px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--bad);border-radius:10px;margin:8px 0;font-size:15px}
+.pager{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;margin-top:40px}
+.pager a{display:block;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);text-decoration:none;color:var(--ink);font-weight:600}
+.pager a small{display:block;color:var(--mute);font-weight:400}
+.pager a.dis{opacity:.45;pointer-events:none}
+.pager a:nth-child(3){text-align:right}
+.pager a.mid{text-align:center;align-self:stretch;display:grid;place-items:center}
+@media(max-width:640px){.pager{grid-template-columns:1fr}.pager a:nth-child(3){text-align:left}}
+footer{color:var(--mute);font-size:13px;margin-top:30px;border-top:1px solid var(--line);padding-top:14px}
+
+/* day 2 additions */
+.ladder{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.rung{border-radius:12px;padding:10px 12px;border:1.5px solid var(--line);background:var(--card2)}
+.rung b{display:block;font-family:var(--serif);font-size:16px}
+.rung span{font-size:13.5px;color:var(--mute)}
+.rung.l1{border-left:6px solid var(--read)} .rung.l2{border-left:6px solid var(--maths)} .rung.l3{border-left:6px solid var(--reason)} .rung.l4{border-left:6px solid var(--bad);background:var(--bad-soft)}
+select{font:15.5px var(--sans);padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);width:100%;min-width:0;max-width:100%}
+input[type=range]{width:100%;accent-color:var(--maths)}
+
+/* day 4 additions: side checklist, actual questions, tables */
+.wrap{max-width:1320px;margin:0 auto;padding:0 16px;display:grid;grid-template-columns:minmax(0,1fr) 272px;gap:28px;align-items:start}
+.wrap main{max-width:none;margin:0;padding:22px 0 80px}
+.side{position:sticky;top:62px;align-self:start;padding-top:22px}
+.side-in{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;box-shadow:var(--shadow);max-height:calc(100vh - 84px);overflow:auto}
+.side-h{display:flex;justify-content:space-between;align-items:center;font:700 17px var(--serif)}
+.side-x{display:none}
+.side-prog{height:6px;background:var(--line);border-radius:6px;margin:10px 0 6px;overflow:hidden}
+.side-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--maths),var(--reason),var(--read));transition:width .4s}
+.side-list{list-style:none;margin:8px 0 0;padding:0}
+.side-list li{display:flex;align-items:center;gap:8px;padding:6px 6px;border-radius:8px;font-size:14px}
+.side-list li.now{background:var(--maths-soft)}
+.side-list a{color:var(--ink);text-decoration:none;flex:1}
+.side-list a:hover{text-decoration:underline}
+.side-list small{color:var(--mute);font-size:12px;white-space:nowrap}
+.sk input{width:18px;height:18px;accent-color:var(--ok);margin:0;cursor:pointer}
+.side-fab{display:none}
+@media(max-width:1099px){
+  .wrap{display:block}
+  .side{position:fixed;top:0;right:0;bottom:0;width:min(330px,88vw);z-index:40;padding:0;transform:translateX(105%);transition:transform .25s}
+  .side.open{transform:none;box-shadow:-10px 0 40px rgba(0,0,0,.35)}
+  .side-in{height:100%;max-height:none;border-radius:0;overflow:auto}
+  .side-x{display:inline-block;border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:8px;padding:4px 10px;font:600 13px var(--sans);cursor:pointer}
+  .side-fab{display:block;position:fixed;right:14px;bottom:14px;z-index:30;border:0;border-radius:999px;padding:11px 16px;background:var(--maths);color:var(--card);font:700 14px var(--sans);box-shadow:var(--shadow);cursor:pointer}
+}
+.qtx{min-width:0;overflow-x:auto}
+.dt{width:auto;margin:8px 0;font-size:14px;border:1px solid var(--line)}
+.dt th,.dt td{padding:5px 11px;border:1px solid var(--line)}
+.abadge{display:inline-block;font:700 12px var(--sans);letter-spacing:.05em;background:#a9701a;color:#fff;padding:2px 9px;border-radius:999px;vertical-align:middle}
+.q.actual{border-color:#a9701a;border-left:6px solid #a9701a}
+.srcline{font-size:13px;color:var(--mute);margin-bottom:8px}
+.warn{background:var(--warn-soft);border-left:5px solid var(--warn);border-radius:10px;padding:12px 16px;margin:12px 0}
+.endbar{border:2px solid var(--maths)}
+.no{color:var(--bad);font-weight:700}
+
+/* day 5 additions */
+:root{--chem:#b4501a;--chem-soft:#fde8dc}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--chem:#ffa66b;--chem-soft:#3a2315}}
+:root[data-theme="dark"]{--chem:#ffa66b;--chem-soft:#3a2315}
+.c-c{background:var(--chem-soft);color:var(--chem)}
+.sec-c h2{color:var(--chem)}
+.sec-c .q .qid{background:var(--chem-soft);color:var(--chem)}
+.sec-c .step i{background:var(--chem)}
+.btn.c{background:var(--chem)}
+.drill{display:inline-block;font:600 11px var(--sans);padding:1px 8px;border-radius:999px;background:var(--card2);color:var(--mute);border:1px solid var(--line);margin-left:6px;vertical-align:middle}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="bar-in">
+    <a class="home" href="index.html" aria-label="Back to Home">&larr; Back to Home</a>
+    <nav aria-label="Sections">
+      <a href="#plan">Plan</a><a href="#mlesson">Geometry</a><a href="#mprac">Maths practice</a>
+      <a href="#clesson">Bonding</a><a href="#cprac">Chem practice</a><a href="#actual">Actual questions</a>
+      <a href="#read">Reading</a><a href="#timed">Timed test</a><a href="#rev">Revision</a>
+    </nav>
+    <button class="tbtn" id="themeBtn" type="button" aria-label="Switch light or dark theme">Theme</button>
+  </div>
+  <div class="prog" aria-hidden="true"><i id="progBar"></i></div>
+</div>
+
+<header class="hero">
+  <div class="hero-in">
+    <p class="dnum"><small>Day</small>06</p>
+    <div>
+      <h1>Plane and solid geometry, then bonding and molecular shape</h1>
+      <p>Geometry questions in the exam are short but full of traps: a figure you must read carefully, a ratio that scales by its square or cube, a shape you can reduce to a rectangle. Chemistry moves from the atom to the molecule: how atoms bond, what shape results, and why that shape sets the boiling point.</p>
+      <div class="chips">
+        <span class="chip c-m">Mathematics · Geometry I</span>
+        <span class="chip c-c">Chemistry 2 · Bonding, VSEPR, forces</span>
+        <span class="chip c-e">Reading · engineering text</span>
+        <span class="chip c-n">About 5 h 15 min</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+<main>
+
+<!-- ============ PLAN ============ -->
+<section id="plan">
+  <h2>Today’s plan and objectives</h2>
+  <p class="sub">Official CISIA headings covered today, from the CEnT-S syllabus page.</p>
+  <div class="grid2">
+    <div class="card">
+      <h4>By the end of today you can</h4>
+      <ul>
+        <li>use angle rules for lines, triangles and polygons, and count diagonals;</li>
+        <li>apply Pythagoras, the special triangles, and the area, altitude, inradius and circumradius formulas;</li>
+        <li>find areas and perimeters of composite and rectilinear shapes, sectors and segments;</li>
+        <li>scale lengths, areas and volumes under similarity (k, k², k³);</li>
+        <li>compute volumes and surface areas of prisms, cylinders, cones, spheres and pyramids;</li>
+        <li>predict molecular shape and polarity with VSEPR, name the hybridisation, and rank boiling points by intermolecular forces.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Syllabus coverage</h4>
+      <div class="tw"><table>
+        <tr><th>Section</th><th>Official topic covered</th></tr>
+        <tr><td>Mathematics</td><td>Geometry: plane and solid figures, perimeter, area, volume, similarity, circles, Pythagorean theorem, inscribed and circumscribed figures</td></tr>
+        <tr><td>Chemistry</td><td>Microscopic properties: Lewis structures, bond types and electronegativity, molecular forces, VSEPR and hybridisation, properties of ionic, covalent and metallic substances</td></tr>
+        <tr><td>Reading</td><td>Main idea, inference, function of a sentence, strengthening and weakening</td></tr>
+      </table></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h4>Difficulty ladder and workload</h4>
+    <div class="ladder">
+      <div class="rung l1"><b>Level 1</b><span>Warm-up. One rule, one step.</span></div>
+      <div class="rung l2"><b>Level 2</b><span>Core. Matches real-exam difficulty.</span></div>
+      <div class="rung l3"><b>Level 3</b><span>Exam-hard. Two ideas combined.</span></div>
+      <div class="rung l4"><b>Level 4 · peak</b><span>Harder than the real exam on purpose.</span></div>
+    </div>
+    <div class="tw" style="margin-top:12px"><table>
+      <tr><th>Day</th><th>Practice questions</th><th>Hard (Level 3 and 4)</th><th>Timed test</th><th>Actual</th></tr>
+      <tr><td>Day 04</td><td>60</td><td>35</td><td>14 q</td><td>6</td></tr>
+      <tr><td>Day 05</td><td>126</td><td>64</td><td>28 q</td><td>12</td></tr>
+      <tr><td><b>Day 06 (today)</b></td><td><b id="planTot">…</b></td><td><b id="planHard">…</b></td><td><b>30 q · 60 min</b></td><td><b>12</b></td></tr>
+    </table></div>
+    <p class="stat">Counts for today are computed from the page itself. They rise again over Day 5 in every column.</p>
+  </div>
+
+  <div class="card flat">
+    <h4>Time plan (about 5 h 15 min, split over two sittings)</h4>
+    <div class="tw"><table>
+      <tr><th>Block</th><th>Minutes</th><th>What to do</th></tr>
+      <tr><td>Geometry lesson, labs, examples</td><td>55</td><td>Redraw each figure yourself</td></tr>
+      <tr><td>Maths practice</td><td>75</td><td>Sketch every question before computing</td></tr>
+      <tr><td>Bonding lesson, VSEPR lab, examples</td><td>45</td><td>Learn the shape table by heart</td></tr>
+      <tr><td>Chemistry practice</td><td>55</td><td>90 seconds per question</td></tr>
+      <tr><td>Actual exam questions (12)</td><td>25</td><td>Two minutes each</td></tr>
+      <tr><td>Reading drill (6)</td><td>15</td><td>One passage</td></tr>
+      <tr><td>Timed test (30 questions)</td><td>60</td><td>Real scoring: +1, 0, −0.25</td></tr>
+      <tr><td>Error review</td><td>20</td><td>Re-do every wrong answer from scratch</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<!-- ============ MATHS LESSON ============ -->
+<section id="mlesson" class="sec-m">
+  <h2>Mathematics lesson: Geometry I</h2>
+  <p class="sub">Always draw the figure first, even when one is given.</p>
+
+  <h3>1. Angles, triangles and polygons</h3>
+  <div class="card">
+    <ul>
+      <li><b>Lines:</b> vertical angles are equal; supplementary angles sum to 180°. With parallel lines, alternate and corresponding angles are equal, and co-interior angles sum to 180°.</li>
+      <li><b>Triangle:</b> angles sum to 180°; an exterior angle equals the sum of the two remote interior angles; the triangle inequality: each side is shorter than the sum of the other two.</li>
+      <li><b>Polygon with n sides:</b> interior angles sum to (n − 2) · 180°; regular polygon: each angle = (n − 2) · 180°/n; exterior angles always sum to 360°; diagonals = n(n − 3)/2.</li>
+    </ul>
+    <div class="trap"><b>Trap</b>Diagonals are not n(n − 1)/2 (that counts every pair of vertices, including the sides).</div>
+  </div>
+
+  <h3>2. Triangle toolkit</h3>
+  <div class="tw"><table>
+    <tr><th>Item</th><th>Formula or fact</th></tr>
+    <tr><td>Pythagoras</td><td>a² + b² = c². Triples: 3-4-5, 5-12-13, 8-15-17, 7-24-25 and their multiples.</td></tr>
+    <tr><td>Special triangles</td><td>45-45-90: 1 : 1 : √2. 30-60-90: 1 : √3 : 2.</td></tr>
+    <tr><td>Area</td><td>½bh = ½ab sin C; Heron: √[s(s − a)(s − b)(s − c)] with s the semi-perimeter.</td></tr>
+    <tr><td>Equilateral, side a</td><td>height a√3/2, area (√3/4)a²</td></tr>
+    <tr><td>Altitude to the hypotenuse</td><td>h = ab/c; also AB² = AD · AC where D is the foot of the altitude</td></tr>
+    <tr><td>Inscribed circle</td><td>r = Area / s. For a right triangle r = (a + b − c)/2.</td></tr>
+    <tr><td>Circumscribed circle</td><td>R = abc/(4 · Area). For a right triangle R = c/2.</td></tr>
+    <tr><td>Similarity</td><td>AA, or all three side ratios equal. Corresponding sides are proportional.</td></tr>
+  </table></div>
+
+  <h3>3. Quadrilaterals and composite shapes</h3>
+  <div class="card">
+    <ul>
+      <li>Rectangle ab; square s² (diagonal s√2); parallelogram base × height; rhombus d₁d₂/2; trapezoid (a + b)h/2.</li>
+      <li><b>Rectilinear shapes</b> (all sides horizontal or vertical): the perimeter equals the perimeter of the bounding rectangle, however many corners are cut out. An L-shape in a 3 × 2 box has perimeter 10.</li>
+      <li>For composite areas, add or subtract simple pieces. Name each piece first.</li>
+    </ul>
+  </div>
+
+  <h3>4. The circle</h3>
+  <div class="card">
+    <ul>
+      <li>Circumference 2πr; area πr². <b>Arc</b> = (θ/360) · 2πr; <b>sector</b> = (θ/360) · πr². <b>Segment</b> = sector − triangle = (r²/2)(θ − sin θ) with θ in radians.</li>
+      <li>An <b>inscribed angle</b> is half the central angle on the same arc; an angle in a semicircle is 90°.</li>
+      <li>A tangent is perpendicular to the radius at the point of contact; two tangents from one external point are equal in length.</li>
+      <li><b>Intersecting chords:</b> AP · PB = CP · PD. Tangent length from a point at distance d: √(d² − r²).</li>
+      <li>Two circles with centres d apart: common external tangent √(d² − (r₁ − r₂)²); internal tangent √(d² − (r₁ + r₂)²).</li>
+    </ul>
+    <div class="trap"><b>Trap</b>A disc cut by a line: if the line does not pass through the centre, the part on the side that excludes the centre is less than half the disc. Use this to bound areas without computing.</div>
+  </div>
+
+  <h3>5. Similarity and scale</h3>
+  <div class="card">
+    <p>If lengths scale by k, then <b>areas scale by k²</b> and <b>volumes by k³</b>. A radius increase of 50% (k = 3/2) multiplies the volume by 27/8 and the surface by 9/4. Going the other way, areas in ratio 9 : 25 mean lengths in ratio 3 : 5.</p>
+  </div>
+
+  <h3>6. Solids</h3>
+  <div class="tw"><table>
+    <tr><th>Solid</th><th>Volume</th><th>Surface area</th></tr>
+    <tr><td>Box a × b × c</td><td>abc</td><td>2(ab + bc + ca)</td></tr>
+    <tr><td>Cylinder</td><td>πr²h</td><td>2πr² + 2πrh</td></tr>
+    <tr><td>Cone (slant ℓ = √(r² + h²))</td><td>⅓πr²h</td><td>πr² + πrℓ</td></tr>
+    <tr><td>Sphere</td><td>(4/3)πr³</td><td>4πr²</td></tr>
+    <tr><td>Pyramid / prism</td><td>⅓ · base · h / base · h</td><td>sum of faces</td></tr>
+  </table></div>
+  <div class="card">
+    <ul>
+      <li>Cube side a: face diagonal a√2; space diagonal a√3. Inscribed sphere radius a/2.</li>
+      <li><b>Unrolling a cone:</b> the lateral surface is a sector of radius ℓ whose arc length is 2πr, so its angle is 360° · r/ℓ.</li>
+      <li>Units: 1 L = 1 000 cm³; 1 m³ = 1 000 L.</li>
+    </ul>
+  </div>
+
+  <h3>Two labs</h3>
+  <div class="grid2">
+    <div class="card tool">
+      <h4>Lab 1: sector and segment</h4>
+      <label for="scR">radius r = <span id="scRv">5</span></label><input id="scR" type="range" min="1" max="10" step="1" value="5">
+      <label for="scT">angle θ = <span id="scTv">90</span>°</label><input id="scT" type="range" min="10" max="350" step="5" value="90">
+      <div class="svgbox"><svg id="scSvg" viewBox="0 0 280 280" width="100%" style="max-width:300px" role="img" aria-label="Sector of a circle"></svg></div>
+      <div class="out" id="scOut"></div>
+    </div>
+    <div class="card tool">
+      <h4>Lab 2: scaling under similarity</h4>
+      <label for="kS">scale factor k = <span id="kSv">2</span></label><input id="kS" type="range" min="0.5" max="4" step="0.5" value="2">
+      <div class="out" id="kOut"></div>
+      <p class="stat">The unit cube has side 1, face area 1, volume 1. Move the slider and watch which quantity grows fastest.</p>
+    </div>
+  </div>
+
+  <h3 id="mex">Worked examples</h3>
+  <div class="ex"><div class="exh">Example 1 · A rectilinear shape</div><div class="exb">
+    <p>A 10 × 6 rectangle has a 4 × 3 rectangle removed from one corner. What is the perimeter?</p>
+    <div class="step"><i>1</i><div>The removed corner replaces a length of 4 along one side with 4 along a new edge, and likewise for the other side.</div></div>
+    <div class="step"><i>2</i><div>So the perimeter equals the bounding rectangle’s: 2(10 + 6) = <b>32</b>.</div></div>
+  </div></div>
+  <div class="ex"><div class="exh">Example 2 · The altitude and the similar triangles</div><div class="exb">
+    <p>Right angle at B, AB = 5, BC = 12. D is the foot of the perpendicular from B to AC. Find AD.</p>
+    <div class="step"><i>1</i><div>AC = 13. Triangles ABD and ACB share angle A and both have a right angle, so they are similar.</div></div>
+    <div class="step"><i>2</i><div>AD/AB = AB/AC, so AD = 25/13. Also BD = AB · BC/AC = 60/13.</div></div>
+  </div></div>
+  <div class="ex"><div class="exh">Example 3 · Bound an area without computing</div><div class="exb">
+    <p>Area S of the points with (x − 1)² + (y + 4)² ≤ 4 and y ≥ x − 4.</p>
+    <div class="step"><i>1</i><div>The first condition is a disc, radius 2, centre (1, −4).</div></div>
+    <div class="step"><i>2</i><div>At x = 1 the line is at y = −3, above the centre. The region y ≥ x − 4 lies above the line, so it excludes the centre.</div></div>
+    <div class="step"><i>3</i><div>A line cutting off the centre leaves less than half of the disc: 0 &lt; S &lt; 2π.</div></div>
+  </div></div>
+  <div class="ex"><div class="exh">Example 4 · Rolling a sector into a cone</div><div class="exb">
+    <p>A sector of angle 120° and radius 6 is rolled into a cone. Find the base radius and the cone’s height.</p>
+    <div class="step"><i>1</i><div>Arc = (120/360) · 2π · 6 = 4π = base circumference, so r = 2.</div></div>
+    <div class="step"><i>2</i><div>Slant ℓ = 6, so h = √(36 − 4) = √32 = 4√2.</div></div>
+  </div></div>
+  <div class="ex"><div class="exh">Example 5 · Similar solids</div><div class="exb">
+    <p>Two similar solids have volumes 8 and 27. Ratio of their surface areas?</p>
+    <div class="step"><i>1</i><div>Linear ratio = ∛8 : ∛27 = 2 : 3.</div></div>
+    <div class="step"><i>2</i><div>Surface areas scale with the square: <b>4 : 9</b>.</div></div>
+  </div></div>
+</section>
+
+<!-- ============ MATHS PRACTICE ============ -->
+<section id="mprac" class="sec-m">
+  <h2>Mathematics practice: geometry</h2>
+  <p class="sub">Sketch first, then tap your answer. Questions marked “drill” are generated with fresh numbers and computed answers.</p>
+  <div class="qh"><span class="stat" id="mStat"></span><button class="btn sec" id="mReset" type="button">Reset this set</button></div>
+  <div id="mBox"></div>
+</section>
+
+<!-- ============ CHEMISTRY LESSON ============ -->
+<section id="clesson" class="sec-c">
+  <h2>Chemistry lesson 2: bonding and molecular geometry</h2>
+  <p class="sub">The shape of a molecule decides its polarity, and its polarity and size decide its boiling point.</p>
+
+  <h3>1. Three kinds of strong bond</h3>
+  <div class="tw"><table>
+    <tr><th>Type</th><th>Between</th><th>Model</th><th>Properties</th></tr>
+    <tr><td>Ionic</td><td>metal + non-metal</td><td>electron transfer; ions in a lattice</td><td>high melting point, brittle, conducts only when molten or dissolved</td></tr>
+    <tr><td>Covalent</td><td>non-metal + non-metal</td><td>shared electron pairs</td><td>molecules: low melting point, poor conductors. Giant covalent (diamond): very hard</td></tr>
+    <tr><td>Metallic</td><td>metal atoms</td><td>cations in a sea of delocalised electrons</td><td>conducts as a solid, malleable, ductile</td></tr>
+  </table></div>
+  <div class="card">
+    <ul>
+      <li><b>Polarity of a bond:</b> the greater the electronegativity difference, the more polar the bond (C–H 0.35; N–H 0.84; O–H 1.24; F–H 1.78). Bonding is a continuum between pure covalent and ionic.</li>
+      <li><b>Lewis structures:</b> total valence electrons = sum for all atoms, adjusted for charge (SO₄²⁻: 6 + 4 × 6 + 2 = 32). Aim for octets; H gets 2; B and Be can have fewer.</li>
+      <li><b>Multiple bonds:</b> a triple bond is shorter and stronger than a double, which is shorter and stronger than a single. A single bond is 1 σ; a double 1 σ + 1 π; a triple 1 σ + 2 π.</li>
+    </ul>
+  </div>
+
+  <h3>2. VSEPR: shape from electron domains</h3>
+  <p>Count the <b>domains</b> around the central atom: bonding pairs (a double or triple bond counts as one) plus lone pairs. Domains repel and spread as far apart as possible; the molecular shape names only the atoms.</p>
+  <div class="tw"><table>
+    <tr><th>Domains</th><th>Lone pairs</th><th>Shape</th><th>Angle</th><th>Hybridisation</th><th>Example</th></tr>
+    <tr><td>2</td><td>0</td><td>linear</td><td>180°</td><td>sp</td><td>CO₂, BeCl₂, HCN</td></tr>
+    <tr><td>3</td><td>0</td><td>trigonal planar</td><td>120°</td><td>sp²</td><td>BF₃, SO₃, CO₃²⁻</td></tr>
+    <tr><td>3</td><td>1</td><td>bent</td><td>just under 120°</td><td>sp²</td><td>SO₂</td></tr>
+    <tr><td>4</td><td>0</td><td>tetrahedral</td><td>109.5°</td><td>sp³</td><td>CH₄, CCl₄, NH₄⁺, SO₄²⁻</td></tr>
+    <tr><td>4</td><td>1</td><td>trigonal pyramidal</td><td>about 107°</td><td>sp³</td><td>NH₃, PCl₃, ClO₃⁻, H₃O⁺</td></tr>
+    <tr><td>4</td><td>2</td><td>bent</td><td>about 104.5°</td><td>sp³</td><td>H₂O, H₂S</td></tr>
+  </table></div>
+  <div class="trap"><b>Trap</b>Lone pairs repel more than bonding pairs, so they squeeze the angle: 109.5° → 107° → 104.5°. Do not count lone pairs in the <i>name</i> of the shape (NH₃ is trigonal pyramidal, not tetrahedral).</div>
+
+  <h3>3. Polar molecules</h3>
+  <div class="card">
+    <p>A molecule is polar only if its bond dipoles do not cancel. <b>Nonpolar</b>: symmetric with identical outer atoms and no lone pair on the centre (CO₂, BF₃, CH₄, CCl₄, SO₃). <b>Polar</b>: lone pair on the centre (H₂O, NH₃, SO₂) or different outer atoms (HCl, CHCl₃, HCN).</p>
+  </div>
+
+  <h3>4. Intermolecular forces and boiling point</h3>
+  <div class="tw"><table>
+    <tr><th>Force</th><th>Between</th><th>Strength</th></tr>
+    <tr><td>London dispersion</td><td>all molecules; grows with size and surface contact</td><td>weak to moderate</td></tr>
+    <tr><td>Dipole–dipole</td><td>polar molecules</td><td>moderate</td></tr>
+    <tr><td>Hydrogen bond</td><td>H on N, O or F and a lone pair on N, O or F of a neighbour</td><td>strongest of the three</td></tr>
+  </table></div>
+  <div class="card">
+    <ul>
+      <li><b>Ranking rule:</b> hydrogen bonding &gt; dipole–dipole &gt; London, for molecules of similar size. For nonpolar molecules (alkanes, noble gases) the boiling point rises with size.</li>
+      <li>Water’s unusually high boiling point and ice’s lower density both come from hydrogen bonds; HF, NH₃ and alcohols show the same effect.</li>
+      <li>Example: butane −1 °C &lt; propanal 48 °C &lt; 1-propanol 97 °C.</li>
+      <li>Ionic and metallic substances melt far higher than molecular ones because every unit is bonded to many neighbours.</li>
+    </ul>
+  </div>
+
+  <h3>Lab: molecule explorer</h3>
+  <div class="card tool">
+    <div class="row"><select id="spSel" aria-label="Choose a molecule or ion"></select></div>
+    <div class="out" id="spOut"></div>
+  </div>
+
+  <h3 id="cex">Worked examples</h3>
+  <div class="ex"><div class="exh">Example 1 · Shape of the chlorate ion</div><div class="exb">
+    <p>Predict the shape of ClO₃⁻.</p>
+    <div class="step"><i>1</i><div>Valence electrons: 7 + 3 × 6 + 1 = 26.</div></div>
+    <div class="step"><i>2</i><div>Chlorine is bonded to three oxygens and keeps one lone pair: 4 domains, 3 bonding + 1 lone.</div></div>
+    <div class="step"><i>3</i><div>Shape: <b>trigonal pyramidal</b>, like NH₃.</div></div>
+  </div></div>
+  <div class="ex"><div class="exh">Example 2 · Polar or not?</div><div class="exb">
+    <p>Why is CCl₄ nonpolar but CHCl₃ polar?</p>
+    <div class="step"><i>1</i><div>CCl₄ is a perfect tetrahedron with four identical C–Cl dipoles: they cancel.</div></div>
+    <div class="step"><i>2</i><div>In CHCl₃ one Cl is replaced by H, which is much less electronegative, so the dipoles no longer cancel: <b>polar</b>.</div></div>
+  </div></div>
+  <div class="ex"><div class="exh">Example 3 · Rank boiling points</div><div class="exb">
+    <p>Rank butane, propanal and 1-propanol by boiling point.</p>
+    <div class="step"><i>1</i><div>Butane is nonpolar: only London forces.</div></div>
+    <div class="step"><i>2</i><div>Propanal has a polar C=O: dipole–dipole forces as well. 1-propanol has O–H: hydrogen bonds.</div></div>
+    <div class="step"><i>3</i><div><b>Butane &lt; propanal &lt; 1-propanol</b> (−1, 48, 97 °C).</div></div>
+  </div></div>
+  <div class="ex"><div class="exh">Example 4 · Hybridisation from domains</div><div class="exb">
+    <p>What is the hybridisation of the carbon in CO₂ and of the nitrogen in NH₃?</p>
+    <div class="step"><i>1</i><div>CO₂: two double bonds, no lone pair, 2 domains: <b>sp</b>.</div></div>
+    <div class="step"><i>2</i><div>NH₃: three bonds + 1 lone pair, 4 domains: <b>sp³</b>.</div></div>
+  </div></div>
+</section>
+
+<!-- ============ CHEM PRACTICE ============ -->
+<section id="cprac" class="sec-c">
+  <h2>Chemistry practice: bonding and shapes</h2>
+  <p class="sub">Aim for 90 seconds per question. Questions marked “drill” are generated with computed answers.</p>
+  <div class="qh"><span class="stat" id="cStat"></span><button class="btn sec c" id="cReset" type="button">Reset this set</button></div>
+  <div id="cBox"></div>
+</section>
+
+<!-- ============ ACTUAL QUESTIONS ============ -->
+<section id="actual" data-private="true">
+  <h2>Actual exam questions <span class="abadge">ACTUAL</span></h2>
+  <p class="sub">Twelve questions from the real-exam material in your own files: seven geometry, three chemistry, and two revision questions from earlier days. Each shows its source. Two minutes each.</p>
+  <div class="warn"><b>Private study only.</b> CISIA states that exam questions may not be reproduced or circulated. Keep this page off the public internet: delete the whole <code>&lt;section id="actual"&gt;</code> before deploying, or password-protect the project.</div>
+  <div class="note"><b>Read this about the figures.</b>Several of these questions rely on a figure. I describe the figure in words, from what your photos show. Where your photo cuts off the answer options, I say so and I wrote the missing options myself. Answers and explanations are my own. I cannot confirm authenticity with CISIA.</div>
+  <div class="qh"><span class="stat" id="xStat"></span><button class="btn sec" id="xReset" type="button">Reset this set</button></div>
+  <div id="xBox"></div>
+</section>
+
+<!-- ============ READING ============ -->
+<section id="read" class="sec-e">
+  <h2>Reading drill: engineering text</h2>
+  <p class="sub">Method: find the sentence that carries the contrast (“however”, “but”) and work out what it limits. About 9 minutes.</p>
+  <div class="qh"><span class="stat" id="eStat"></span><button class="btn sec e" id="eReset" type="button">Reset this set</button></div>
+  <div id="eBox"></div>
+</section>
+
+<!-- ============ TIMED ============ -->
+<section id="timed">
+  <h2>Timed test: 30 questions, 60 minutes</h2>
+  <p class="sub">Two minutes per question. Press <b>Start</b> here, answer the questions below (15 geometry, then 15 chemistry), then press <b>Submit</b> at the very bottom of the test. Scoring is real: +1 correct, 0 blank, −0.25 wrong. Tap a chosen option again to clear it.</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div class="timer" id="tmr" aria-live="off">60:00</div>
+      <div class="row"><button class="btn" id="tStart" type="button">Start test</button><button class="btn sec" id="tReset" type="button">Reset</button></div>
+    </div>
+  </div>
+  <div class="result" id="tRes" role="status"></div>
+  <div id="tBox"></div>
+  <div class="card endbar" id="tEnd">
+    <b>End of test.</b> Check your blanks, then submit. A wrong answer costs 0.25; a blank costs nothing.
+    <div class="row" style="margin-top:10px"><button class="btn" id="tSubmit" type="button" disabled>Submit test</button><span class="stat" id="tHint">Start the test first.</span></div>
+  </div>
+</section>
+
+<!-- ============ REVISION ============ -->
+<section id="rev">
+  <h2>Revision sheet for Day 6</h2>
+  <div class="grid2">
+    <div class="card sec-m">
+      <h4 style="color:var(--maths)">Geometry</h4>
+      <ul>
+        <li>Polygon: sum (n − 2) · 180°; diagonals n(n − 3)/2.</li>
+        <li>Right triangle: h = ab/c; r = (a + b − c)/2; R = c/2.</li>
+        <li>Equilateral: area (√3/4)a²; height a√3/2.</li>
+        <li>Rectilinear perimeter = bounding box perimeter.</li>
+        <li>Arc (θ/360)2πr; sector (θ/360)πr²; inscribed angle = ½ central.</li>
+        <li>Tangent ⟂ radius; chords: AP · PB = CP · PD.</li>
+        <li>Similarity: k, k², k³. Cone unrolls to a sector of angle 360° · r/ℓ.</li>
+        <li>V: cylinder πr²h, cone ⅓πr²h, sphere (4/3)πr³.</li>
+      </ul>
+    </div>
+    <div class="card sec-c">
+      <h4 style="color:var(--chem)">Bonding</h4>
+      <ul>
+        <li>Ionic: lattice, brittle, conducts molten. Metallic: sea of electrons.</li>
+        <li>Domains 2 / 3 / 4: linear / planar / tetrahedral (sp, sp², sp³).</li>
+        <li>4 domains with 1 or 2 lone pairs: pyramidal (107°) or bent (104.5°).</li>
+        <li>Nonpolar = symmetric, identical outer atoms, no lone pair.</li>
+        <li>Forces: hydrogen bond (N, O, F) &gt; dipole–dipole &gt; London.</li>
+        <li>Nonpolar boiling point rises with size.</li>
+        <li>Valence electron count: sum, then adjust for charge.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="trap"><b>Six traps from today</b>① diagonals counted as n(n − 1)/2; ② area scaled by k instead of k²; ③ shape named with lone pairs included (“tetrahedral” NH₃); ④ polarity judged from bonds, not from the whole shape; ⑤ a figure assumed to be drawn to scale; ⑥ an L-shape’s perimeter computed with area logic.</div>
+</section>
+
+<!-- ============ MISTAKES ============ -->
+<section id="mist">
+  <h2>Mistakes to review</h2>
+  <ul class="mist" id="mistList"></ul>
+  <p class="stat">Redo each of these on paper tomorrow morning for five minutes. A mistake you can solve cold the next day is fixed.</p>
+  <div class="row"><button class="btn sec" id="wipe" type="button">Clear all my Day 6 answers and checks</button></div>
+</section>
+
+<nav class="pager" aria-label="Day navigation">
+  <a href="Day-05.html"><small>Previous: Day 05</small>Exponentials, logs and the atom</a>
+  <a class="mid" href="index.html">20-day overview</a>
+  <a href="Day-07.html"><small>Next: Day 07</small>Coordinates, circles, trigonometry and data modelling</a>
+</nav>
+
+<footer>
+  Independent study material, not issued or endorsed by CISIA. Exam structure and syllabus follow the CISIA CEnT-S page: 65 questions, 140 minutes, six sections. Practice questions are original and each answer was checked by independent calculation. Questions marked ACTUAL come from third-party material in the student’s own files; their authenticity is as labelled by those sources.
+</footer>
+</main>
+
+<aside class="side" id="side" aria-label="Day 6 checklist">
+  <div class="side-in">
+    <div class="side-h"><b>Checklist</b><button class="side-x" id="sideX" type="button" aria-label="Close checklist">Close</button></div>
+    <div class="side-prog"><i id="sideBar"></i></div>
+    <div class="stat" id="sideTxt"></div>
+    <ol class="side-list" id="sideList"></ol>
+    <div class="stat" style="margin-top:8px">Tick a topic when you finish it. Click a name to jump to it.</div>
+  </div>
+</aside>
+</div>
+<button class="side-fab" id="sideBtn" type="button" aria-controls="side">Checklist <span id="sideFab"></span></button>
+
+<script>
+(function(){
+'use strict';
+var L='ABCDE',KEY='cents_day06_v1';
+var S={ans:{},chk:{},t:null};
+function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&typeof o==='object'){S.ans=o.ans||{};S.chk=o.chk||{};}}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({ans:S.ans,chk:S.chk}));}catch(e){}}
+load();
+function $(id){return document.getElementById(id);}
+
+/* ---------- theme ---------- */
+var tb=$('themeBtn');
+function curTheme(){var t=document.documentElement.getAttribute('data-theme');if(t)return t;return window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}
+function paintBtn(){tb.textContent=curTheme()==='dark'?'Light mode':'Dark mode';}
+tb.addEventListener('click',function(){var n=curTheme()==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',n);try{localStorage.setItem('cents_theme',n);}catch(e){}paintBtn();});
+paintBtn();
+
+/* ---------- banks (handwritten answers verified; drills computed in code) ---------- */
+function sub(n){return String(n).replace(/\d/g,function(d){return '₀₁₂₃₄₅₆₇₈₉'[+d];});}
+function sup(n){return '<sup>'+n+'</sup>';}
+function T(head,rows){return '<table class="dt"><tr>'+head.map(function(h){return '<th>'+h+'</th>';}).join('')+'</tr>'+rows.map(function(r){return '<tr>'+r.map(function(c){return '<td>'+c+'</td>';}).join('')+'</tr>';}).join('')+'</table>';}
+var POS=2;
+function mk(lv,q,right,wrongs,e){
+  POS=(POS+2)%5;var pos=POS;
+  var w=[];wrongs.forEach(function(x){x=String(x);if(x!==String(right)&&w.indexOf(x)<0)w.push(x);});
+  var k=1;while(w.length<4){var c=isNaN(+right)?String(right)+k:String(+right+k+3);if(c!==String(right)&&w.indexOf(c)<0)w.push(c);k++;}
+  w=w.slice(0,4);w.splice(pos,0,String(right));
+  return {lv:lv,q:q+' <span class="drill">drill</span>',o:w,a:pos,e:e};
+}
+function chk(cond,msg){if(!cond)throw new Error('generator check failed: '+msg);}
+/* ----- maths generators (geometry) ----- */
+function PI(k){k=Math.round(k*1000)/1000;return (k===1?'':String(k))+'π';}
+function genPoly(ns){return ns.map(function(n){var a=180*(n-2)/n;chk(Number.isInteger(a),'poly');
+  return mk(2,'What is the size of each interior angle of a regular polygon with '+n+' sides?',a+'°',[(a+10)+'°',(a-10)+'°',(360/n)+'°',(a+20)+'°'],
+   'Sum of interior angles = (n − 2) × 180° = '+((n-2)*180)+'°. Divide by '+n+': <b>'+a+'°</b>. (The exterior angle is 360°/'+n+' = '+(360/n)+'°.)');});}
+function genDiag(ns){return ns.map(function(n){var d=n*(n-3)/2;
+  return mk(2,'How many diagonals does a convex polygon with '+n+' sides have?',d,[n*(n-1)/2,n*(n-3),d+n,d-n],
+   'Each vertex joins to n − 3 others by diagonals, and each diagonal is counted twice: '+n+'(n − 3)/2 = '+n+' × '+(n-3)+'/2 = <b>'+d+'</b>.');});}
+function genInr(items){return items.map(function(it){var a=it[0],b=it[1],c=Math.sqrt(a*a+b*b);chk(Number.isInteger(c),'inr');var r=(a+b-c)/2;chk(Number.isInteger(r),'inr r');
+  return mk(3,'A right triangle has legs '+a+' and '+b+'. What is the radius of its inscribed circle?',r,[r+1,r-1,r+2,a*b/(a+b+c)*2],
+   'Hypotenuse = √('+a*a+' + '+b*b+') = '+c+'. For a right triangle r = (a + b − c)/2 = ('+a+' + '+b+' − '+c+')/2 = <b>'+r+'</b>. (Check: area/semi-perimeter = '+(a*b/2)+'/'+((a+b+c)/2)+' = '+r+'.)');});}
+function genRArea(items){return items.map(function(it){var c=it[0],a=it[1],b=Math.sqrt(c*c-a*a);chk(Number.isInteger(b),'rarea');var A=a*b/2;
+  return mk(3,'A right triangle has hypotenuse '+c+' and one leg '+a+'. What is its area?',A,[a*c/2,A+a,A*2,b*c/2],
+   'The other leg is √('+c*c+' − '+a*a+') = '+b+'. Area = ½ × '+a+' × '+b+' = <b>'+A+'</b>.');});}
+function genSector(items){return items.map(function(it){var r=it[0],t=it[1],A=t/360*r*r;chk(Math.abs(A*1000-Math.round(A*1000))<1e-6,'sector');
+  return mk(3,'What is the area of a sector of angle '+t+'° in a circle of radius '+r+'?',PI(A),[PI(A*2),PI(A/2),PI(r*r),PI(A+t/360*r)],
+   'Fraction of the circle: '+t+'/360. Area = ('+t+'/360) × π × '+r+'² = <b>'+PI(A)+'</b>.');});}
+function genSim(items){return items.map(function(it){var kind=it[0],p=it[1],q=it[2],t,right,wr,e;
+  if(kind==='area'){t='Two similar triangles have areas '+p*p+' and '+q*q+'. What is the ratio of their perimeters?';right=p+' : '+q;wr=[p*p+' : '+q*q,(p*p*p)+' : '+(q*q*q),(p+1)+' : '+(q+1),q+' : '+p];e='Areas scale with k², so the linear ratio is √'+(p*p)+' : √'+(q*q)+' = '+p+' : '+q+'. Perimeters scale with the linear ratio: <b>'+right+'</b>.';}
+  else{t='Two similar solids have volumes '+p*p*p+' and '+q*q*q+'. What is the ratio of their surface areas?';right=p*p+' : '+q*q;wr=[p+' : '+q,p*p*p+' : '+q*q*q,(p*p+1)+' : '+(q*q+1),q*q+' : '+p*p];e='Volumes scale with k³, so the linear ratio is '+p+' : '+q+'. Surface areas scale with k²: <b>'+right+'</b>.';}
+  return mk(3,t,right,wr,e);});}
+function genSolid(items){return items.map(function(it){var kind=it[0],r=it[1],h=it[2],q,v,e;
+  if(kind==='cone'){v=r*r*h/3;q='What is the volume of a cone with base radius '+r+' and height '+h+'?';e='V = ⅓πr²h = ⅓ × π × '+r*r+' × '+h+' = <b>'+PI(v)+'</b>.';}
+  else if(kind==='sphere'){v=4*r*r*r/3;q='What is the volume of a sphere of radius '+r+'?';e='V = (4/3)πr³ = (4/3) × π × '+r*r*r+' = <b>'+PI(v)+'</b>.';}
+  else{v=r*r*h;q='What is the volume of a cylinder with radius '+r+' and height '+h+'?';e='V = πr²h = π × '+r*r+' × '+h+' = <b>'+PI(v)+'</b>.';}
+  chk(Math.abs(v*3-Math.round(v*3))<1e-9,'solid');
+  return mk(2,q,PI(v),[PI(v*3),PI(v/3),PI(v*2),PI(v+r)],e);});}
+function genBox(items){return items.map(function(it){var a=it[0],b=it[1],c=it[2],S=2*(a*b+b*c+c*a);
+  return mk(2,'A rectangular box measures '+a+' × '+b+' × '+c+'. What is its total surface area?',S,[a*b*c,S/2,S+a*b,2*(a+b+c)],
+   'Three pairs of faces: 2(ab + bc + ca) = 2(' +a*b+' + '+b*c+' + '+c*a+') = <b>'+S+'</b>.');});}
+function genL(items){return items.map(function(it){var w=it[0],h=it[1],cw=it[2],ch=it[3],P=2*(w+h);
+  return mk(3,'An L-shaped polygon is a '+w+' × '+h+' rectangle with a '+cw+' × '+ch+' rectangle removed from one corner. What is its perimeter?',P,[P-2*cw,P+2*ch,w*h-cw*ch,P+2*(cw+ch)],
+   'Cutting a corner rectangle does not change the perimeter: the new edges replace the two removed ones. So the perimeter equals that of the bounding rectangle: 2('+w+' + '+h+') = <b>'+P+'</b>.');});}
+/* ----- chemistry data and generators ----- */
+var SPC=[
+ {f:'CH₄',b:4,l:0,id:true,tv:8},{f:'NH₃',b:3,l:1,id:true,tv:8},{f:'H₂O',b:2,l:2,id:true,tv:8},{f:'CO₂',b:2,l:0,id:true,tv:16},
+ {f:'BF₃',b:3,l:0,id:true,tv:24},{f:'SO₂',b:2,l:1,id:true,tv:18},{f:'PCl₃',b:3,l:1,id:true,tv:26},{f:'CCl₄',b:4,l:0,id:true,tv:32},
+ {f:'ClO₃⁻',b:3,l:1,id:true,tv:26,ion:true},{f:'NH₄⁺',b:4,l:0,id:true,tv:8,ion:true},{f:'SO₃',b:3,l:0,id:true,tv:24},{f:'CO₃²⁻',b:3,l:0,id:true,tv:24,ion:true},
+ {f:'H₃O⁺',b:3,l:1,id:true,tv:8,ion:true},{f:'BeCl₂',b:2,l:0,id:true,tv:16},{f:'SO₄²⁻',b:4,l:0,id:true,tv:32,ion:true},{f:'H₂S',b:2,l:2,id:true,tv:8},
+ {f:'HCN',b:2,l:0,id:false,tv:10},{f:'NO₃⁻',b:3,l:0,id:true,tv:24,ion:true}];
+function spc(f){return SPC.filter(function(s){return s.f===f;})[0];}
+function shapeOf(s){var d=s.b+':'+s.l;return ({'2:0':'linear','3:0':'trigonal planar','4:0':'tetrahedral','3:1':'trigonal pyramidal','2:1':'bent','2:2':'bent'})[d];}
+function angleOf(s){return ({'2:0':'180°','3:0':'120°','4:0':'109.5°','3:1':'about 107°','2:1':'slightly under 120°','2:2':'about 104.5°'})[s.b+':'+s.l];}
+function hybOf(s){var n=s.b+s.l;return n===2?'sp':n===3?'sp²':'sp³';}
+var SHAPES=['linear','trigonal planar','tetrahedral','trigonal pyramidal','bent'];
+function genVsepr(fs){return fs.map(function(f){var s=spc(f),g=shapeOf(s);
+  return mk(2,'According to VSEPR theory, what is the molecular geometry of '+s.f+'?',g,SHAPES.filter(function(x){return x!==g;}).concat(['octahedral']),
+   s.f+' has '+s.b+' bonding pair'+(s.b>1?'s':'')+' and '+s.l+' lone pair'+(s.l===1?'':'s')+' on the central atom ('+(s.b+s.l)+' electron domains). Shape: <b>'+g+'</b>, bond angle '+angleOf(s)+'.');});}
+function genHyb(fs){return fs.map(function(f){var s=spc(f),h=hybOf(s);
+  return mk(3,'What is the hybridisation of the central atom in '+s.f+'?',h,['sp','sp²','sp³','sp³d','none of these'].filter(function(x){return x!==h;}),
+   s.f+' has '+(s.b+s.l)+' electron domains ('+s.b+' bonding + '+s.l+' lone). 2 domains: sp; 3: sp²; 4: sp³. So <b>'+h+'</b>.');});}
+function genPolar(fs){return fs.map(function(f){var s=spc(f),np=(s.l===0&&s.id);var pool=SPC.filter(function(x){return !x.ion&&((x.l===0&&x.id)===np)&&x.f!==f;}).map(function(x){return x.f;});
+  var pool2=SPC.filter(function(x){return !x.ion&&((x.l===0&&x.id)!==np);}).map(function(x){return x.f;});
+  return mk(3,'Is '+s.f+' a polar or a nonpolar molecule?',np?'nonpolar':'polar',[np?'polar':'nonpolar','polar only if it is a liquid','ionic, so neither','cannot be predicted'],
+   s.f+': '+shapeOf(s)+', '+(s.l===0?'no lone pairs':'with '+s.l+' lone pair'+(s.l>1?'s':''))+(s.id?' and identical outer atoms':' and different outer atoms')+'. '+(np?'The bond dipoles cancel by symmetry: <b>nonpolar</b>.':'The dipoles do not cancel: <b>polar</b>.'));});}
+function genVal(fs){return fs.map(function(f){var s=spc(f);
+  return mk(3,'How many valence electrons must appear in the Lewis structure of '+s.f+'?',s.tv,[s.tv+2,s.tv-2,s.tv+8,s.tv-1],
+   'Add the valence electrons of every atom and adjust for the charge. Total for '+s.f+': <b>'+s.tv+'</b>.');});}
+var BP=[
+ {set:[['Methane',-162],['Ethane',-89],['Propane',-42],['Butane',-1]],why:'These are all nonpolar alkanes, so only London dispersion forces act, and they grow with molecular size.'},
+ {set:[['H₂O',100],['H₂S',-60],['H₂Se',-41],['H₂Te',-2]],why:'Water forms hydrogen bonds; the heavier hydrides have only weaker forces.'},
+ {set:[['HF',20],['HCl',-85],['HBr',-67],['HI',-35]],why:'HF forms hydrogen bonds; the others do not.'},
+ {set:[['Ethanol',78],['Dimethyl ether',-24],['Propane',-42],['Ethanal',20]],why:'Ethanol has an O–H group and forms hydrogen bonds; the others cannot (ether, alkane) or form only dipole–dipole forces (ethanal).'}];
+function genBp(ix){return ix.map(function(i){var d=BP[i],top=d.set.reduce(function(m,x){return x[1]>m[1]?x:m;},d.set[0]);
+  return mk(3,'Which of these has the highest boiling point: '+d.set.map(function(x){return x[0];}).join(', ')+'?',top[0],d.set.filter(function(x){return x!==top;}).map(function(x){return x[0];}).concat(['They are all equal']),
+   d.why+' Highest: <b>'+top[0]+'</b> ('+top[1]+' °C).');});}
+var EN={H:2.20,C:2.55,N:3.04,O:3.44,F:3.98,Cl:3.16,S:2.58,Br:2.96};
+function genBond(sets){return sets.map(function(it){var pairs=it[0],mode=it[1];
+  var d=pairs.map(function(p){var a=p.split('–');return Math.abs(EN[a[0]]-EN[a[1]]);});
+  var idx=mode==='most'?d.indexOf(Math.max.apply(null,d)):d.indexOf(Math.min.apply(null,d));
+  return mk(2,'Which of these bonds is the '+mode+' polar: '+pairs.join(', ')+'?',pairs[idx],pairs.filter(function(x,i){return i!==idx;}).concat(['They are equally polar']),
+   'Compare electronegativity differences: '+pairs.map(function(p,i){return p+' = '+d[i].toFixed(2);}).join(', ')+'. The '+mode+' polar is <b>'+pairs[idx]+'</b>.');});}
+
+/* ---------- MATHS ---------- */
+var MATHS_H=[
+ {lv:1,q:'Two angles of a triangle are 50° and 60°. What is the third angle?',o:['60°','70°','80°','90°','100°'],a:1,e:'The angles add to 180°: 180 − 110 = <b>70°</b>.'},
+ {lv:1,q:'What is the perimeter of a rectangle measuring 7 cm by 4 cm?',o:['11 cm','18 cm','22 cm','28 cm','44 cm'],a:2,e:'2(7 + 4) = <b>22 cm</b>.'},
+ {lv:1,q:'What is the area of a circle of radius 3?',o:['3π','6π','9π','18π','36π'],a:2,e:'πr² = π · 9 = <b>9π</b>. (6π is the circumference.)'},
+ {lv:1,q:'What is the volume of a cube of side 3 cm?',o:['9 cm³','18 cm³','27 cm³','54 cm³','81 cm³'],a:2,e:'3³ = <b>27 cm³</b>.'},
+ {lv:2,q:'A right triangle has legs 6 and 8. What is the length of the altitude from the right angle to the hypotenuse?',o:['4','4.8','5','6','7.2'],a:1,e:'Hypotenuse = 10 and area = 24. Area = ½ · 10 · h = 24, so h = 48/10 = <b>4.8</b>. (Shortcut: h = ab/c.)'},
+ {lv:2,q:'The circumference of a circle is 10π. What is its area?',o:['5π','10π','25π','50π','100π'],a:2,e:'2πr = 10π gives r = 5, so the area is π · 25 = <b>25π</b>.'},
+ {lv:2,q:'Two similar triangles have corresponding sides in the ratio 2 : 3. The smaller has area 20. What is the area of the larger?',o:['30','40','45','60','90'],a:2,e:'Areas scale with the square of the ratio: (3/2)² = 9/4. 20 × 9/4 = <b>45</b>.'},
+ {lv:2,q:'What is the volume of a cylinder of radius 2 and height 5?',o:['10π','20π','40π','50π','100π'],a:1,e:'πr²h = π · 4 · 5 = <b>20π</b>.'},
+ {lv:2,q:'A central angle of 80° cuts off an arc. What is the inscribed angle on the same arc?',o:['20°','40°','80°','160°','100°'],a:1,e:'An inscribed angle is half the central angle on the same arc: <b>40°</b>.'},
+ {lv:2,q:'What is the length of the diagonal of a square of side 4?',o:['4','4√2','8','8√2','16'],a:1,e:'d = s√2 = <b>4√2</b> (Pythagoras: √(16 + 16)).'},
+ {lv:2,q:'A box measures 20 cm × 30 cm × 50 cm. How many litres does it hold?',o:['3','30','300','3 000','30 000'],a:1,e:'Volume = 30 000 cm³. 1 litre = 1 000 cm³, so <b>30 litres</b>.'},
+ {lv:2,q:'An equilateral triangle has perimeter 18. What is its area?',o:['9','9√3','18','18√3','27'],a:1,e:'Side 6. Area = (√3/4)s² = (√3/4) · 36 = <b>9√3</b>.'},
+ {lv:3,q:'A triangle has sides 13, 14 and 15 (its area is 84). What is the radius of its inscribed circle?',o:['3','4','5','6','7'],a:1,e:'r = Area / semi-perimeter = 84/21 = <b>4</b>.'},
+ {lv:3,q:'A circular sector of angle 120° and radius 6 is rolled into a cone. What is the radius of the cone’s base?',o:['1','2','3','4','6'],a:1,e:'The arc length is (120/360) · 2π · 6 = 4π. That becomes the base circumference: 2πr = 4π, so <b>r = 2</b>.'},
+ {lv:3,q:'What is the length of the space diagonal of a cube of side 2?',o:['2√2','2√3','4','4√2','6'],a:1,e:'d = a√3 = <b>2√3</b> (face diagonal 2√2, then √(8 + 4) = √12).'},
+ {lv:3,q:'The radius of a sphere is increased by 50%. By what factor does its volume increase?',o:['3/2','9/4','27/8','4','9/2'],a:2,e:'Volume scales with the cube of the radius: (3/2)³ = <b>27/8</b>. Area scales by 9/4.'},
+ {lv:3,q:'A trapezoid has parallel sides 8 and 12 and height 5. What is its area?',o:['40','45','50','60','100'],a:2,e:'Area = (8 + 12)/2 · 5 = <b>50</b>.'},
+ {lv:3,q:'The interior angles of a convex polygon add up to 1 440°. How many sides does it have?',o:['8','9','10','11','12'],a:2,e:'(n − 2) · 180 = 1 440 → n − 2 = 8 → <b>n = 10</b>.'},
+ {lv:3,q:'In triangle ABC the angle at B is 90°, AB = 5 and BC = 12. D is the foot of the perpendicular from B to AC. What is AD?',o:['5/13','25/13','60/13','12/13','144/13'],a:1,e:'AC = 13. In a right triangle AB² = AD · AC, so AD = 25/13. (BD = 60/13 is option C.)'},
+ {lv:3,q:'What is the area of a regular hexagon of side 2?',o:['4√3','6√3','8√3','12','12√3'],a:1,e:'It is six equilateral triangles of side 2, each (√3/4) · 4 = √3. Total <b>6√3</b>.'},
+ {lv:4,q:'A circle is inscribed in a square of side 6, and a smaller square is inscribed in that circle. What is the area of the smaller square?',o:['9','12','18','24','36'],a:2,e:'The circle has radius 3, so its diameter 6 is the smaller square’s diagonal. Side = 6/√2 = 3√2, area = <b>18</b> (half of the circle’s bounding square).'},
+ {lv:4,q:'A rectangle has perimeter 36 and diagonal 2√41. What is its area?',o:['64','72','80','81','90'],a:2,e:'a + b = 18 and a² + b² = 164. Then ab = [(a + b)² − (a² + b²)]/2 = (324 − 164)/2 = <b>80</b> (sides 10 and 8).'},
+ {lv:4,q:'Two circles of radii 3 and 5 have centres 10 apart. What is the length of a common internal tangent segment (between the points of tangency)?',o:['4','6','8','4√6','√34'],a:1,e:'Internal tangent length = √(d² − (r₁ + r₂)²) = √(100 − 64) = <b>6</b>. (The external tangent is √(100 − 4) = 4√6.)'},
+ {lv:4,q:'An isosceles triangle has sides 10, 10 and 12. What is the radius of its circumscribed circle?',o:['5','6','25/4','7','8'],a:2,e:'Height to the base = √(100 − 36) = 8, area = 48. R = abc/(4 · area) = 1200/192 = <b>25/4</b>.'},
+ {lv:4,q:'The lateral surface of a cone with base radius 3 and slant height 5 is unrolled into a circular sector. What is the angle of that sector?',o:['120°','144°','180°','216°','240°'],a:3,e:'The arc length is the base circumference 6π, on a circle of radius 5 (circumference 10π). Fraction 6/10, so the angle is 0.6 × 360° = <b>216°</b>.'},
+ {lv:4,q:'A sphere is inscribed in a cube. What is the ratio (volume of the sphere) : (volume of the cube)?',o:['π/8','π/6','π/4','π/3','2π/3'],a:1,e:'Cube side a, sphere radius a/2: V = (4/3)π(a/2)³ = πa³/6. Ratio <b>π/6</b>.'}
+];
+MATHS_H.push(
+ {lv:3,q:'What is the ratio of the area of the inscribed circle to the area of the circumscribed circle of the same square?',o:['1 : 4','1 : 2','1 : √2','2 : 3','1 : 1'],a:1,e:'For side s the inscribed circle has radius s/2 and the circumscribed circle has radius s√2/2. Areas scale with the square of the radius: (1/2)² : (√2/2)² = 1/4 : 1/2 = <b>1 : 2</b>.'},
+ {lv:3,q:'The sides of a triangle are in the ratio 3 : 4 : 5 and its perimeter is 60. What is its area?',o:['100','120','150','180','300'],a:2,e:'Sides 15, 20, 25 (a right triangle, since 15² + 20² = 25²). Area = ½ · 15 · 20 = <b>150</b>.'},
+ {lv:4,q:'A regular hexagon of side 2 is inscribed in a circle. What is the area of the part of the circle that lies outside the hexagon?',o:['4π − 6√3','4π − 12','2π − 6√3','4π − 3√3','π − 6√3'],a:0,e:'The circumradius of a regular hexagon equals its side, so r = 2 and the circle has area 4π. The hexagon is six equilateral triangles of side 2: 6√3. Difference <b>4π − 6√3</b>.'},
+ {lv:4,q:'Three edges of a tetrahedron meet at one vertex at right angles, each of length 6. What is its volume?',o:['18','36','54','72','108'],a:1,e:'The base is a right triangle with legs 6 and 6 (area 18), and the third edge is the height. V = ⅓ · 18 · 6 = <b>36</b>.'},
+ {lv:4,q:'Two chords AB and CD of a circle intersect at P. AP = 4, PB = 6 and CP = 3. What is PD?',o:['2','6','8','12','18'],a:2,e:'Intersecting chords theorem: AP · PB = CP · PD. 4 · 6 = 3 · PD, so PD = <b>8</b>.'}
+);
+var MATHS=[].concat(MATHS_H,
+  genPoly([5,8,10,12,15]),genDiag([7,9,12,15]),genRArea([[13,5],[17,8],[25,7],[10,6]]),genSector([[6,60],[4,90],[9,120],[12,150]]),
+  genSolid([['cone',3,4],['cone',6,5],['sphere',3],['sphere',6],['cyl',3,7]]),genBox([[2,3,4],[3,4,5],[5,5,2]]),
+  genInr([[6,8],[5,12],[9,12],[8,15]]),genSim([['area',3,5],['vol',2,3],['area',4,7]]),genL([[8,5,3,2],[10,6,4,3]])
+).map(function(q,i){q._i=i;return q;}).sort(function(a,b){return a.lv-b.lv||a._i-b._i;});
+
+/* ---------- CHEMISTRY ---------- */
+var CHEM_H=[
+ {lv:1,q:'Which type of bond involves the transfer of electrons from a metal atom to a non-metal atom?',o:['Covalent','Ionic','Metallic','Hydrogen bond','London dispersion'],a:1,e:'Metal + non-metal transfer electrons to form ions held by electrostatic attraction: <b>ionic</b>.'},
+ {lv:1,q:'Which of these conducts electricity as a solid?',o:['Sodium chloride','Diamond','Copper','Sugar','Ice'],a:2,e:'Metals have a sea of mobile electrons: <b>copper</b>. NaCl conducts only when molten or dissolved.'},
+ {lv:1,q:'How many valence electrons does a chlorine atom have?',o:['1','5','7','8','17'],a:2,e:'Chlorine is in group 17: <b>7</b> valence electrons.'},
+ {lv:1,q:'Hydrogen bonds in water form between:',o:['hydrogen and oxygen atoms within one molecule','the H of one molecule and the O of another molecule','two oxygen atoms','two hydrogen atoms','the nucleus and its electrons'],a:1,e:'The δ+ hydrogen of one molecule attracts the lone pair on the oxygen of a neighbour: <b>B</b>.'},
+ {lv:1,q:'A covalent bond is formed by:',o:['sharing of electron pairs between atoms','transfer of electrons','attraction between ions in a lattice','a sea of delocalised electrons','attraction between molecules'],a:0,e:'<b>Sharing of electron pairs</b>.'},
+ {lv:1,q:'Which of these molecules is nonpolar?',o:['O₂','HCl','H₂O','NH₃','HF'],a:0,e:'O₂ has two identical atoms, so there is no dipole: <b>nonpolar</b>.'},
+ {lv:2,q:'Which compound has ionic bonding?',o:['CO₂','CH₄','NaCl','H₂O','Cl₂'],a:2,e:'Na (metal) + Cl (non-metal): <b>NaCl</b>. The others are covalent.'},
+ {lv:2,q:'Why does sodium chloride conduct electricity when molten but not as a solid?',o:['Its ions are free to move when molten','It becomes a metal when it melts','Its electrons are free in the solid','It contains covalent bonds','It loses mass when it melts'],a:0,e:'In the solid the ions are fixed in the lattice. Melting frees them to carry charge: <b>A</b>.'},
+ {lv:2,q:'Which intermolecular force acts between all molecules?',o:['Hydrogen bonding','Dipole–dipole','London dispersion','Ionic attraction','Metallic bonding'],a:2,e:'Temporary dipoles occur in every molecule: <b>London dispersion</b>.'},
+ {lv:2,q:'Which of these can form hydrogen bonds between its own molecules?',o:['CH₄','NH₃','CO₂','HCl','N₂'],a:1,e:'Hydrogen bonding needs H bonded to N, O or F and a lone pair on N, O or F. <b>NH₃</b> qualifies; HCl does not (Cl is not N, O or F).'},
+ {lv:2,q:'Carbon dioxide is nonpolar even though each C=O bond is polar, because:',o:['the molecule is linear and the two bond dipoles cancel','the C=O bonds are not polar','oxygen has lone pairs','carbon is less electronegative','CO₂ is an ion'],a:0,e:'The two equal dipoles point in opposite directions in a linear molecule and cancel: <b>A</b>.'},
+ {lv:2,q:'What is the H–C–H bond angle in methane?',o:['90°','104.5°','107°','109.5°','120°'],a:3,e:'Four bonding pairs and no lone pair give a tetrahedron: <b>109.5°</b>.'},
+ {lv:2,q:'Why does sodium chloride melt at a much higher temperature than iodine (I₂)?',o:['NaCl has strong electrostatic attractions throughout an ionic lattice, while I₂ has only weak forces between molecules','NaCl has hydrogen bonds','I₂ is ionic','NaCl is a metal','I₂ molecules are larger so they melt later'],a:0,e:'Melting NaCl requires overcoming strong ionic bonds; melting I₂ only separates molecules held by London forces: <b>A</b>.'},
+ {lv:2,q:'What is the hybridisation of the carbon atoms in ethene (C₂H₄)?',o:['sp','sp²','sp³','sp³d','none'],a:1,e:'Each carbon has three σ bonds (two C–H and one C–C) and no lone pair: three domains, <b>sp²</b> (the π bond uses the leftover p orbital).'},
+ {lv:3,q:'Which of these molecules has a bent shape?',o:['CO₂','H₂O','BF₃','CH₄','BeCl₂'],a:1,e:'Water has two bonding pairs and two lone pairs: <b>bent</b>. The others are linear, planar or tetrahedral.'},
+ {lv:3,q:'Why is the boiling point of water (100 °C) so much higher than that of hydrogen sulfide (−60 °C)?',o:['Water molecules form hydrogen bonds','Water has a larger molar mass','H₂S is ionic','H₂S has stronger covalent bonds','Water has more electrons'],a:0,e:'O is much more electronegative than S, so water forms strong hydrogen bonds: <b>A</b>. H₂S is heavier but has only weak forces.'},
+ {lv:3,q:'Which noble gas has the highest boiling point?',o:['Neon','Argon','Krypton','Xenon','All are equal'],a:3,e:'Larger atoms have more polarisable electron clouds, so London forces grow down the group: <b>xenon</b>.'},
+ {lv:3,q:'Which of these molecules is polar?',o:['BF₃','CCl₄','NH₃','CO₂','CH₄'],a:2,e:'NH₃ is trigonal pyramidal with a lone pair, so the dipoles do not cancel: <b>polar</b>. The others are symmetric.'},
+ {lv:3,q:'How many σ and π bonds are in ethyne, HC≡CH?',o:['2σ and 3π','3σ and 2π','5σ','5π','3σ and 3π'],a:1,e:'Two C–H σ bonds, plus the triple bond = 1 σ + 2 π. Total <b>3σ and 2π</b>.'},
+ {lv:3,q:'Which statement about ionic compounds is correct?',o:['They are malleable','They are brittle, because shifting a layer brings like charges together','They conduct electricity as solids','They have low melting points','They are made of discrete molecules'],a:1,e:'Slipping a layer aligns like charges, which repel and the crystal cracks: <b>B</b>.'},
+ {lv:3,q:'Which statement about carbon–carbon bonds is correct?',o:['C≡C is shorter and stronger than C–C','C–C is shorter than C=C','All C–C bonds have the same length','C=C is longer than C–C','C≡C is weaker than C=C'],a:0,e:'More shared pairs hold the nuclei closer and make the bond stronger: <b>A</b>.'},
+ {lv:3,q:'Which pair of molecules has the same molecular geometry?',o:['CH₄ and NH₃','CO₂ and SO₂','NH₃ and PCl₃','BF₃ and NH₃','H₂O and BeCl₂'],a:2,e:'NH₃ and PCl₃ both have three bonding pairs and one lone pair: trigonal pyramidal.'},
+ {lv:4,q:'Which is the correct order of increasing boiling point?',o:['Butane &lt; propanal &lt; 1-propanol','Propanal &lt; butane &lt; 1-propanol','1-propanol &lt; propanal &lt; butane','Butane &lt; 1-propanol &lt; propanal','Propanal &lt; 1-propanol &lt; butane'],a:0,e:'Butane (−1 °C): only London forces. Propanal (48 °C): dipole–dipole as well. 1-propanol (97 °C): hydrogen bonding. Order: <b>A</b>.'},
+ {lv:4,q:'Which gives the correct order of increasing bond angle?',o:['H₂O &lt; NH₃ &lt; CH₄','CH₄ &lt; NH₃ &lt; H₂O','NH₃ &lt; H₂O &lt; CH₄','H₂O &lt; CH₄ &lt; NH₃','all equal'],a:0,e:'All have four domains. Lone pairs squeeze the angle: H₂O (2 lone pairs, 104.5°) &lt; NH₃ (1, 107°) &lt; CH₄ (0, 109.5°).'},
+ {lv:4,q:'Ice floats on liquid water because:',o:['ice is an open hydrogen-bonded lattice and is less dense','ice is a metal','the molecules in ice are lighter','ice has stronger covalent bonds','liquid water is ionic'],a:0,e:'Hydrogen bonds hold water molecules in a spacious hexagonal lattice in ice, so the same mass takes more volume: <b>A</b>.'},
+ {lv:4,q:'Which molecule contains an sp-hybridised carbon atom?',o:['CH₄','C₂H₄','CO₂','C₆H₆','CH₃OH'],a:2,e:'In CO₂ carbon has two double bonds and no lone pair: two domains, <b>sp</b>.'},
+ {lv:4,q:'In which of these molecules does the central atom have an incomplete octet?',o:['BF₃','NH₃','CH₄','H₂O','CCl₄'],a:0,e:'Boron in BF₃ has only six electrons around it: <b>BF₃</b>.'},
+ {lv:4,q:'Why are metals malleable?',o:['Layers of cations can slide past each other while the electron sea holds them together','Their bonds break easily','Their ions repel strongly','They contain covalent molecules','They have no electrons'],a:0,e:'The delocalised electrons keep bonding the cations as the layers shift, so the metal bends instead of cracking: <b>A</b>.'},
+ {lv:4,q:'Which compound has the strongest ionic lattice?',o:['NaCl','MgO','KBr','NaBr','CsI'],a:1,e:'Lattice strength rises with ionic charge and falls with ionic size. Mg²⁺ and O²⁻ (both doubly charged and small) beat the singly charged ions: <b>MgO</b>.'},
+ {lv:4,q:'CHCl₃ is polar but CCl₄ is nonpolar. Why?',o:['CCl₄ is perfectly symmetric so the dipoles cancel; in CHCl₃ one Cl is replaced by H, which breaks the symmetry','CCl₄ has no C–Cl bonds','CHCl₃ is ionic','Hydrogen is more electronegative than chlorine','CCl₄ is a metal'],a:0,e:'Four identical C–Cl dipoles in a tetrahedron cancel. Replace one Cl with H and the three remaining dipoles do not cancel: <b>A</b>.'}
+];
+var CHEM=[].concat(CHEM_H,
+  genVsepr(['H₂O','PCl₃','SO₂','NH₄⁺','CO₃²⁻','BeCl₂']),genHyb(['CO₂','BF₃','NH₃','SO₂']),genPolar(['SO₂','BF₃','PCl₃','CCl₄']),
+  genBp([0,1,2,3]),genBond([[['C–H','N–H','O–H','F–H'],'most'],[['C–Cl','C–N','C–O','C–S'],'most'],[['H–Cl','H–Br','H–S','H–C'],'least'],[['O–H','S–H','N–H','C–H'],'least']]),
+  genVal(['SO₄²⁻','NO₃⁻','NH₄⁺','CO₂'])
+).map(function(q,i){q._i=i;return q;}).sort(function(a,b){return a.lv-b.lv||a._i-b._i;});
+
+/* ---------- ACTUAL ---------- */
+var ACTUAL=[
+ {src:'Actual Test PDF · Mathematics Q3 · page 5 (options C to E are cut off in the photo; I wrote C to E myself)',q:'The polygon in the figure is an L-shape drawn on a grid: a row of three unit squares with one more unit square on top of the left end. Using the side of a grid square as unit of length, which of the following polygons have the same perimeter as the polygon in the figure? 1. a square with side 2; 2. a rectangle with dimensions 3 and 2; 3. a rectangle with dimensions 1 and 4; 4. a rectangle with dimensions 3 and 1.',o:['Only polygons 1 and 4','Only polygons 1 and 3','Only polygons 2 and 3','Only polygons 2 and 4','Only polygons 1 and 2'],a:2,e:'The L-shape fits in a 3 × 2 box, and its perimeter equals the box’s: 2(3 + 2) = 10. Polygon 1: 8. Polygon 2: 10. Polygon 3: 2(1 + 4) = 10. Polygon 4: 8. So polygons <b>2 and 3</b>.'},
+ {src:'Actual Test PDF · Mathematics Q7 · page 9 (also in the “1_cents” photos)',q:'In the Cartesian plane, consider the subset of points whose coordinates satisfy the following system: (x − 1)² + (y + 4)² ≤ 4 and y ≥ x − 4. Let S be the area of this subset. Then:',o:['2π &lt; S &lt; 4π','S = 2π','S = 4π','S = 0','0 &lt; S &lt; 2π'],a:4,e:'The first inequality is a disc of radius 2 centred at (1, −4), area 4π. The line y = x − 4 does not pass through the centre (at x = 1 it is at y = −3, above the centre), and the region y ≥ x − 4 lies above the line, so it excludes the centre. It keeps less than half the disc, so 0 &lt; S &lt; 2π: <b>E</b>. (The distance from the centre to the line is 1/√2, so S ≈ 3.51.)'},
+ {src:'Actual Test PDF · Mathematics Q8 · page 10 (options B to E are cut off in the photo; I wrote B to E myself)',q:'The figure shows an equilateral triangle ABC with AB = 1. DE is parallel to AB (D on AC, E on BC) and DH is perpendicular to AB (H on AB). If AH = x, which expression is the area of triangle CDE in terms of x?',o:['(√3/3)(1 + x)²','(√3/4)(1 − 2x)²','(√3/4)(1 − x)²','(√3/4)(1 + 2x)²','(√3/2)(1 − 2x)'],a:1,e:'In triangle ADH the angle at A is 60° and AH = x, so AD = 2x. Then CD = AC − AD = 1 − 2x. Triangle CDE is equilateral (DE ∥ AB), so its area is (√3/4)(1 − 2x)²: <b>B</b>.'},
+ {src:'“cents_Official_” photos · Mathematics · page 34 (options are cut off in the photo; I wrote all five myself)',q:'The figure is obtained starting from a circle with centre O, and then cutting away the portion delimited by the chord AB. If the angle AOB measures 60° and the radius OA measures 1, what is the area of the figure?',o:['π − √3/4','5π/6 + √3/4','π/6 − √3/4','5π/6 − √3/4','π + √3/4'],a:1,e:'The cut-away piece is the minor segment: sector (π/6) minus triangle AOB (√3/4), i.e. π/6 − √3/4. The figure is the circle minus it: π − π/6 + √3/4 = <b>5π/6 + √3/4</b>: B.'},
+ {src:'“cents_Official_” photos · Mathematics Q2 · page 50 (option E is cut off in the photo)',q:'The quadrilateral ABCD shown in the figure is a square and its area is three times the area of the rectangle AEFD (E on AB, F on DC). If the length of the side AD is 2, what is the perimeter of EBCF?',o:['8','6 + 2/3','7','2 + 2/3'],a:1,e:'The square has area 4, so AEFD has area 4/3 and AE = (4/3)/2 = 2/3. Then EB = 2 − 2/3 = 4/3 and EBCF is a 4/3 × 2 rectangle: perimeter 2(4/3 + 2) = 20/3 = <b>6 + 2/3</b>: B.'},
+ {src:'Otranto Edu sample · Maths Q9 (file “cents_maths_questions”)',q:'An equilateral triangle has side length a and area 9√3 square units. What is its perimeter?',o:['12','15','18','21','24'],a:2,e:'Area = (√3/4)a² = 9√3 → a² = 36 → a = 6. Perimeter 3a = <b>18</b>: C.'},
+ {src:'Otranto Edu sample · Maths Q13 (file “cents_maths_questions”)',q:'What are the centre and radius of the circle (x − 2)² + (y + 3)² = 16 in the coordinate plane?',o:['M(2, −3), r = 4','M(−2, 3), r = 4','M(2, −3), r = 16','M(−2, 3), r = 16','M(0, 0), r = 4'],a:0,e:'The form is (x − h)² + (y − k)² = r². Here h = 2, and y + 3 = y − (−3) gives k = −3; r² = 16 so r = 4: <b>A</b>.'},
+ {src:'“cents_Official_” photos · Chemistry Q10 · page 18',q:'According to the VSEPR theory, the molecular geometry of CCl₄ is:',o:['trigonal pyramidal','trigonal planar','linear','tetrahedral','octahedral'],a:3,e:'Carbon has four bonding pairs and no lone pairs: <b>tetrahedral</b>, bond angle 109.5°: D.'},
+ {src:'“2_cents_questions (official)” photos · Chemistry Q4 · page 28',q:'According to the VSEPR theory, the molecular geometry of the ClO₃⁻ ion is:',o:['linear','trigonal pyramidal','trigonal planar','tetrahedral','octahedral'],a:1,e:'Chlorine has three bonded oxygens and one lone pair (26 valence electrons). Three bonding pairs plus one lone pair: <b>trigonal pyramidal</b>: B (marked in the photo).'},
+ {src:'“ORIGNAL CENTS-QUEST” (WhatsApp message, “real time exam questions”) · Chemistry Q8',q:'Which compound will have the highest boiling point?',o:['Butane (CH₃CH₂CH₂CH₃)','Diethyl ether','1-propanol','Acetone','Propanal'],a:2,e:'1-propanol has an O–H group and forms hydrogen bonds. Acetone (56 °C) and propanal (48 °C) have dipole–dipole forces; diethyl ether (35 °C) is weakly polar; butane (−1 °C) has only London forces. Highest: <b>1-propanol</b> (97 °C).'},
+ {src:'Otranto Edu sample · Maths Q8 (review of Day 3: systems)',q:'For the system 3x + 2y = 12 and mx − 4y = n to have infinitely many solutions, what is the value of m + n?',o:['−30','−18','6','12','245'],a:0,e:'The second equation must be a multiple of the first. To turn 2y into −4y multiply by −2: −6x − 4y = −24. So m = −6, n = −24 and m + n = <b>−30</b>: A.'},
+ {src:'Otranto Edu sample · Maths Q12 (review of Days 1 and 2)',q:'If a and b are positive integers and a² − b² = 17, what is the value of the product a · b?',o:['17','36','60','72','80'],a:3,e:'(a − b)(a + b) = 17, and 17 is prime, so a − b = 1 and a + b = 17: a = 9, b = 8. Product <b>72</b>: D.'}
+];
+
+/* ---------- READING ---------- */
+var PASSAGES={F:{t:'Passage',x:'When engineers first designed long-span domes, they found that a perfect hemisphere is not the strongest shape. A hemisphere pushes outward at its base, and without a heavy ring of stone or iron to hold it, the walls tend to spread and crack. The builders of the Pantheon in Rome solved this by making the dome thick at its base and thin at its crown, and by using lighter concrete towards the top. Later architects, who understood the forces mathematically, preferred shapes slightly more pointed than a hemisphere, because the load then runs more directly downward. It would be a mistake, however, to conclude that the Roman builders knew less: their dome has stood for about nineteen centuries, longer than most structures designed with far more calculation.'}};
+var READ=[
+ {p:'F',lv:2,q:'What is the main point of the passage?',o:['A hemisphere is the ideal shape for every dome','Domes need careful handling of outward thrust, and the Roman builders achieved this without modern mathematics','The Pantheon is the only surviving dome','Modern architects have abandoned domes','Concrete is stronger than stone'],a:1,e:'The passage explains the outward-thrust problem, the Roman solution, the later mathematical refinement, and ends by defending the Romans: B. A and C are not claimed; D and E are not discussed.'},
+ {p:'F',lv:3,q:'Which statement can be inferred from the passage?',o:['A hemisphere with no support at its base is liable to spread and crack','Pointed domes are always stronger than hemispheres','The Romans used iron rings in every dome','The Pantheon dome is thicker at the top','Mathematics made older builders unnecessary'],a:0,e:'The text says that without a heavy ring “the walls tend to spread and crack”: <b>A</b>. B overstates (“slightly more pointed” is preferred, not “always”). C and D contradict or go beyond the text.'},
+ {p:'F',lv:2,q:'In the passage, “crown” most nearly means:',o:['a royal headdress','the topmost part of the dome','the base of the dome','a decorative ring','the weight of the structure'],a:1,e:'The dome is thick at its base and thin at its crown, so the crown is the <b>topmost part</b>.'},
+ {p:'F',lv:3,q:'What is the function of the sentence beginning “It would be a mistake, however”?',o:['It warns against reading the later improvements as proof that the earlier builders were ignorant','It introduces a new topic','It criticises modern architects','It proves that concrete is better than stone','It describes how the Pantheon was built'],a:0,e:'“However” signals a limit on the previous point: later builders refined the shape, but the longevity of the Roman dome shows the Romans were not ignorant: <b>A</b>.'},
+ {p:'F',lv:3,q:'Which finding would most weaken the claim that the Roman builders understood how to handle outward thrust?',o:['Evidence that the Pantheon’s dome was built with no variation in thickness and survived only because of unusually strong ground','Evidence that the dome has been repaired a few times','Evidence that Roman concrete was lighter than stone','Evidence that other domes were built later','Evidence that the dome is large'],a:0,e:'The claim rests on the thickness variation as a deliberate solution. If the dome had uniform thickness and survived for other reasons, that evidence is undermined: <b>A</b>. Repairs, lighter concrete and later domes do not remove the thickness variation.'},
+ {p:'F',lv:3,q:'Which best describes the author’s tone?',o:['Balanced and respectful of both the ancient and the later builders','Dismissive of ancient builders','Hostile to modern methods','Neutral with no evaluation at all','Humorous'],a:0,e:'The author notes the later mathematical improvements yet defends the Romans: balanced and respectful, <b>A</b>.'}
+];
+
+/* ---------- TIMED ---------- */
+var TM=[
+ {q:'What is the sum of the interior angles of a pentagon?',o:['360°','450°','540°','720°','900°'],a:2,e:'(5 − 2) × 180° = <b>540°</b>.'},
+ {q:'What is the area of a triangle with base 10 and height 6?',o:['16','30','32','60','120'],a:1,e:'½ × 10 × 6 = <b>30</b>.'},
+ {q:'A circle has area 49π. What is its circumference?',o:['7π','14π','21π','49π','98π'],a:1,e:'πr² = 49π gives r = 7, so the circumference is 2π · 7 = <b>14π</b>.'},
+ {q:'What is the length of the diagonal of a 6 by 8 rectangle?',o:['7','10','12','14','100'],a:1,e:'√(36 + 64) = √100 = <b>10</b>.'},
+ {q:'A square has area 50. What is the length of its diagonal?',o:['5√2','10','10√2','25','25√2'],a:1,e:'Side = √50 = 5√2. Diagonal = side × √2 = 5√2 · √2 = <b>10</b>. (Or d² = 2 × area = 100.)'},
+ {q:'Two similar solids have linear ratio 1 : 3. What is the ratio of their volumes?',o:['1 : 3','1 : 6','1 : 9','1 : 27','1 : 81'],a:3,e:'Volumes scale with the cube: 1³ : 3³ = <b>1 : 27</b>.'},
+ {q:'A cylinder and a cone have the same base and the same height. The cylinder’s volume is how many times the cone’s?',o:['2','3','4','π','1/3'],a:1,e:'V(cone) = ⅓ V(cylinder), so the cylinder is <b>3</b> times larger.'},
+ {q:'Which type of bond holds Na⁺ and Cl⁻ together in sodium chloride?',o:['Covalent','Ionic','Metallic','Hydrogen','Dipole–dipole'],a:1,e:'Electrostatic attraction between oppositely charged ions: <b>ionic</b>.'},
+ {q:'How many bonding pairs and lone pairs does the nitrogen atom have in NH₃?',o:['2 and 2','3 and 1','4 and 0','3 and 0','1 and 3'],a:1,e:'Three N–H bonds and one lone pair: <b>3 and 1</b>.'},
+ {q:'Which of these molecules is linear?',o:['H₂O','CO₂','NH₃','CH₄','SO₂'],a:1,e:'CO₂ has two domains and no lone pair: <b>linear</b>.'},
+ {q:'What is the strongest intermolecular force in liquid HF?',o:['London dispersion','Dipole–dipole only','Hydrogen bonding','Ionic bonding','Metallic bonding'],a:2,e:'H bonded to F, with lone pairs on F: <b>hydrogen bonding</b>.'},
+ {q:'Which of these molecules is polar?',o:['CH₄','CO₂','HCl','N₂','CCl₄'],a:2,e:'HCl has two different atoms and no cancelling: <b>polar</b>. The others are symmetric or homonuclear.'},
+ {q:'Which of these dissolves in water and then conducts electricity, but does not conduct as a solid?',o:['Copper','Sodium chloride','Sulfur','Diamond','Wax'],a:1,e:'<b>NaCl</b>: ions are free in solution but fixed in the solid lattice.'},
+ {q:'What is the hybridisation of carbon in methane?',o:['sp','sp²','sp³','sp³d','s²p²'],a:2,e:'Four σ bonds, no lone pair: four domains, <b>sp³</b>.'}
+];
+var TIMED=[].concat(
+  TM.slice(0,2),genPoly([6]),TM.slice(2,4),genDiag([10]),genRArea([[15,9]]),genSector([[10,36]]),TM.slice(4,7),genSolid([['cone',9,2]]),genBox([[4,4,6]]),genSim([['area',2,5]]),genInr([[7,24]]).slice(0,1),
+  TM.slice(7,10),genVsepr(['SO₃','NH₃','HCN']),TM.slice(10,12),genHyb(['H₂O']),genPolar(['H₂S']),TM.slice(12,14),genBp([1]),genBond([[['C–O','C–N','C–F','C–C'],'most']]),genVal(['CO₃²⁻'])
+);
+var TSEC=TIMED.map(function(q,i){return i<15?'M':'C';});
+var TSEC_N=TIMED.length,TSEC_SEC=TSEC_N*120;
+
+/* ---------- practice engine ---------- */
+var LVN={1:'Level 1 · warm-up',2:'Level 2 · core (real-exam level)',3:'Level 3 · exam-hard',4:'Level 4 · peak, harder than the real exam'};
+var SETS=[
+ {id:'M',bank:MATHS,box:'mBox',stat:'mStat',reset:'mReset',label:'Maths'},
+ {id:'C',bank:CHEM,box:'cBox',stat:'cStat',reset:'cReset',label:'Chemistry'},
+ {id:'X',bank:ACTUAL,box:'xBox',stat:'xStat',reset:'xReset',label:'Actual',actual:true},
+ {id:'E',bank:READ,box:'eBox',stat:'eStat',reset:'eReset',label:'Reading'}
+];
+function setOf(id){return SETS.filter(function(s){return s.id===id;})[0];}
+function buildSet(cfg){
+  var bank=cfg.bank,box=$(cfg.box),html='',last=0,lastP='';
+  bank.forEach(function(q,i){
+    var id=cfg.id+(i+1);
+    if(q.p){if(q.p!==lastP){html+='<div class="lvl">'+PASSAGES[q.p].t+'</div><div class="passage">'+PASSAGES[q.p].x+'</div>';lastP=q.p;}}
+    else if(!cfg.actual&&q.lv!==last){var cnt=bank.filter(function(z){return z.lv===q.lv;}).length;html+='<div class="lvl">'+LVN[q.lv]+'<span>'+cnt+' question'+(cnt>1?'s':'')+'</span></div>';last=q.lv;}
+    html+='<div class="q'+(cfg.actual?' actual':'')+'" id="q_'+id+'">'+(cfg.actual?'<div class="srcline"><span class="abadge">ACTUAL</span> '+q.src+'</div>':'')+'<div class="qt"><span class="qid">'+id+'</span><div class="qtx">'+q.q+'</div></div><div class="opts">'+
+      q.o.map(function(t,k){return '<button type="button" class="opt" data-q="'+id+'" data-k="'+k+'"><b>'+L[k]+'</b><span>'+t+'</span></button>';}).join('')+
+      '</div><div class="fb" id="fb_'+id+'"></div></div>';
+  });
+  box.innerHTML=html;
+  box.addEventListener('click',function(ev){
+    var b=ev.target.closest('.opt');if(!b)return;
+    var id=b.getAttribute('data-q'),k=+b.getAttribute('data-k');
+    if(S.ans[id]!==undefined)return;
+    S.ans[id]=k;save();paint(cfg,id);stats();
+  });
+  $(cfg.reset).addEventListener('click',function(){
+    bank.forEach(function(q,i){delete S.ans[cfg.id+(i+1)];});save();
+    bank.forEach(function(q,i){paint(cfg,cfg.id+(i+1));});stats();
+  });
+  bank.forEach(function(q,i){paint(cfg,cfg.id+(i+1));});
+}
+function paint(cfg,id){
+  var q=cfg.bank[+id.slice(cfg.id.length)-1],card=$('q_'+id),chosen=S.ans[id],fb=$('fb_'+id);
+  card.querySelectorAll('.opt').forEach(function(b){
+    var k=+b.getAttribute('data-k');b.classList.remove('ok','bad');b.disabled=chosen!==undefined;
+    if(chosen!==undefined){if(k===q.a)b.classList.add('ok');else if(k===chosen)b.classList.add('bad');}
+  });
+  if(chosen===undefined){fb.className='fb';fb.innerHTML='';return;}
+  var good=chosen===q.a;fb.className='fb show';
+  fb.innerHTML='<div class="v '+(good?'ok':'bad')+'">'+(good?'Correct.':'Not quite. Correct answer: '+L[q.a]+'.')+'</div>'+q.e;
+}
+function count(cfg){var a=0,c=0;cfg.bank.forEach(function(q,i){var v=S.ans[cfg.id+(i+1)];if(v!==undefined){a++;if(v===q.a)c++;}});return [a,c];}
+
+/* ---------- side checklist ---------- */
+var CHK=[
+ {t:'Plan and objectives',h:'#plan'},
+ {t:'Exp and logs lesson, lab',h:'#mlesson'},
+ {t:'Maths worked examples',h:'#mex'},
+ {t:'Maths practice',h:'#mprac',s:'M'},
+ {t:'Chemistry 1 lesson, lab',h:'#clesson'},
+ {t:'Chemistry worked examples',h:'#cex'},
+ {t:'Chemistry practice',h:'#cprac',s:'C'},
+ {t:'Actual exam questions',h:'#actual',s:'X'},
+ {t:'Reading drill',h:'#read',s:'E'},
+ {t:'Timed test',h:'#timed'},
+ {t:'Revision sheet',h:'#rev'},
+ {t:'Review my mistakes',h:'#mist'}
+];
+var side=$('side'),sideList=$('sideList');
+sideList.innerHTML=CHK.map(function(c,i){
+  return '<li data-h="'+c.h+'"><label class="sk"><input type="checkbox" data-i="'+i+'"'+(S.chk[i]?' checked':'')+' aria-label="Done: '+c.t+'"></label><a href="'+c.h+'">'+c.t+'</a>'+(c.s?'<small id="cnt_'+c.s+'"></small>':'')+'</li>';
+}).join('');
+sideList.addEventListener('change',function(ev){var c=ev.target;if(c.type!=='checkbox')return;S.chk[c.getAttribute('data-i')]=c.checked;save();stats();});
+sideList.addEventListener('click',function(ev){if(ev.target.tagName==='A'&&window.innerWidth<1100)side.classList.remove('open');});
+$('sideBtn').addEventListener('click',function(){side.classList.toggle('open');});
+$('sideX').addEventListener('click',function(){side.classList.remove('open');});
+if('IntersectionObserver' in window){
+  var secs=CHK.map(function(c){return document.querySelector(c.h);}).filter(Boolean);
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var h='#'+e.target.id;sideList.querySelectorAll('li').forEach(function(li){li.classList.toggle('now',li.getAttribute('data-h')===h);});}});},{rootMargin:'-15% 0px -70% 0px'});
+  secs.forEach(function(s){io.observe(s);});
+}
+
+/* ---------- stats ---------- */
+function stats(){
+  var tot=0,at=0,cor=0;
+  SETS.forEach(function(cfg){
+    var c=count(cfg);tot+=cfg.bank.length;at+=c[0];cor+=c[1];
+    $(cfg.stat).textContent=c[0]+' of '+cfg.bank.length+' answered · '+c[1]+' correct';
+    var el=$('cnt_'+cfg.id);if(el)el.textContent=c[0]+'/'+cfg.bank.length;
+  });
+  var ck=Object.keys(S.chk).filter(function(k){return S.chk[k];}).length;
+  var pct=Math.round(100*(at+ck)/(tot+CHK.length));
+  $('progBar').style.width=pct+'%';$('sideBar').style.width=pct+'%';
+  $('sideTxt').textContent=ck+' of '+CHK.length+' topics ticked · '+at+' of '+tot+' questions answered ('+cor+' correct)';
+  $('sideFab').textContent=ck+'/'+CHK.length;
+  var li='';
+  SETS.forEach(function(cfg){cfg.bank.forEach(function(q,i){var id=cfg.id+(i+1),v=S.ans[id];
+    if(v!==undefined&&v!==q.a){li+='<li><b>'+id+'</b>'+(cfg.actual?' <span class="abadge">ACTUAL</span>':'')+' · '+q.q.replace(/<table[\s\S]*?<\/table>/g,' [table] ')+'<br><span class="stat">Your answer '+L[v]+', correct answer '+L[q.a]+'. <a href="#q_'+id+'">Go to the question</a></span></li>';}});});
+  if(S.t&&S.t.done){TIMED.forEach(function(q,i){var v=S.t.sel[i];if(v!==undefined&&v!==null&&v!==q.a){li+='<li><b>T'+(i+1)+'</b> · '+q.q+'<br><span class="stat">Timed test: your answer '+L[v]+', correct answer '+L[q.a]+'.</span></li>';}});}
+  $('mistList').innerHTML=li||'<li style="border-left-color:var(--ok)">No mistakes logged yet. Keep going.</li>';
+}
+
+/* ---------- timed test (Start at top, Submit at the end) ---------- */
+var timer=null,left=TSEC_SEC;
+var tBox=$('tBox'),tmr=$('tmr'),tStart=$('tStart'),tSubmit=$('tSubmit'),tRes=$('tRes'),tHint=$('tHint');
+function fmt(s){var m=Math.floor(s/60),r=s%60;return (m<10?'0':'')+m+':'+(r<10?'0':'')+r;}
+function renderT(review){
+  var sel=S.t?S.t.sel:{};
+  tBox.innerHTML=TIMED.map(function(q,i){
+    var chosen=sel[i];
+    return '<div class="q '+(TSEC[i]==='C'?'sec-c':'sec-m')+'" id="tq'+i+'"><div class="qt"><span class="qid">T'+(i+1)+'</span><div class="qtx">'+q.q+'</div></div><div class="opts">'+
+      q.o.map(function(t,k){
+        var cls='opt';if(review){if(k===q.a)cls+=' ok';else if(k===chosen)cls+=' bad';}else if(k===chosen)cls+=' sel';
+        return '<button type="button" class="'+cls+'" data-t="'+i+'" data-k="'+k+'"'+(review?' disabled':'')+'><b>'+L[k]+'</b><span>'+t+'</span></button>';}).join('')+
+      '</div>'+(review?'<div class="fb show"><div class="v '+(chosen===q.a?'ok':'bad')+'">'+(chosen===undefined||chosen===null?'Left blank (0 points). Correct answer: '+L[q.a]+'.':(chosen===q.a?'Correct (+1).':'Wrong (−0.25). Correct answer: '+L[q.a]+'.'))+'</div>'+q.e+'</div>':'')+'</div>';
+  }).join('');
+}
+function answeredT(){return S.t?Object.keys(S.t.sel).length:0;}
+function startT(){
+  S.t={sel:{},done:false};left=TSEC_SEC;tRes.className='result';tRes.innerHTML='';
+  renderT(false);tStart.disabled=true;tSubmit.disabled=false;tmr.classList.remove('low');tmr.textContent=fmt(left);
+  tHint.textContent='0 of '+TSEC_N+' answered. Submit when you are done, or when the timer ends.';
+  clearInterval(timer);timer=setInterval(function(){left--;tmr.textContent=fmt(Math.max(left,0));if(left<=180)tmr.classList.add('low');if(left<=0){submitT();}},1000);
+}
+function submitT(){
+  clearInterval(timer);if(!S.t||S.t.done)return;S.t.done=true;
+  var c=0,w=0,b=0;TIMED.forEach(function(q,i){var v=S.t.sel[i];if(v===undefined||v===null)b++;else if(v===q.a)c++;else w++;});
+  var sc=c-0.25*w,used=TSEC_SEC-Math.max(left,0);
+  renderT(true);tStart.disabled=false;tSubmit.disabled=true;tHint.textContent='Submitted. Review your answers above, or press Reset to try again.';
+  tRes.className='result show';
+  tRes.innerHTML='<div class="row" style="justify-content:space-between;align-items:flex-end"><div><div class="stat">Your raw score</div><div class="big">'+sc.toFixed(2)+' <span style="font-size:20px">/ '+TSEC_N+'</span></div></div><div class="stat">Correct '+c+' · Wrong '+w+' · Blank '+b+'<br>Time used '+fmt(used)+' of '+fmt(TSEC_SEC)+'</div></div>'+
+   '<p style="margin:10px 0 0">'+(sc>=0.75*TSEC_N?'Strong. Keep this pace tomorrow.':sc>=0.5*TSEC_N?'Solid base. Review the wrong answers below and note which topic caused each.':'Review the lesson sections for the missed topics, then retry the test tomorrow.')+'</p>';
+  save();stats();
+  try{tRes.scrollIntoView({block:'center'});}catch(e){}
+}
+tStart.addEventListener('click',startT);
+tSubmit.addEventListener('click',submitT);
+$('tReset').addEventListener('click',function(){clearInterval(timer);S.t=null;left=TSEC_SEC;tmr.textContent=fmt(TSEC_SEC);tmr.classList.remove('low');tBox.innerHTML='';tRes.className='result';tRes.innerHTML='';tStart.disabled=false;tSubmit.disabled=true;tHint.textContent='Start the test first.';stats();});
+tBox.addEventListener('click',function(ev){
+  var b=ev.target.closest('.opt');if(!b||!S.t||S.t.done)return;
+  var i=+b.getAttribute('data-t'),k=+b.getAttribute('data-k');
+  if(S.t.sel[i]===k)delete S.t.sel[i];else S.t.sel[i]=k;renderT(false);
+  tHint.textContent=answeredT()+' of '+TSEC_N+' answered. Submit when you are done, or when the timer ends.';
+});
+$('wipe').addEventListener('click',function(){
+  if(!confirm('Clear all Day 6 answers and checklist ticks on this device?'))return;
+  S.ans={};S.chk={};S.t=null;save();location.reload();
+});
+
+/* ---------- labs ---------- */
+function nf(v){var r=Math.round(v*1000)/1000;return String(r).replace('-','−');}
+function drawSc(){
+  var r=+$('scR').value,t=+$('scT').value;$('scRv').textContent=r;$('scTv').textContent=t;
+  var cx=140,cy=140,R=12*r,rad=t*Math.PI/180;
+  var x1=cx+R,y1=cy,x2=cx+R*Math.cos(rad),y2=cy-R*Math.sin(rad),large=t>180?1:0;
+  var s='<circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="none" stroke="var(--line)" stroke-width="1.5"/>';
+  s+='<path d="M'+cx+','+cy+' L'+x1+','+y1+' A'+R+','+R+' 0 '+large+' 0 '+x2+','+y2+' Z" fill="var(--maths)" fill-opacity=".25" stroke="var(--maths)" stroke-width="2"/>';
+  s+='<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="var(--chem)" stroke-width="2.5"/><circle cx="'+cx+'" cy="'+cy+'" r="3.5" fill="var(--ink)"/>';
+  $('scSvg').innerHTML=s;
+  var arc=t/360*2*Math.PI*r,sec=t/360*Math.PI*r*r,tri=0.5*r*r*Math.sin(rad),seg=sec-tri;
+  $('scOut').innerHTML='Arc = <b>'+nf(arc)+'</b> (= '+nf(t/360*2*r)+'π)<br>Sector area = <b>'+nf(sec)+'</b> (= '+nf(t/360*r*r)+'π)<br>Triangle OAB (½r² sin θ) = <b>'+nf(tri)+'</b><br>Segment (orange chord) = sector − triangle = <b>'+nf(seg)+'</b>'+(t>180?'<br><span class="stat">For θ &gt; 180° the triangle term is negative: the segment is larger than the sector.</span>':'');
+}
+['scR','scT'].forEach(function(id){$(id).addEventListener('input',drawSc);});drawSc();
+function drawK(){
+  var k=parseFloat($('kS').value);$('kSv').textContent=nf(k);
+  $('kOut').innerHTML='<div class="tw"><table><tr><th>Quantity</th><th>Scales by</th><th>Unit cube becomes</th></tr><tr><td>Length</td><td>k = '+nf(k)+'</td><td>side '+nf(k)+'</td></tr><tr><td>Area</td><td>k² = '+nf(k*k)+'</td><td>face '+nf(k*k)+'</td></tr><tr><td>Volume</td><td>k³ = '+nf(k*k*k)+'</td><td>volume '+nf(k*k*k)+'</td></tr></table></div>';
+}
+$('kS').addEventListener('input',drawK);drawK();
+var spSel=$('spSel');
+spSel.innerHTML=SPC.map(function(s,i){return '<option value="'+i+'">'+s.f+'</option>';}).join('');
+function showSp(){
+  var s=SPC[+spSel.value],np=(s.l===0&&s.id);
+  $('spOut').innerHTML='<div class="tw"><table><tr><th>Species</th><td><b>'+s.f+'</b>'+(s.ion?' (ion)':'')+'</td></tr><tr><th>Valence electrons (Lewis)</th><td>'+s.tv+'</td></tr><tr><th>Electron domains on the centre</th><td>'+(s.b+s.l)+' ('+s.b+' bonding + '+s.l+' lone pair'+(s.l===1?'':'s')+')</td></tr><tr><th>Molecular shape</th><td><b>'+shapeOf(s)+'</b></td></tr><tr><th>Bond angle</th><td>'+angleOf(s)+'</td></tr><tr><th>Hybridisation of the centre</th><td>'+hybOf(s)+'</td></tr>'+(s.ion?'':'<tr><th>Polarity</th><td>'+(np?'nonpolar (symmetric, identical outer atoms, no lone pair)':'polar')+'</td></tr>')+'</table></div>';
+}
+spSel.addEventListener('change',showSp);spSel.value='1';showSp();
+/* plan table: exact counts */
+(function(){var tot=0,hard=0;SETS.forEach(function(c){tot+=c.bank.length;if(!c.actual)c.bank.forEach(function(q){if(q.lv>=3)hard++;});});$('planTot').textContent=tot+' (maths '+MATHS.length+', chemistry '+CHEM.length+', actual '+ACTUAL.length+', reading '+READ.length+')';$('planHard').textContent=hard+', plus the '+ACTUAL.length+' actual';})();
+
+/* ---------- init ---------- */
+SETS.forEach(buildSet);
+stats();
+})();
+
+</script>
+</body>
+</html>
