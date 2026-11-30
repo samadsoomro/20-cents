@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>CEnT-S Day 07 · Coordinates, trig and problem solving</title>
+<script>
+/* apply saved theme before paint (no flash) */
+(function(){try{var t=localStorage.getItem('cents_theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();
+</script>
+<style>
+:root{
+  --bg:#eef1f7; --grid:rgba(31,58,122,.07); --card:#ffffff; --card2:#f6f8fc; --ink:#13203d; --mute:#58637d;
+  --line:#d5dbea; --maths:#2556c4; --maths-soft:#e4ecff; --reason:#7a3db0; --reason-soft:#f0e6fb;
+  --read:#0b7a6e; --read-soft:#dcf5f1; --ok:#177a45; --ok-soft:#dcf4e6; --bad:#b3302f; --bad-soft:#fbe3e2;
+  --warn:#8a5a00; --warn-soft:#fff1cf; --shadow:0 1px 2px rgba(19,32,61,.06),0 6px 18px rgba(19,32,61,.05);
+  --serif:'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif;
+  --sans:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0c1220; --grid:rgba(140,170,255,.07); --card:#151e33; --card2:#1a2540; --ink:#e8edf8; --mute:#9aa7c4;
+    --line:#2a3757; --maths:#8aaeff; --maths-soft:#1c2c55; --reason:#c9a2ff; --reason-soft:#2c1f45;
+    --read:#4fd6c4; --read-soft:#10332f; --ok:#5fd68f; --ok-soft:#133622; --bad:#ff8a86; --bad-soft:#40201f;
+    --warn:#ffd27a; --warn-soft:#3a2d0e; --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.25);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0c1220; --grid:rgba(140,170,255,.07); --card:#151e33; --card2:#1a2540; --ink:#e8edf8; --mute:#9aa7c4;
+  --line:#2a3757; --maths:#8aaeff; --maths-soft:#1c2c55; --reason:#c9a2ff; --reason-soft:#2c1f45;
+  --read:#4fd6c4; --read-soft:#10332f; --ok:#5fd68f; --ok-soft:#133622; --bad:#ff8a86; --bad-soft:#40201f;
+  --warn:#ffd27a; --warn-soft:#3a2d0e; --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--sans);-webkit-text-size-adjust:100%}
+a{color:var(--maths)}
+:focus-visible{outline:3px solid var(--maths);outline-offset:2px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+
+/* top bar */
+.bar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar-in{max-width:1000px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:10px}
+.bar-in nav{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none}
+.bar-in nav::-webkit-scrollbar{display:none}
+.bar-in nav a{white-space:nowrap;text-decoration:none;color:var(--mute);font-size:14px;padding:6px 10px;border-radius:8px}
+.bar-in nav a:hover{background:var(--card2);color:var(--ink)}
+.home{display:inline-flex;align-items:center;gap:5px;font:600 13px var(--sans);text-decoration:none;color:var(--ink);background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;white-space:nowrap;flex:none;transition:border-color .15s,background .15s,color .15s}
+.home:hover{border-color:var(--maths);background:var(--maths-soft);color:var(--maths)}
+.tbtn{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:999px;padding:6px 12px;font:600 13px var(--sans);cursor:pointer;white-space:nowrap;flex:none}
+.prog{height:4px;background:var(--line)}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--maths),var(--reason),var(--read));transition:width .4s}
+
+/* hero */
+.hero{background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;border-bottom:1px solid var(--line)}
+.hero-in{max-width:1000px;margin:0 auto;padding:44px 16px 34px;display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:end}
+.dnum{font:800 clamp(88px,18vw,168px)/0.8 var(--serif);color:var(--maths);letter-spacing:-4px;margin:0}
+.dnum small{display:block;font:600 15px var(--sans);letter-spacing:0;color:var(--mute);margin-bottom:10px}
+.hero h1{font:700 clamp(26px,4.4vw,40px)/1.15 var(--serif);margin:0 0 10px}
+.hero p{margin:0 0 14px;color:var(--mute);max-width:60ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:13px;font-weight:600;padding:4px 11px;border-radius:999px;border:1px solid transparent}
+.c-m{background:var(--maths-soft);color:var(--maths)} .c-r{background:var(--reason-soft);color:var(--reason)} .c-e{background:var(--read-soft);color:var(--read)} .c-n{background:var(--card2);color:var(--mute);border-color:var(--line)}
+@media(max-width:640px){.hero-in{grid-template-columns:1fr;gap:12px}}
+
+main{max-width:1000px;margin:0 auto;padding:22px 16px 80px}
+section{margin:36px 0}
+h2{font:700 clamp(22px,3.4vw,30px)/1.2 var(--serif);margin:0 0 6px}
+h3{font:700 19px/1.3 var(--serif);margin:26px 0 8px}
+h4{font:700 15px var(--sans);margin:16px 0 6px}
+.sub{color:var(--mute);margin:0 0 16px}
+.sec-m h2{color:var(--maths)} .sec-r h2{color:var(--reason)} .sec-e h2{color:var(--read)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow);margin:14px 0}
+.card.flat{box-shadow:none;background:var(--card2)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px}
+.note,.trap,.tip{border-left:5px solid;border-radius:10px;padding:12px 16px;margin:14px 0}
+.note{background:var(--maths-soft);border-color:var(--maths)}
+.trap{background:var(--bad-soft);border-color:var(--bad)}
+.tip{background:var(--ok-soft);border-color:var(--ok)}
+.note b:first-child,.trap b:first-child,.tip b:first-child{display:block;margin-bottom:2px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--card2);font-weight:700}
+tr:last-child td{border-bottom:0}
+code,.m{font-family:var(--mono);font-size:.93em;background:var(--card2);padding:1px 6px;border-radius:5px;border:1px solid var(--line)}
+.eq{font:italic 1.1em var(--serif);text-align:center;margin:10px 0;padding:10px;background:var(--card2);border-radius:10px}
+ul,ol{padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+
+/* worked examples */
+.ex{border:1px solid var(--line);border-radius:14px;background:var(--card);margin:14px 0;overflow:hidden}
+.ex>.exh{padding:12px 18px;background:var(--card2);font-weight:700;border-bottom:1px solid var(--line)}
+.ex>.exb{padding:14px 18px}
+.step{display:grid;grid-template-columns:28px 1fr;gap:10px;margin:8px 0}
+.step i{font-style:normal;font-weight:700;width:24px;height:24px;border-radius:50%;background:var(--maths);color:var(--card);display:grid;place-items:center;font-size:13px}
+.sec-r .step i{background:var(--reason)}
+
+/* tools */
+.tool{display:grid;gap:10px}
+.tool label{font-weight:600;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input[type=text],input[type=number]{font:16px var(--mono);padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);min-width:0;flex:1 1 160px}
+.btn{border:0;border-radius:9px;padding:9px 16px;font:600 15px var(--sans);cursor:pointer;background:var(--maths);color:var(--card)}
+.btn.sec{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
+.btn.r{background:var(--reason)} .btn.e{background:var(--read)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.out{margin-top:6px;font-size:15px}
+.out table{margin-top:6px}
+.yes{color:var(--ok);font-weight:700}.no{color:var(--bad);font-weight:700}
+svg text{fill:currentColor;font-family:var(--sans)}
+.svgbox{display:grid;place-items:center;padding:6px}
+
+/* questions */
+.qh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+.stat{font-size:14px;color:var(--mute)}
+.lvl{display:flex;align-items:center;gap:10px;margin:22px 0 6px;font:700 17px var(--serif)}
+.lvl span{font:600 12px var(--sans);padding:3px 10px;border-radius:999px;background:var(--card2);color:var(--mute);border:1px solid var(--line)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:12px 0;box-shadow:var(--shadow)}
+.q .qt{display:flex;gap:10px;align-items:flex-start;font-size:16.5px}
+.q .qid{flex:none;font:700 13px var(--mono);padding:3px 8px;border-radius:7px;background:var(--maths-soft);color:var(--maths);margin-top:2px}
+.sec-r .q .qid{background:var(--reason-soft);color:var(--reason)} .sec-e .q .qid{background:var(--read-soft);color:var(--read)}
+.opts{display:grid;gap:8px;margin:12px 0 0}
+.opt{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:center;text-align:left;width:100%;font:15.5px var(--sans);color:var(--ink);background:var(--card2);border:1.5px solid var(--line);border-radius:11px;padding:9px 12px;cursor:pointer;transition:border-color .15s,background .15s}
+.opt:hover:not(:disabled){border-color:var(--maths)}
+.opt b{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 13px var(--sans);background:var(--card);border:1.5px solid var(--line)}
+.opt.sel{border-color:var(--maths);background:var(--maths-soft)} .opt.sel b{background:var(--maths);color:var(--card);border-color:var(--maths)}
+.opt.ok{border-color:var(--ok);background:var(--ok-soft)} .opt.ok b{background:var(--ok);color:var(--card);border-color:var(--ok)}
+.opt.bad{border-color:var(--bad);background:var(--bad-soft)} .opt.bad b{background:var(--bad);color:var(--card);border-color:var(--bad)}
+.opt:disabled{cursor:default}
+.fb{display:none;margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--card2);border:1px solid var(--line);font-size:15px}
+.fb.show{display:block}
+.fb .v{font-weight:700;margin-bottom:4px}
+.fb .v.ok{color:var(--ok)} .fb .v.bad{color:var(--bad)}
+.passage{background:var(--read-soft);border:1px solid var(--line);border-radius:14px;padding:18px 20px;font:17px/1.75 var(--serif);margin:12px 0}
+
+/* timed */
+.timer{font:700 28px var(--mono);padding:6px 14px;border-radius:12px;background:var(--card2);border:1px solid var(--line)}
+.timer.low{color:var(--bad);border-color:var(--bad)}
+.result{display:none;background:var(--card);border:2px solid var(--maths);border-radius:14px;padding:18px 20px;margin:14px 0}
+.result.show{display:block}
+.big{font:800 44px/1 var(--serif);color:var(--maths)}
+
+/* checklist & mistakes */
+.chk{display:grid;gap:8px}
+.chk label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.chk input{width:20px;height:20px;margin-top:2px;accent-color:var(--maths)}
+.mist{list-style:none;padding:0}
+.mist li{padding:10px 12px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--bad);border-radius:10px;margin:8px 0;font-size:15px}
+.pager{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;margin-top:40px}
+.pager a{display:block;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);text-decoration:none;color:var(--ink);font-weight:600}
+.pager a small{display:block;color:var(--mute);font-weight:400}
+.pager a.dis{opacity:.45;pointer-events:none}
+.pager a:nth-child(3){text-align:right}
+.pager a.mid{text-align:center;align-self:stretch;display:grid;place-items:center}
+@media(max-width:640px){.pager{grid-template-columns:1fr}.pager a:nth-child(3){text-align:left}}
+footer{color:var(--mute);font-size:13px;margin-top:30px;border-top:1px solid var(--line);padding-top:14px}
+
+/* day 2 additions */
+.ladder{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.rung{border-radius:12px;padding:10px 12px;border:1.5px solid var(--line);background:var(--card2)}
+.rung b{display:block;font-family:var(--serif);font-size:16px}
+.rung span{font-size:13.5px;color:var(--mute)}
+.rung.l1{border-left:6px solid var(--read)} .rung.l2{border-left:6px solid var(--maths)} .rung.l3{border-left:6px solid var(--reason)} .rung.l4{border-left:6px solid var(--bad);background:var(--bad-soft)}
+select{font:15.5px var(--sans);padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);width:100%;min-width:0;max-width:100%}
+input[type=range]{width:100%;accent-color:var(--maths)}
+
+/* day 4 additions: side checklist, actual questions, tables */
+.wrap{max-width:1320px;margin:0 auto;padding:0 16px;display:grid;grid-template-columns:minmax(0,1fr) 272px;gap:28px;align-items:start}
+.wrap main{max-width:none;margin:0;padding:22px 0 80px}
+.side{position:sticky;top:62px;align-self:start;padding-top:22px}
+.side-in{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;box-shadow:var(--shadow);max-height:calc(100vh - 84px);overflow:auto}
+.side-h{display:flex;justify-content:space-between;align-items:center;font:700 17px var(--serif)}
+.side-x{display:none}
+.side-prog{height:6px;background:var(--line);border-radius:6px;margin:10px 0 6px;overflow:hidden}
+.side-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--maths),var(--reason),var(--read));transition:width .4s}
+.side-list{list-style:none;margin:8px 0 0;padding:0}
+.side-list li{display:flex;align-items:center;gap:8px;padding:6px 6px;border-radius:8px;font-size:14px}
+.side-list li.now{background:var(--maths-soft)}
+.side-list a{color:var(--ink);text-decoration:none;flex:1}
+.side-list a:hover{text-decoration:underline}
+.side-list small{color:var(--mute);font-size:12px;white-space:nowrap}
+.sk input{width:18px;height:18px;accent-color:var(--ok);margin:0;cursor:pointer}
+.side-fab{display:none}
+@media(max-width:1099px){
+  .wrap{display:block}
+  .side{position:fixed;top:0;right:0;bottom:0;width:min(330px,88vw);z-index:40;padding:0;transform:translateX(105%);transition:transform .25s}
+  .side.open{transform:none;box-shadow:-10px 0 40px rgba(0,0,0,.35)}
+  .side-in{height:100%;max-height:none;border-radius:0;overflow:auto}
+  .side-x{display:inline-block;border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:8px;padding:4px 10px;font:600 13px var(--sans);cursor:pointer}
+  .side-fab{display:block;position:fixed;right:14px;bottom:14px;z-index:30;border:0;border-radius:999px;padding:11px 16px;background:var(--maths);color:var(--card);font:700 14px var(--sans);box-shadow:var(--shadow);cursor:pointer}
+}
+.qtx{min-width:0;overflow-x:auto}
+.dt{width:auto;margin:8px 0;font-size:14px;border:1px solid var(--line)}
+.dt th,.dt td{padding:5px 11px;border:1px solid var(--line)}
+.abadge{display:inline-block;font:700 12px var(--sans);letter-spacing:.05em;background:#a9701a;color:#fff;padding:2px 9px;border-radius:999px;vertical-align:middle}
+.q.actual{border-color:#a9701a;border-left:6px solid #a9701a}
+.srcline{font-size:13px;color:var(--mute);margin-bottom:8px}
+.warn{background:var(--warn-soft);border-left:5px solid var(--warn);border-radius:10px;padding:12px 16px;margin:12px 0}
+.endbar{border:2px solid var(--maths)}
+.no{color:var(--bad);font-weight:700}
+
+/* day 5 additions */
+:root{--chem:#b4501a;--chem-soft:#fde8dc}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--chem:#ffa66b;--chem-soft:#3a2315}}
+:root[data-theme="dark"]{--chem:#ffa66b;--chem-soft:#3a2315}
+.c-c{background:var(--chem-soft);color:var(--chem)}
+.sec-c h2{color:var(--chem)}
+.sec-c .q .qid{background:var(--chem-soft);color:var(--chem)}
+.sec-c .step i{background:var(--chem)}
+.btn.c{background:var(--chem)}
+.drill{display:inline-block;font:600 11px var(--sans);padding:1px 8px;border-radius:999px;background:var(--card2);color:var(--mute);border:1px solid var(--line);margin-left:6px;vertical-align:middle}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="bar-in">
+    <a class="home" href="index.html" aria-label="Back to Home">&larr; Back to Home</a>
+    <nav aria-label="Sections">
+      <a href="#plan">Plan</a><a href="#mlesson">Coordinates and trig</a><a href="#mprac">Maths practice</a>
+      <a href="#plesson">Problem solving</a><a href="#pprac">PS practice</a><a href="#actual">Actual questions</a>
+      <a href="#read">Reading</a><a href="#timed">Timed test</a><a href="#rev">Revision</a>
+    </nav>
+    <button class="tbtn" id="themeBtn" type="button" aria-label="Switch light or dark theme">Theme</button>
+  </div>
+  <div class="prog" aria-hidden="true"><i id="progBar"></i></div>
+</div>
+
+<header class="hero">
+  <div class="hero-in">
+    <p class="dnum"><small>Day</small>07</p>
+    <div>
+      <h1>The coordinate plane, trigonometry basics, and problem solving</h1>
+      <p>Maths today is the Cartesian plane: points, lines, circles and the basic trigonometry that goes with them. Reasoning today is Problem Solving and Mathematical Language, the biggest block in the Reasoning section: 6 of its 15 questions in the real 26 November report. Twelve real questions are inside.</p>
+      <div class="chips">
+        <span class="chip c-m">Mathematics · Coordinates and trig</span>
+        <span class="chip c-r">Reasoning · Problem solving</span>
+        <span class="chip c-e">Reading · claims and evidence</span>
+        <span class="chip c-n">About 5 h 30 min</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+<main>
+
+<!-- ============ PLAN ============ -->
+<section id="plan">
+  <h2>Today’s plan and objectives</h2>
+  <p class="sub">Official CISIA headings covered today, from the CEnT-S syllabus page.</p>
+
+  <div class="note"><b>What a real performance report shows (26 November 2026, one candidate)</b>A candidate shared the topic-by-topic report of the first sitting. It lists the section and topic area of every question, not the questions themselves. The question counts per topic were: <b>Maths</b> (15): Numbers 3, Algebra 3, Functions 3, Geometry 3, Exponentials and logarithms 1, Combinatorics and probability 1, Basic statistics 1. <b>Reasoning</b> (15): Problem solving and mathematical language 6, Data interpretation 5, Logic and deduction 4. <b>Chemistry</b> (10): one question in each of the ten topic areas. <b>Physics</b> (5): one in each of the five areas. This is one report, so treat it as strong evidence about the blueprint, not a guarantee. It also means Day 7’s problem-solving block carries the most weight of anything in Reasoning.</div>
+
+  <div class="grid2">
+    <div class="card">
+      <h4>By the end of today you can</h4>
+      <ul>
+        <li>use distance, midpoint, slope and the line equations, including parallel and perpendicular lines;</li>
+        <li>read a circle from its equation, and compute distance from a point to a line, chords and tangents;</li>
+        <li>use sin, cos, tan for acute and special angles, quadrant signs, and radians and arc length;</li>
+        <li>translate a worded problem into an equation, and solve percent, ratio, rate, work, mixture, average and age problems;</li>
+        <li>prove an expression equivalent or not (“all represent 225% of x except one”);</li>
+        <li>spot which quantity a question really asks for (share, count, or change).</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Syllabus coverage</h4>
+      <div class="tw"><table>
+        <tr><th>Section</th><th>Official topic covered</th></tr>
+        <tr><td>Mathematics</td><td>Geometry in the Cartesian plane: points, lines, circles; right-triangle trigonometry</td></tr>
+        <tr><td>Reasoning</td><td>Problem solving and mathematical language: percentages, ratios, proportions, rates, translation of text into expressions, units</td></tr>
+        <tr><td>Reading</td><td>Main idea, inference, function of a sentence, strengthening and weakening</td></tr>
+      </table></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h4>Difficulty ladder and workload</h4>
+    <div class="ladder">
+      <div class="rung l1"><b>Level 1</b><span>Warm-up. One rule, one step.</span></div>
+      <div class="rung l2"><b>Level 2</b><span>Core. Matches real-exam difficulty.</span></div>
+      <div class="rung l3"><b>Level 3</b><span>Exam-hard. Two ideas combined.</span></div>
+      <div class="rung l4"><b>Level 4 · peak</b><span>Harder than the real exam on purpose.</span></div>
+    </div>
+    <div class="tw" style="margin-top:12px"><table>
+      <tr><th>Day</th><th>Practice questions</th><th>Hard (Level 3 and 4)</th><th>Timed test</th><th>Actual</th></tr>
+      <tr><td>Day 05</td><td>126</td><td>64</td><td>28 q</td><td>12</td></tr>
+      <tr><td>Day 06</td><td>139</td><td>72</td><td>30 q</td><td>12</td></tr>
+      <tr><td><b>Day 07 (today)</b></td><td><b id="planTot">…</b></td><td><b id="planHard">…</b></td><td><b>34 q · 68 min</b></td><td><b>14</b></td></tr>
+    </table></div>
+    <p class="stat">Counts for today are computed from the page itself.</p>
+  </div>
+
+  <div class="card flat">
+    <h4>Time plan (about 5 h 30 min, split over two sittings)</h4>
+    <div class="tw"><table>
+      <tr><th>Block</th><th>Minutes</th><th>What to do</th></tr>
+      <tr><td>Coordinates and trig lesson, labs, examples</td><td>50</td><td>Redo each example on paper</td></tr>
+      <tr><td>Maths practice</td><td>70</td><td>Sketch each question</td></tr>
+      <tr><td>Problem-solving lesson and examples</td><td>40</td><td>Learn the translation table</td></tr>
+      <tr><td>Problem-solving practice</td><td>70</td><td>Write the equation before computing</td></tr>
+      <tr><td>Actual exam questions (14)</td><td>28</td><td>Two minutes each</td></tr>
+      <tr><td>Reading drill (6)</td><td>15</td><td>One passage</td></tr>
+      <tr><td>Timed test (34 questions)</td><td>68</td><td>Real scoring: +1, 0, −0.25</td></tr>
+      <tr><td>Error review</td><td>20</td><td>Re-do every wrong answer from scratch</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<!-- ============ MATHS LESSON ============ -->
+<section id="mlesson" class="sec-m">
+  <h2>Mathematics lesson: coordinates and trigonometry</h2>
+  <p class="sub">Always sketch, and test your answer against the sketch.</p>
+
+  <h3>1. Points and distance</h3>
+  <div class="card">
+    <div class="eq">d = √[(x₂ − x₁)² + (y₂ − y₁)²] &nbsp;·&nbsp; midpoint = ((x₁ + x₂)/2, (y₁ + y₂)/2)</div>
+    <ul>
+      <li>To find an endpoint from the midpoint: B = 2M − A.</li>
+      <li>Reflections: in the x-axis (x, y) → (x, −y); in the y-axis → (−x, y); in the line y = x → (y, x); in the origin → (−x, −y).</li>
+      <li>Area of a triangle from coordinates: ½|x₁(y₂ − y₃) + x₂(y₃ − y₁) + x₃(y₁ − y₂)|. If one side is horizontal or vertical, use ½ · base · height.</li>
+    </ul>
+  </div>
+
+  <h3>2. Lines</h3>
+  <div class="tw"><table>
+    <tr><th>Form</th><th>Use</th></tr>
+    <tr><td>y = mx + q</td><td>slope m, y-intercept q</td></tr>
+    <tr><td>y − y₁ = m(x − x₁)</td><td>through a point with a given slope</td></tr>
+    <tr><td>m = (y₂ − y₁)/(x₂ − x₁)</td><td>through two points</td></tr>
+    <tr><td>ax + by + c = 0</td><td>slope −a/b; intercepts −c/a (x) and −c/b (y)</td></tr>
+    <tr><td>x/p + y/q = 1</td><td>intercepts p and q</td></tr>
+  </table></div>
+  <div class="card">
+    <ul>
+      <li><b>Parallel:</b> equal slopes. <b>Perpendicular:</b> slopes multiply to −1 (m and −1/m). A vertical line has no slope.</li>
+      <li><b>Distance from (x₀, y₀) to ax + by + c = 0:</b> |ax₀ + by₀ + c|/√(a² + b²). Between parallel lines ax + by + c₁ = 0 and ax + by + c₂ = 0: |c₁ − c₂|/√(a² + b²).</li>
+      <li>Intersection: solve the two equations together.</li>
+    </ul>
+    <div class="trap"><b>Trap</b>Intercepts of 2x − 3y = 12: x-intercept is where y = 0 (x = 6), y-intercept where x = 0 (y = −4). The exam offers both.</div>
+  </div>
+
+  <h3>3. Circles</h3>
+  <div class="card">
+    <div class="eq">(x − h)² + (y − k)² = r² &nbsp;⇔&nbsp; x² + y² + ax + by + c = 0 with centre (−a/2, −b/2) and r² = a²/4 + b²/4 − c</div>
+    <ul>
+      <li><b>Line and circle:</b> compare the distance from the centre to the line with r. Less than r: two intersections; equal: tangent; greater: none.</li>
+      <li><b>Chord length</b> = 2√(r² − d²), where d is the distance from the centre to the line.</li>
+      <li>A circle through a given point with a given centre: r is the distance between them.</li>
+      <li>A disc cut by a line that excludes the centre keeps less than half the disc (Day 6 trick).</li>
+    </ul>
+  </div>
+
+  <h3>4. Trigonometry basics</h3>
+  <div class="card">
+    <ul>
+      <li>In a right triangle: sin = opposite/hypotenuse; cos = adjacent/hypotenuse; tan = opposite/adjacent.</li>
+      <li>On the unit circle the point at angle θ is (cos θ, sin θ), and tan θ = sin θ/cos θ. sin²θ + cos²θ = 1.</li>
+      <li><b>Quadrant signs:</b> I all positive; II only sin positive; III only tan positive; IV only cos positive.</li>
+      <li><b>Reference angle:</b> find the acute angle, then apply the sign of the quadrant (cos 150° = −cos 30°).</li>
+      <li><b>Radians:</b> π rad = 180°. Arc length = rθ; sector area = ½r²θ (θ in radians).</li>
+    </ul>
+  </div>
+  <div class="tw"><table>
+    <tr><th>θ</th><th>0°</th><th>30°</th><th>45°</th><th>60°</th><th>90°</th></tr>
+    <tr><td>sin θ</td><td>0</td><td>1/2</td><td>√2/2</td><td>√3/2</td><td>1</td></tr>
+    <tr><td>cos θ</td><td>1</td><td>√3/2</td><td>√2/2</td><td>1/2</td><td>0</td></tr>
+    <tr><td>tan θ</td><td>0</td><td>√3/3</td><td>1</td><td>√3</td><td>undefined</td></tr>
+  </table></div>
+  <div class="trap" style="margin-top:12px"><b>Trap</b>Given sin x = 1/2 with 90° &lt; x &lt; 180°, x is 150°, not 30°. cos x and tan x are then negative. The range of the angle is part of the question.</div>
+
+  <h3>Two labs</h3>
+  <div class="grid2">
+    <div class="card tool">
+      <h4>Lab 1: the unit circle</h4>
+      <label for="ucT">angle θ = <span id="ucTv">150</span>°</label><input id="ucT" type="range" min="0" max="360" step="15" value="150">
+      <div class="svgbox"><svg id="ucSvg" viewBox="0 0 280 280" width="100%" style="max-width:300px" role="img" aria-label="Unit circle with the point at angle theta"></svg></div>
+      <div class="out" id="ucOut"></div>
+    </div>
+    <div class="card tool">
+      <h4>Lab 2: two points and the line through them</h4>
+      <div class="row"><label for="lnX1">A</label><input id="lnX1" type="number" value="1" style="max-width:70px"><input id="lnY1" type="number" value="2" style="max-width:70px"><label for="lnX2">B</label><input id="lnX2" type="number" value="5" style="max-width:70px"><input id="lnY2" type="number" value="5" style="max-width:70px"></div>
+      <div class="svgbox"><svg id="lnSvg" viewBox="0 0 280 280" width="100%" style="max-width:300px" role="img" aria-label="Two points and the line through them"></svg></div>
+      <div class="out" id="lnOut"></div>
+    </div>
+  </div>
+
+  <h3 id="mex">Worked examples</h3>
+  <div class="ex"><div class="exh">Example 1 · A line through a point, perpendicular to another</div><div class="exb">
+    <p>Find the equation of the line through (4, 3) perpendicular to y = 2x + 1.</p>
+    <div class="step"><i>1</i><div>The given slope is 2, so the perpendicular slope is −1/2.</div></div>
+    <div class="step"><i>2</i><div>y − 3 = −(1/2)(x − 4) gives <b>y = −x/2 + 5</b>.</div></div>
+  </div></div>
+  <div class="ex"><div class="exh">Example 2 · Chord from a line and a circle</div><div class="exb">
+    <p>The circle x² + y² − 4x + 6y − 12 = 0 and the line x = 5: chord length?</p>
+    <div class="step"><i>1</i><div>Centre (2, −3), r² = 4 + 9 + 12 = 25, r = 5.</div></div>
+    <div class="step"><i>2</i><div>Distance from the centre to x = 5 is 3, so half-chord = √(25 − 9) = 4, chord <b>8</b>.</div></div>
+  </div></div>
+  <div class="ex"><div class="exh">Example 3 · Quadrants</div><div class="exb">
+    <p>sin θ = 5/13 and 90° &lt; θ &lt; 180°. Find cos θ and tan θ.</p>
+    <div class="step"><i>1</i><div>The adjacent side is 12 (5-12-13). In quadrant II cosine and tangent are negative.</div></div>
+    <div class="step"><i>2</i><div>cos θ = <b>−12/13</b>, tan θ = <b>−5/12</b>.</div></div>
+  </div></div>
+  <div class="ex"><div class="exh">Example 4 · A parameter and a known point</div><div class="exb">
+    <p>3x + (k − 1)y = 0 and x − ky = 2 − k. If (m, 1) is a solution, find m.</p>
+    <div class="step"><i>1</i><div>Put y = 1, x = m in the second equation: m − k = 2 − k, so m = 2.</div></div>
+    <div class="step"><i>2</i><div>(The first equation then gives k = −5, which is consistent.) <b>m = 2</b>.</div></div>
+  </div></div>
+</section>
+
+<!-- ============ MATHS PRACTICE ============ -->
+<section id="mprac" class="sec-m">
+  <h2>Mathematics practice: coordinates and trigonometry</h2>
+  <p class="sub">Sketch first, then tap your answer. Questions marked “drill” are generated with computed answers.</p>
+  <div class="qh"><span class="stat" id="mStat"></span><button class="btn sec" id="mReset" type="button">Reset this set</button></div>
+  <div id="mBox"></div>
+</section>
+
+<!-- ============ PROBLEM SOLVING LESSON ============ -->
+<section id="plesson" class="sec-r">
+  <h2>Reasoning lesson: problem solving and mathematical language</h2>
+  <p class="sub">Six of the fifteen Reasoning questions in the real 26 November report. The skill is translation: words to an equation, quickly and without slips.</p>
+
+  <h3>1. Translating words</h3>
+  <div class="tw"><table>
+    <tr><th>Words</th><th>Maths</th></tr>
+    <tr><td>“of”, with a percentage or fraction</td><td>× (30% of 250 = 0.3 × 250)</td></tr>
+    <tr><td>“is”, “was”, “gives”</td><td>=</td></tr>
+    <tr><td>“x less than y”</td><td>y − x (order reverses)</td></tr>
+    <tr><td>“x is 20% more than y”</td><td>x = 1.2y</td></tr>
+    <tr><td>“x is 20% of y”</td><td>x = 0.2y</td></tr>
+    <tr><td>“at least k”, “at most k”</td><td>≥ k, ≤ k</td></tr>
+    <tr><td>“per”, “each”</td><td>÷</td></tr>
+    <tr><td>ratio a : b</td><td>parts a and b out of a + b</td></tr>
+  </table></div>
+
+  <h3>2. Percentages</h3>
+  <div class="card">
+    <ul>
+      <li>Changes multiply: +20% then −10% is 1.2 × 0.9 = 1.08, so +8%. Never add the percentages.</li>
+      <li>To undo a change, divide by its multiplier. After a 15% discount, original = price/0.85.</li>
+      <li><b>Percent of a percent:</b> multiply. 40% of 25% = 10%.</li>
+      <li>“All of the listed expressions represent 225% of x except one”: convert each option to a multiple of x (2.25x). The odd one out has an extra constant or a different factor.</li>
+    </ul>
+  </div>
+
+  <h3>3. Ratio and proportion</h3>
+  <div class="card">
+    <ul>
+      <li>A ratio a : b splits a total T into T·a/(a + b) and T·b/(a + b).</li>
+      <li><b>Mixing ratio “1 : 24 powder to water”</b> means 1 part powder in 25 parts of mixture, not 1 in 24.</li>
+      <li><b>Direct:</b> y/x constant. <b>Inverse:</b> xy constant: workers × days constant.</li>
+      <li>When a total changes and the number of people changes, compute the new total first, then divide.</li>
+    </ul>
+  </div>
+
+  <h3>4. Rates, speed and work</h3>
+  <div class="card">
+    <ul>
+      <li>distance = speed × time. <b>Average speed</b> = total distance ÷ total time (for two equal halves: 2v₁v₂/(v₁ + v₂)).</li>
+      <li><b>Meeting and catching up:</b> add the speeds when approaching, subtract when chasing. Account for a head start.</li>
+      <li><b>Work:</b> add the <i>rates</i>. Tanks: 1/a + 1/b; a drain subtracts.</li>
+      <li>km/h to m/s: divide by 3.6.</li>
+    </ul>
+  </div>
+
+  <h3>5. Averages, mixtures, ages, integers</h3>
+  <div class="card">
+    <ul>
+      <li><b>Mean:</b> total = mean × count. Removing or adding a value: compare the totals.</li>
+      <li><b>Mixtures:</b> add the amounts of pure substance, divide by the total volume. Do not average the percentages unless the volumes are equal.</li>
+      <li><b>Ages:</b> write the relation now and the relation later, and solve.</li>
+      <li><b>Consecutive integers:</b> the average of an odd count is the middle value.</li>
+    </ul>
+  </div>
+
+  <h3>6. Working with an unknown quantity</h3>
+  <div class="card">
+    <p>If a problem fixes one quantity indirectly (“M is the average over the four seasons”), build the expression from <i>what M applies to</i>. In the Martin question, M applies to the 34 regular episodes only, so the four special episodes of 60 minutes must be added separately.</p>
+    <div class="trap"><b>Trap</b>Choose the quantity the question asks for. “Probability that a picture labelled cat is a cat” divides by the number <i>labelled</i> cat, not by the number of cats.</div>
+  </div>
+
+  <h3 id="pex">Worked examples</h3>
+  <div class="ex"><div class="exh">Example 1 · A total that changes with the group</div><div class="exb">
+    <p>Six friends pay €20 each. Two more join and the total price rises by 20%. What does each pay?</p>
+    <div class="step"><i>1</i><div>Old total: 6 × 20 = 120. New total: 1.2 × 120 = 144.</div></div>
+    <div class="step"><i>2</i><div>Eight friends: 144/8 = <b>€18</b>.</div></div>
+  </div></div>
+  <div class="ex"><div class="exh">Example 2 · A scene moved between trailers</div><div class="exb">
+    <p>Trailer L is 23 s longer than S. A scene of length x moves from L to S, and S becomes 3 s longer than L. Find x.</p>
+    <div class="step"><i>1</i><div>After the move: (S + x) − (L − x) = 3.</div></div>
+    <div class="step"><i>2</i><div>With L = S + 23: 2x − 23 = 3, so <b>x = 13</b>.</div></div>
+  </div></div>
+  <div class="ex"><div class="exh">Example 3 · A mixing ratio</div><div class="exb">
+    <p>Dilute powder in water 1 : 24 by weight. How much powder for 1.5 kg of glue?</p>
+    <div class="step"><i>1</i><div>1 part powder in 1 + 24 = 25 parts of mixture.</div></div>
+    <div class="step"><i>2</i><div>1 500 g ÷ 25 = <b>60 g</b> of powder, 1 440 g of water.</div></div>
+  </div></div>
+  <div class="ex"><div class="exh">Example 4 · Work rates</div><div class="exb">
+    <p>Alice alone: 4 h. Together with Bob: 2.4 h. Bob alone?</p>
+    <div class="step"><i>1</i><div>Together 1/2.4 = 5/12 per hour; Alice 1/4 = 3/12.</div></div>
+    <div class="step"><i>2</i><div>Bob = 2/12 = 1/6 per hour: <b>6 hours</b>.</div></div>
+  </div></div>
+</section>
+
+<!-- ============ PS PRACTICE ============ -->
+<section id="pprac" class="sec-r">
+  <h2>Problem-solving practice</h2>
+  <p class="sub">Write the equation before computing. Questions marked “drill” are generated with computed answers.</p>
+  <div class="qh"><span class="stat" id="pStat"></span><button class="btn sec r" id="pReset" type="button">Reset this set</button></div>
+  <div id="pBox"></div>
+</section>
+
+<!-- ============ ACTUAL QUESTIONS ============ -->
+<section id="actual" data-private="true">
+  <h2>Actual exam questions <span class="abadge">ACTUAL</span></h2>
+  <p class="sub">Fourteen questions from the real-exam material in your own files: four maths, seven problem-solving, and three revision or preview. Each shows its source. Two minutes each.</p>
+  <div class="warn"><b>Private study only.</b> CISIA states that exam questions may not be reproduced or circulated. Keep this page off the public internet: delete the whole <code>&lt;section id="actual"&gt;</code> before deploying, or password-protect the project.</div>
+  <div class="note"><b>Reliability.</b>I can only confirm what your files show. Where a photo cuts off an option I say so. Answers and explanations are my own. One more finding: Otranto Maths Q15 (cubic divisible by (x − 1) and (x + 2)) solves to a + b = −3 by my calculation, and −3 is not among its listed options, so I left it out.</div>
+  <div class="qh"><span class="stat" id="xStat"></span><button class="btn sec" id="xReset" type="button">Reset this set</button></div>
+  <div id="xBox"></div>
+</section>
+
+<!-- ============ READING ============ -->
+<section id="read" class="sec-e">
+  <h2>Reading drill: claims and evidence</h2>
+  <p class="sub">Method: separate the claim, each objection, the reply, and the admission. About 9 minutes.</p>
+  <div class="qh"><span class="stat" id="eStat"></span><button class="btn sec e" id="eReset" type="button">Reset this set</button></div>
+  <div id="eBox"></div>
+</section>
+
+<!-- ============ TIMED ============ -->
+<section id="timed">
+  <h2>Timed test: 34 questions, 68 minutes</h2>
+  <p class="sub">Two minutes per question. Press <b>Start</b> here, answer the questions below (16 maths, then 18 problem solving), then press <b>Submit</b> at the very bottom of the test. Scoring is real: +1 correct, 0 blank, −0.25 wrong. Tap a chosen option again to clear it.</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div class="timer" id="tmr" aria-live="off">68:00</div>
+      <div class="row"><button class="btn" id="tStart" type="button">Start test</button><button class="btn sec" id="tReset" type="button">Reset</button></div>
+    </div>
+  </div>
+  <div class="result" id="tRes" role="status"></div>
+  <div id="tBox"></div>
+  <div class="card endbar" id="tEnd">
+    <b>End of test.</b> Check your blanks, then submit. A wrong answer costs 0.25; a blank costs nothing.
+    <div class="row" style="margin-top:10px"><button class="btn" id="tSubmit" type="button" disabled>Submit test</button><span class="stat" id="tHint">Start the test first.</span></div>
+  </div>
+</section>
+
+<!-- ============ REVISION ============ -->
+<section id="rev">
+  <h2>Revision sheet for Day 7</h2>
+  <div class="grid2">
+    <div class="card sec-m">
+      <h4 style="color:var(--maths)">Coordinates and trig</h4>
+      <ul>
+        <li>d = √(Δx² + Δy²); midpoint = averages; B = 2M − A.</li>
+        <li>Parallel: same m. Perpendicular: m₁m₂ = −1.</li>
+        <li>Point to line: |ax₀ + by₀ + c|/√(a² + b²).</li>
+        <li>Circle: centre (−a/2, −b/2); r² = a²/4 + b²/4 − c. Chord 2√(r² − d²).</li>
+        <li>sin 30° = 1/2, cos 60° = 1/2, tan 45° = 1, sin 60° = √3/2.</li>
+        <li>Quadrants: I all, II sin, III tan, IV cos.</li>
+        <li>π = 180°; arc = rθ.</li>
+      </ul>
+    </div>
+    <div class="card sec-r">
+      <h4 style="color:var(--reason)">Problem solving</h4>
+      <ul>
+        <li>Percent changes multiply. Undo by dividing.</li>
+        <li>Ratio a : b of T: T·a/(a + b). Mixing 1 : 24 means 1 in 25.</li>
+        <li>Workers × days constant. Work: add rates.</li>
+        <li>Average speed = total distance ÷ total time.</li>
+        <li>Mean: total = mean × count.</li>
+        <li>Mixtures: add the pure amounts; divide by the total volume.</li>
+        <li>Ask what the question really counts (labelled vs actual, share vs number).</li>
+      </ul>
+    </div>
+  </div>
+  <div class="trap"><b>Six traps from today</b>① x-intercept and y-intercept swapped; ② the angle’s range ignored (150° vs 30°); ③ percent changes added; ④ mixing ratio read as 1 in 24; ⑤ simple average of speeds or of concentrations; ⑥ dividing by the wrong total (all cats instead of labelled cats).</div>
+</section>
+
+<!-- ============ MISTAKES ============ -->
+<section id="mist">
+  <h2>Mistakes to review</h2>
+  <ul class="mist" id="mistList"></ul>
+  <p class="stat">Redo each of these on paper tomorrow morning for five minutes. A mistake you can solve cold the next day is fixed.</p>
+  <div class="row"><button class="btn sec" id="wipe" type="button">Clear all my Day 7 answers and checks</button></div>
+</section>
+
+<nav class="pager" aria-label="Day navigation">
+  <a href="Day-06.html"><small>Previous: Day 06</small>Geometry and bonding</a>
+  <a class="mid" href="index.html">20-day overview</a>
+  <a href="Day-08.html"><small>Next: Day 08</small>Counting, probability, statistics and Physics 1</a>
+</nav>
+
+<footer>
+  Independent study material, not issued or endorsed by CISIA. Exam structure and syllabus follow the CISIA CEnT-S page: 65 questions, 140 minutes, six sections. Practice questions are original and each answer was checked by independent calculation. Questions marked ACTUAL come from third-party material in the student’s own files; their authenticity is as labelled by those sources.
+</footer>
+</main>
+
+<aside class="side" id="side" aria-label="Day 7 checklist">
+  <div class="side-in">
+    <div class="side-h"><b>Checklist</b><button class="side-x" id="sideX" type="button" aria-label="Close checklist">Close</button></div>
+    <div class="side-prog"><i id="sideBar"></i></div>
+    <div class="stat" id="sideTxt"></div>
+    <ol class="side-list" id="sideList"></ol>
+    <div class="stat" style="margin-top:8px">Tick a topic when you finish it. Click a name to jump to it.</div>
+  </div>
+</aside>
+</div>
+<button class="side-fab" id="sideBtn" type="button" aria-controls="side">Checklist <span id="sideFab"></span></button>
+
+<script>
+(function(){
+'use strict';
+var L='ABCDE',KEY='cents_day07_v1';
+var S={ans:{},chk:{},t:null};
+function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&typeof o==='object'){S.ans=o.ans||{};S.chk=o.chk||{};}}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({ans:S.ans,chk:S.chk}));}catch(e){}}
+load();
+function $(id){return document.getElementById(id);}
+
+/* ---------- theme ---------- */
+var tb=$('themeBtn');
+function curTheme(){var t=document.documentElement.getAttribute('data-theme');if(t)return t;return window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}
+function paintBtn(){tb.textContent=curTheme()==='dark'?'Light mode':'Dark mode';}
+tb.addEventListener('click',function(){var n=curTheme()==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',n);try{localStorage.setItem('cents_theme',n);}catch(e){}paintBtn();});
+paintBtn();
+
+/* ---------- banks (handwritten answers verified; drills computed in code) ---------- */
+function sub(n){return String(n).replace(/\d/g,function(d){return '₀₁₂₃₄₅₆₇₈₉'[+d];});}
+function sup(n){return '<sup>'+n+'</sup>';}
+function T(head,rows){return '<table class="dt"><tr>'+head.map(function(h){return '<th>'+h+'</th>';}).join('')+'</tr>'+rows.map(function(r){return '<tr>'+r.map(function(c){return '<td>'+c+'</td>';}).join('')+'</tr>';}).join('')+'</table>';}
+var POS=2;
+function mk(lv,q,right,wrongs,e){
+  POS=(POS+2)%5;var pos=POS;
+  var w=[];wrongs.forEach(function(x){x=String(x);if(x!==String(right)&&w.indexOf(x)<0)w.push(x);});
+  var k=1;while(w.length<4){var c=isNaN(+right)?String(right)+k:String(+right+k+3);if(c!==String(right)&&w.indexOf(c)<0)w.push(c);k++;}
+  w=w.slice(0,4);w.splice(pos,0,String(right));
+  return {lv:lv,q:q+' <span class="drill">drill</span>',o:w,a:pos,e:e};
+}
+function chk(cond,msg){if(!cond)throw new Error('generator check failed: '+msg);}
+
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);return b===0?a:gcd(b,a%b);}
+function frac(n,d){if(d<0){n=-n;d=-d;}var g=gcd(n,d)||1;n/=g;d/=g;return d===1?String(n):n+'/'+d;}
+function PI(n,d){d=d||1;var g=gcd(n,d);n/=g;d/=g;var s=(n===1?'':String(n))+'π';return d===1?s:(n===1?'π/'+d:n+'π/'+d);}
+function pt(x,y){return '('+x+', '+y+')';}
+/* ----- maths generators: coordinates and trigonometry ----- */
+function genDist(items){return items.map(function(t){var dx=t[2]-t[0],dy=t[3]-t[1],d=Math.sqrt(dx*dx+dy*dy);chk(Number.isInteger(d),'dist');
+  return mk(2,'What is the distance between '+pt(t[0],t[1])+' and '+pt(t[2],t[3])+'?',d,[Math.abs(dx)+Math.abs(dy),d+1,d-1,dx*dx+dy*dy],'Distance = √(Δx² + Δy²) = √('+dx*dx+' + '+dy*dy+') = √'+(dx*dx+dy*dy)+' = <b>'+d+'</b>.');});}
+function genMidOther(items){return items.map(function(t){var Bx=2*t[0]-t[2],By=2*t[1]-t[3];
+  return mk(2,'M'+pt(t[0],t[1])+' is the midpoint of segment AB and A is '+pt(t[2],t[3])+'. What are the coordinates of B?',pt(Bx,By),[pt(t[0]-t[2],t[1]-t[3]),pt(t[0]+t[2],t[1]+t[3]),pt(Bx+1,By),pt(By,Bx)],'The midpoint is the average, so B = 2M − A = '+pt('2('+t[0]+') − '+t[2],'2('+t[1]+') − '+t[3])+' = <b>'+pt(Bx,By)+'</b>.');});}
+function genLine(items){return items.map(function(t){var dx=t[2]-t[0],dy=t[3]-t[1],bn=t[1]*dx-dy*t[0],b=frac(bn,dx),m=frac(dy,dx);
+  return mk(2,'What is the y-intercept of the line through '+pt(t[0],t[1])+' and '+pt(t[2],t[3])+'?',b,[m,frac(-bn,dx),frac(bn+dx,dx),String(t[1])],'Slope m = '+dy+'/'+dx+' = '+m+'. Then b = y₁ − m·x₁ = '+t[1]+' − ('+m+')('+t[0]+') = <b>'+b+'</b>.');});}
+function genPerp(items){return items.map(function(t){var n=t[0],d=t[1],q=t[2],x0=t[3],y0=t[4],bn=y0*n+d*x0,b=frac(bn,n);
+  return mk(3,'What is the y-intercept of the line through '+pt(x0,y0)+' perpendicular to y = '+(n===d?'':(d===1?(n===1?'':n):'('+frac(n,d)+')'))+'x'+(q===0?'':(q<0?' − '+(-q):' + '+q))+'?',b,[frac(y0*n-d*x0,n),frac(bn,d),String(q),frac(-bn,n)],'The given slope is '+frac(n,d)+', so the perpendicular slope is '+frac(-d,n)+'. Then b = y₀ − m·x₀ = '+y0+' − ('+frac(-d,n)+')('+x0+') = <b>'+b+'</b>.');});}
+function genCircR(items){return items.map(function(t){var a=t[0],b=t[1],c=t[2],r2=(a*a+b*b)/4-c,r=Math.sqrt(r2);chk(Number.isInteger(r),'circr');
+  return mk(3,'What is the radius of the circle x² + y²'+(a===0?'':(a<0?' − '+(-a):' + '+a)+'x')+(b===0?'':(b<0?' − '+(-b):' + '+b)+'y')+(c===0?'':(c<0?' − '+(-c):' + '+c))+' = 0?',r,[r2,r+1,r-1,Math.sqrt(Math.abs(c))],'Complete the squares: centre ('+(-a/2)+', '+(-b/2)+'), and r² = (a/2)² + (b/2)² − c = '+(a*a/4)+' + '+(b*b/4)+' − ('+c+') = '+r2+'. So <b>r = '+r+'</b>.');});}
+function genPointLine(items){return items.map(function(t){var A=t[0],B=t[1],C=t[2],x0=t[3],y0=t[4],num=Math.abs(A*x0+B*y0+C),den=Math.sqrt(A*A+B*B),d=num/den;chk(Number.isInteger(d),'pointline');
+  return mk(3,'What is the distance from '+pt(x0,y0)+' to the line '+A+'x '+(B<0?'− '+(-B):'+ '+B)+'y '+(C<0?'− '+(-C):'+ '+C)+' = 0?',d,[num,d+1,d*2,num/ (A+B)],'d = |Ax₀ + By₀ + C|/√(A² + B²) = |'+(A*x0+B*y0+C)+'|/'+den+' = <b>'+d+'</b>.');});}
+function genShoe(items){return items.map(function(t){var A=Math.abs(t[0]*(t[3]-t[5])+t[2]*(t[5]-t[1])+t[4]*(t[1]-t[3]))/2;chk(Number.isInteger(A),'shoe');
+  return mk(3,'What is the area of the triangle with vertices '+pt(t[0],t[1])+', '+pt(t[2],t[3])+' and '+pt(t[4],t[5])+'?',A,[A*2,A+3,A-3,A+1],'Area = ½|x₁(y₂ − y₃) + x₂(y₃ − y₁) + x₃(y₁ − y₂)| = ½|'+(t[0]*(t[3]-t[5])+t[2]*(t[5]-t[1])+t[4]*(t[1]-t[3]))+'| = <b>'+A+'</b>.');});}
+function genQuad(items){return items.map(function(t){var o=t[0],h=t[1],a=Math.sqrt(h*h-o*o);chk(Number.isInteger(a),'quad');
+  return mk(3,'sin θ = '+o+'/'+h+' and 90° &lt; θ &lt; 180°. What is cos θ?','−'+a+'/'+h,[a+'/'+h,'−'+o+'/'+h,'−'+h+'/'+a,o+'/'+h],'cos²θ = 1 − '+o+'²/'+h+'² = '+a+'²/'+h+'², so |cos θ| = '+a+'/'+h+'. In the second quadrant cosine is negative: <b>−'+a+'/'+h+'</b>.');});}
+function genRad(items){return items.map(function(t){var deg=t[0],g=gcd(deg,180),n=deg/g,d=180/g;
+  return mk(3,'Express '+deg+'° in radians.',PI(n,d),[PI(d,n),PI(n+1,d),PI(deg,100),PI(n,d+1)],'Multiply by π/180: '+deg+'π/180 = <b>'+PI(n,d)+'</b>.');});}
+function genArc(items){return items.map(function(t){var r=t[0],n=t[1],d=t[2],v=r*n/d;chk(Number.isInteger(v),'arc');
+  return mk(3,'What is the length of an arc of a circle of radius '+r+' subtending a central angle of '+PI(n,d)+' radians?',PI(v),[PI(v*2),PI(v/2),PI(r),PI(r*n)],'Arc = r·θ = '+r+' × '+PI(n,d)+' = <b>'+PI(v)+'</b> (θ in radians).');});}
+function genLadder(items){return items.map(function(t){var L=t[0];
+  return mk(2,'A ladder of length '+L+' m leans against a wall and makes a 30° angle with the ground. How high up the wall does it reach?',L/2+' m',[L+' m',(L/2)+'√3 m',L*2+' m',(L/2+1)+' m'],'Height = L·sin 30° = '+L+' × 1/2 = <b>'+L/2+' m</b>.');});}
+/* ----- problem-solving generators ----- */
+function sgn(p){return (p>0?'+':'')+p;}
+function genChain(items){return items.map(function(t){var f=(1+t[0]/100)*(1+t[1]/100),net=Math.round((f-1)*1000)/10;
+  return mk(2,'A price '+(t[0]<0?'falls by '+(-t[0]):'rises by '+t[0])+'% and then '+(t[1]<0?'falls by '+(-t[1]):'rises by '+t[1])+'%. What is the net change?',(net>0?'+':'')+net+'%',[sgn(t[0]+t[1])+'%',(net>0?'+':'')+(net+1)+'%',(net>0?'+':'')+(net-1)+'%',sgn(t[0]-t[1])+'%'],'Multipliers multiply: '+(1+t[0]/100)+' × '+(1+t[1]/100)+' = '+Math.round(f*10000)/10000+', so the net change is <b>'+(net>0?'+':'')+net+'%</b>. Adding the percentages is the trap.');});}
+function genRev(items){return items.map(function(t){var p=t[0],v=t[1],o=v/(1+p/100);chk(Number.isInteger(o),'rev');
+  return mk(2,'After a '+(p<0?(-p)+'% discount':p+'% increase')+' the price is €'+v+'. What was the original price?','€'+o,['€'+Math.round(v*(1-p/100)),'€'+Math.round(v*(1+p/100)),'€'+(o+10),'€'+(o-10)],'New = original × '+(1+p/100)+'. So original = '+v+'/'+(1+p/100)+' = <b>€'+o+'</b>. Do not apply the percentage to the new price.');});}
+function genRatioS(items){return items.map(function(t){var tot=t[0],r=t.slice(1),S=r.reduce(function(a,b){return a+b;},0),big=tot*Math.max.apply(null,r)/S;chk(Number.isInteger(big),'ratio');
+  return mk(2,'€'+tot+' is divided in the ratio '+r.join(' : ')+'. What is the largest share?','€'+big,['€'+tot/r.length,'€'+(big+10),'€'+(big-10),'€'+tot*Math.max.apply(null,r)/(S+1)],'The parts add up to '+S+', so one part is '+tot+'/'+S+' = '+tot/S+'. Largest share: '+Math.max.apply(null,r)+' × '+tot/S+' = <b>€'+big+'</b>.');});}
+function genMix(items){return items.map(function(t){var c=(t[0]*t[1]+t[2]*t[3])/(t[0]+t[2]),cs=(Math.round(c*10)/10)+'%';
+  return mk(3,'Mixing '+t[0]+' L of a '+t[1]+'% solution with '+t[2]+' L of a '+t[3]+'% solution gives a solution of what concentration?',cs,[((t[1]+t[3])/2)+'%',(Math.round((c+1)*10)/10)+'%',(Math.round((c-1)*10)/10)+'%',(t[1]+t[3])+'%'],'Pure solute: '+t[0]+' × '+t[1]/100+' + '+t[2]+' × '+t[3]/100+' = '+(t[0]*t[1]+t[2]*t[3])/100+' L out of '+(t[0]+t[2])+' L: <b>'+cs+'</b>. The simple average of the percentages ignores the volumes.');});}
+function genWorkG(items){return items.map(function(t){var a=t[0],b=t[1],h=a*b/(a+b);chk(Number.isInteger(h),'work');
+  return mk(3,'One tap fills a tank in '+a+' hours and another fills it in '+b+' hours. How long do they take together?',h+' h',[(a+b)/2+' h',(a+b)+' h',(h+1)+' h',a*b+' h'],'Rates add: 1/'+a+' + 1/'+b+' = '+(a+b)+'/'+a*b+' of the tank per hour, so the time is '+a*b+'/'+(a+b)+' = <b>'+h+' h</b>.');});}
+function genAvgSp(items){return items.map(function(t){var s=2*t[0]*t[1]/(t[0]+t[1]);chk(Number.isInteger(s),'avgsp');
+  return mk(3,'A vehicle drives half a journey at '+t[0]+' km/h and the other half at '+t[1]+' km/h. What is its average speed?',s+' km/h',[(t[0]+t[1])/2+' km/h',(s+5)+' km/h',(s-5)+' km/h',t[0]*t[1]/10+' km/h'],'Take a distance d each way: time = d/'+t[0]+' + d/'+t[1]+'. Average = total distance ÷ total time = 2·'+t[0]+'·'+t[1]+'/('+t[0]+' + '+t[1]+') = <b>'+s+' km/h</b>.');});}
+function genAge(items){return items.map(function(t){var k=t[0],m=t[1],y=t[2],s=y*(m-1)/(k-m);chk(Number.isInteger(s),'age');
+  return mk(3,'A father is '+k+' times as old as his son. In '+y+' years he will be '+m+' times as old as his son. How old is the son now?',s,[s+y,k*s,s*2,s-2],'Let the son be s. Then '+k+'s + '+y+' = '+m+'(s + '+y+') → '+(k-m)+'s = '+y*(m-1)+' → <b>s = '+s+'</b>.');});}
+function genCons(items){return items.map(function(t){var n=t[0],S=t[1],small=S/n-(n-1)/2;chk(Number.isInteger(small),'cons');var big=small+n-1;
+  return mk(3,'The sum of '+n+' consecutive integers is '+S+'. What is the largest of them?',big,[small,big+1,S/n,big-2],'The average of the '+n+' integers is '+S+'/'+n+' = '+S/n+', which is the middle value. The smallest is '+small+' and the largest is <b>'+big+'</b>.');});}
+function genAvgRem(items){return items.map(function(t){var n=t[0],m=t[1],m2=t[2],x=n*m-(n-1)*m2;
+  return mk(2,'The mean of '+n+' numbers is '+m+'. When one number is removed the mean of the remaining '+(n-1)+' is '+m2+'. What number was removed?',x,[m,x+n,x-n,m-m2],'Totals: '+n+' × '+m+' = '+n*m+' before, '+(n-1)+' × '+m2+' = '+(n-1)*m2+' after. The removed number is the difference: <b>'+x+'</b>.');});}
+function genUnitG(items){return items.map(function(t){var k=t[0];
+  return mk(2,'Convert '+k+' km/h to metres per second.',k/3.6+' m/s',[k*3.6+' m/s',k/36+' m/s',k/1.6+' m/s',k*1000+' m/s'],'1 km/h = 1000 m / 3600 s = 1/3.6 m/s. '+k+'/3.6 = <b>'+k/3.6+' m/s</b>.');});}
+function genInvG(items){return items.map(function(t){var d=t[0]*t[1]/t[2];chk(Number.isInteger(d),'inv');
+  return mk(2,t[0]+' workers finish a job in '+t[1]+' days. How many days would '+t[2]+' workers need (same pace, no waste)?',d+' days',[(t[1]+t[2]-t[0])+' days',t[1]*t[2]/t[0]+' days',(d+2)+' days',(d-2)+' days'],'Workers × days is constant: '+t[0]+' × '+t[1]+' = '+t[0]*t[1]+' worker-days. Divide by '+t[2]+': <b>'+d+' days</b>.');});}
+
+/* ---------- MATHS ---------- */
+var MATHS_H=[
+ {lv:1,q:'What is the distance between (0, 0) and (3, 4)?',o:['3','4','5','7','25'],a:2,e:'√(9 + 16) = <b>5</b>.'},
+ {lv:1,q:'What is the slope of the line through (1, 2) and (3, 8)?',o:['2','3','4','6','1/3'],a:1,e:'Δy/Δx = 6/2 = <b>3</b>.'},
+ {lv:1,q:'What is sin 30°?',o:['1/2','√2/2','√3/2','1','0'],a:0,e:'sin 30° = <b>1/2</b> (30-60-90 triangle: opposite 1, hypotenuse 2).'},
+ {lv:1,q:'What is the centre of the circle (x − 3)² + (y + 1)² = 9?',o:['(3, 1)','(−3, 1)','(3, −1)','(−3, −1)','(9, 9)'],a:2,e:'(x − h)² + (y − k)²: h = 3 and y + 1 = y − (−1) so k = −1. Centre <b>(3, −1)</b>.'},
+ {lv:2,q:'What is the midpoint of (−2, 5) and (6, 1)?',o:['(2, 3)','(4, 6)','(2, 6)','(−4, 3)','(8, −4)'],a:0,e:'Average each coordinate: (4/2, 6/2) = <b>(2, 3)</b>.'},
+ {lv:2,q:'Which line is parallel to y = 3x − 2 and passes through (0, 4)?',o:['y = 3x + 4','y = −3x + 4','y = x/3 + 4','y = 3x − 2','y = −x/3 + 4'],a:0,e:'Parallel lines share the slope 3, and the intercept is 4: <b>y = 3x + 4</b>.'},
+ {lv:2,q:'Convert 120° to radians.',o:['π/3','2π/3','3π/4','4π/3','5π/6'],a:1,e:'120π/180 = <b>2π/3</b>.'},
+ {lv:2,q:'What is cos 60° + sin 30°?',o:['1/2','√3/2','1','√2','2'],a:2,e:'1/2 + 1/2 = <b>1</b>.'},
+ {lv:2,q:'What is tan 45° · cos 60°?',o:['1','1/2','√3/2','√3','0'],a:1,e:'tan 45° = 1 and cos 60° = 1/2: <b>1/2</b>.'},
+ {lv:2,q:'Which line is perpendicular to y = 2x + 1?',o:['y = 2x + 3','y = −2x + 1','y = −x/2 + 3','y = x/2 + 3','y = −x + 2'],a:2,e:'Perpendicular slopes multiply to −1: 2 × (−1/2) = −1. So <b>y = −x/2 + 3</b>.'},
+ {lv:2,q:'Where does the line 2x − 3y = 12 cross the x-axis?',o:['(−6, 0)','(6, 0)','(0, 4)','(0, −4)','(12, 0)'],a:1,e:'Set y = 0: 2x = 12, x = 6. The point is <b>(6, 0)</b>. (0, −4) is the y-intercept.'},
+ {lv:2,q:'sin α = 4/5 and α is acute. What is tan α?',o:['3/5','3/4','4/3','5/4','5/3'],a:2,e:'The adjacent side is 3 (3-4-5 triangle), so tan α = opposite/adjacent = <b>4/3</b>.'},
+ {lv:3,q:'cos θ = −1/2 and 180° &lt; θ &lt; 270°. What is sin θ?',o:['1/2','−1/2','√3/2','−√3/2','−1'],a:3,e:'The reference angle is 60°. In the third quadrant sine is negative: sin θ = <b>−√3/2</b>.'},
+ {lv:3,q:'What is the distance from the origin to the line 3x + 4y − 15 = 0?',o:['3','4','5','15','15/7'],a:0,e:'d = |−15|/√(9 + 16) = 15/5 = <b>3</b>.'},
+ {lv:3,q:'What is the area of the triangle with vertices (1, 1), (5, 1) and (3, 7)?',o:['12','18','24','28','6'],a:0,e:'The base from (1, 1) to (5, 1) is 4; the height is 7 − 1 = 6. Area = ½ · 4 · 6 = <b>12</b>.'},
+ {lv:3,q:'A circle has centre (3, 4) and passes through the origin. What is its equation?',o:['(x − 3)² + (y − 4)² = 25','(x + 3)² + (y + 4)² = 25','(x − 3)² + (y − 4)² = 5','(x − 3)² + (y − 4)² = 7','x² + y² = 25'],a:0,e:'r² = 3² + 4² = 25 (distance from centre to origin). So <b>(x − 3)² + (y − 4)² = 25</b>.'},
+ {lv:3,q:'For which values of k is the line y = x + k tangent to the circle x² + y² = 2?',o:['±1','±2','±√2','±4','0'],a:1,e:'The distance from the origin to x − y + k = 0 is |k|/√2. Tangent means this equals the radius √2: |k| = 2, so <b>k = ±2</b>.'},
+ {lv:3,q:'The line through (2, 3) with slope −1 meets the x-axis at:',o:['(1, 0)','(5, 0)','(−5, 0)','(3, 0)','(0, 5)'],a:1,e:'y − 3 = −(x − 2) gives y = −x + 5. At y = 0, x = 5: <b>(5, 0)</b>.'},
+ {lv:3,q:'sin θ = 3/5 and θ is acute. What is sin θ · cos θ?',o:['12/25','9/25','16/25','4/5','3/4'],a:0,e:'cos θ = 4/5, so the product is (3/5)(4/5) = <b>12/25</b>.'},
+ {lv:3,q:'The lines 2x + 3y = 6 and 4x + 6y = k are parallel and distinct. Which condition on k holds?',o:['k = 12','k ≠ 12','k = 6','k = 0','every k'],a:1,e:'The second line is 2 × the first when k = 12 (the same line). Otherwise the lines are parallel: <b>k ≠ 12</b>.'},
+ {lv:4,q:'A right triangle has vertices (0, 0), (8, 0) and (0, 6). What is the radius of its circumscribed circle?',o:['4','5','6','7','10'],a:1,e:'For a right triangle the circumcentre is the midpoint of the hypotenuse, and R = c/2. Hypotenuse = 10, so <b>R = 5</b>.'},
+ {lv:4,q:'The circle x² + y² − 4x + 6y − 12 = 0 is cut by the line x = 5. What is the length of the chord?',o:['6','8','10','2√6','4'],a:1,e:'Centre (2, −3), r² = 4 + 9 + 12 = 25, so r = 5. The line x = 5 is 3 from the centre, so half-chord = √(25 − 9) = 4 and the chord is <b>8</b>.'},
+ {lv:4,q:'What is the area of the region enclosed by y = |x| and y = 4?',o:['8','12','16','32','4'],a:2,e:'The lines y = x and y = −x meet y = 4 at x = ±4. The triangle has base 8 and height 4: ½ · 8 · 4 = <b>16</b>.'},
+ {lv:4,q:'The point (3, −2) is reflected in the line y = x, and then the result is reflected in the x-axis. What is the final point?',o:['(−2, −3)','(−2, 3)','(2, 3)','(3, 2)','(−3, −2)'],a:0,e:'Reflecting in y = x swaps the coordinates: (−2, 3). Reflecting in the x-axis flips the sign of y: <b>(−2, −3)</b>.'},
+ {lv:4,q:'The lines y = 2x and x + 2y = 10 meet at P. What is the distance from the origin to P?',o:['4','2√5','5','2√10','10'],a:1,e:'x + 4x = 10 gives x = 2, y = 4. Distance = √(4 + 16) = √20 = <b>2√5</b>.'},
+ {lv:4,q:'For how many integer values of k does the line y = 2x + k meet the circle x² + y² = 25 in two points?',o:['9','11','21','23','25'],a:3,e:'Write 2x − y + k = 0. Distance from the origin = |k|/√5. Two intersections need |k|/√5 &lt; 5, i.e. |k| &lt; 5√5 ≈ 11.18. So k = −11 to 11: <b>23</b> integers.'},
+ {lv:4,q:'What is the distance between the parallel lines 3x + 4y − 5 = 0 and 3x + 4y + 10 = 0?',o:['3','5','15','5/3','1'],a:0,e:'Distance = |c₁ − c₂|/√(a² + b²) = |−5 − 10|/5 = <b>3</b>.'}
+];
+var MATHS=[].concat(MATHS_H,
+  genDist([[1,2,4,6],[-2,1,4,9],[0,0,5,12],[3,-1,10,23]]),genMidOther([[2,3,6,1],[-1,4,3,-2],[0,5,-4,9]]),genLine([[1,3,3,7],[-1,4,2,-2],[2,5,6,3]]),
+  genPerp([[2,1,1,4,3],[3,1,2,3,5],[1,2,0,2,-1]]),genCircR([[-4,6,-12],[2,-8,8],[-6,0,5]]),genPointLine([[3,4,-5,1,-2],[5,12,-26,0,0],[6,8,-20,3,4]]),
+  genShoe([[0,0,6,0,2,5],[1,1,7,1,4,6],[-2,0,4,0,0,3]]),genQuad([[3,5],[5,13],[8,17],[7,25]]),genRad([[150],[225],[72],[300]]),genArc([[6,1,3],[9,2,3],[10,3,5]]),genLadder([[10],[14],[8]])
+).map(function(q,i){q._i=i;return q;}).sort(function(a,b){return a.lv-b.lv||a._i-b._i;});
+
+/* ---------- PROBLEM SOLVING ---------- */
+var PS_H=[
+ {lv:1,q:'What is 30% of 250?',o:['60','75','80','90','120'],a:1,e:'0.30 × 250 = <b>75</b>.'},
+ {lv:1,q:'Forty is divided in the ratio 3 : 5. What is the larger part?',o:['15','20','25','30','35'],a:2,e:'Eight parts: 40/8 = 5 each. Larger part 5 × 5 = <b>25</b>.'},
+ {lv:1,q:'Which expression means “three less than twice a number x”?',o:['3 − 2x','2x − 3','2(x − 3)','2x + 3','3x − 2'],a:1,e:'Twice x is 2x; three less than that is <b>2x − 3</b>. “Less than” reverses the order.'},
+ {lv:1,q:'A car travels 150 km in 2.5 hours. What is its average speed?',o:['50 km/h','55 km/h','60 km/h','65 km/h','375 km/h'],a:2,e:'150/2.5 = <b>60 km/h</b>.'},
+ {lv:2,q:'A price rises by 20% and then falls by 20%. What is the net change?',o:['0%','−2%','−4%','+4%','−20%'],a:2,e:'1.2 × 0.8 = 0.96, a fall of <b>4%</b>.'},
+ {lv:2,q:'After a 15% discount an item costs €68. What was its original price?',o:['€78.20','€80','€83','€85','€58'],a:1,e:'Discounted price = 0.85 × original, so original = 68/0.85 = <b>€80</b>.'},
+ {lv:2,q:'The mean of 6 numbers is 15. After one number is removed the mean of the other 5 is 14. What number was removed?',o:['14','15','20','25','29'],a:2,e:'Total 90 before, 70 after, so the removed number is <b>20</b>.'},
+ {lv:2,q:'Tom is twice as old as Ann, and their ages add up to 36. How old is Ann?',o:['10','12','14','18','24'],a:1,e:'Ann = a, Tom = 2a: 3a = 36, so <b>a = 12</b>.'},
+ {lv:2,q:'“x is at least 5 and at most 9” means:',o:['5 &lt; x &lt; 9','5 ≤ x ≤ 9','x ≥ 9','x ≤ 5','x = 5 or x = 9'],a:1,e:'“At least 5” is x ≥ 5; “at most 9” is x ≤ 9. Together <b>5 ≤ x ≤ 9</b>.'},
+ {lv:2,q:'A price is increased by 40%. By what percentage must the new price be cut to return to the original?',o:['28.6%','40%','30%','25%','60%'],a:0,e:'We need 1.4 × (1 − p) = 1, so 1 − p = 1/1.4 = 0.714 and p ≈ <b>28.6%</b>, not 40%.'},
+ {lv:2,q:'5 machines make 100 parts in 4 hours. How many parts do 8 machines make in 5 hours?',o:['100','160','200','250','320'],a:2,e:'Each machine makes 100/(5 × 4) = 5 parts an hour. 8 × 5 × 5 = <b>200</b>.'},
+ {lv:3,q:'Five friends each pay €24 for an activity. Then three more friends join and the total price rises by 10%. How much does each of the eight pay?',o:['€15','€16.50','€18','€19.20','€13.20'],a:1,e:'Total was 5 × 24 = €120; +10% = €132; split among 8: <b>€16.50</b>.'},
+ {lv:3,q:'All of the listed expressions represent 150% of x, except one. Which one?',o:['1.5x','3x/2','x + x/2','(3x + 1)/2','15x/10'],a:3,e:'1.5x, 3x/2, x + x/2 and 15x/10 all equal 1.5x. (3x + 1)/2 = 1.5x + 0.5 is the exception: <b>D</b>.'},
+ {lv:3,q:'Two numbers add up to 20 and the difference of their squares is 40. What is their product?',o:['91','96','99','100','75'],a:2,e:'(a − b)(a + b) = 40 with a + b = 20 gives a − b = 2. So a = 11, b = 9 and ab = <b>99</b>.'},
+ {lv:3,q:'A tap fills a tank at 1/4 of the tank per hour. A drain empties it at 1/12 of the tank per hour. With both open, how long does it take to fill the empty tank?',o:['3 h','4 h','6 h','8 h','16 h'],a:2,e:'Net rate 1/4 − 1/12 = 2/12 = 1/6 per hour, so <b>6 hours</b>.'},
+ {lv:3,q:'A trader marks up the cost by 40% and then gives a 25% discount on the marked price. What is the profit as a percentage of cost?',o:['5%','10%','15%','25%','40%'],a:0,e:'1.4 × 0.75 = 1.05, so the profit is <b>5%</b> of cost.'},
+ {lv:3,q:'Rice at €3/kg is mixed with rice at €5/kg to make 10 kg costing €3.80/kg. How many kg of the cheaper rice are used?',o:['4','5','6','7','8'],a:2,e:'Let x kg be the cheap rice: 3x + 5(10 − x) = 38 → 50 − 2x = 38 → <b>x = 6</b>.'},
+ {lv:3,q:'Alice does a job in 4 hours alone. Together with Bob she needs 2.4 hours. How long would Bob need alone?',o:['6 h','5 h','2.4 h','4 h','8 h'],a:0,e:'Bob’s rate = 1/2.4 − 1/4 = 5/12 − 3/12 = 1/6 per hour: <b>6 hours</b>.'},
+ {lv:3,q:'A is 40% of B and B is 25% of C. A is what percentage of C?',o:['10%','15%','25%','40%','65%'],a:0,e:'A = 0.4 B = 0.4 × 0.25 C = 0.1 C: <b>10%</b>.'},
+ {lv:4,q:'Flour and sugar are in the ratio 5 : 2. After 6 kg of sugar is added the ratio is 5 : 4. What was the original total mass?',o:['14 kg','21 kg','28 kg','35 kg','42 kg'],a:1,e:'Let the masses be 5k and 2k. After: 5k/(2k + 6) = 5/4 → 20k = 10k + 30 → k = 3. Original total 7k = <b>21 kg</b>.'},
+ {lv:4,q:'A cyclist rides at 20 km/h. A car leaves the same point 1 hour later at 60 km/h. How many minutes after the car’s start does it catch the cyclist?',o:['20','30','40','45','60'],a:1,e:'When the car starts the cyclist is 20 km ahead. The gap closes at 60 − 20 = 40 km/h: 20/40 = 0.5 h = <b>30 minutes</b>.'},
+ {lv:4,q:'The price of a product rises by 25%. By what percentage must consumption fall to keep total spending unchanged?',o:['20%','25%','30%','33⅓%','15%'],a:0,e:'We need 1.25 × q = 1, so q = 0.8: consumption falls by <b>20%</b>.'},
+ {lv:4,q:'One worker finishes a job in 12 days. After 4 days a second worker, twice as fast, joins. In total how many days does the job take?',o:['6','6⅔','7','8','9'],a:1,e:'After 4 days 1/3 is done, 2/3 remains. Combined rate 1/12 + 1/6 = 1/4 per day, so 2/3 ÷ 1/4 = 8/3 days. Total 4 + 8/3 = 20/3 = <b>6⅔ days</b>.'},
+ {lv:4,q:'The ratio of boys to girls in a class is 3 : 2. After 6 boys leave the ratio is 1 : 1. How many students were in the class at first?',o:['20','25','30','36','40'],a:2,e:'Boys 3k, girls 2k: 3k − 6 = 2k → k = 6. Total 5k = <b>30</b>.'},
+ {lv:4,q:'A car drives 100 km at 50 km/h, stops for 30 minutes, then drives 100 km at 100 km/h. What is its average speed for the whole trip including the stop?',o:['57.1 km/h','60 km/h','66.7 km/h','75 km/h','80 km/h'],a:0,e:'Times: 2 h + 0.5 h + 1 h = 3.5 h. Distance 200 km. 200/3.5 ≈ <b>57.1 km/h</b>.'},
+ {lv:4,q:'A price is reduced by 20%, and then by a further x% so that the final price is 60% of the original. What is x?',o:['20','25','30','40','50'],a:1,e:'0.8 × (1 − x/100) = 0.6 → 1 − x/100 = 0.75 → <b>x = 25</b>.'},
+ {lv:4,q:'A 10-litre solution contains 20% acid. How many litres of water must be added to make it 8% acid?',o:['10','12','15','20','25'],a:2,e:'Acid = 2 L stays fixed. 2/(10 + w) = 0.08 → 10 + w = 25 → <b>w = 15 litres</b>.'}
+];
+var PS=[].concat(PS_H,
+  genChain([[20,-10],[50,-50],[10,10],[-20,25],[30,-20]]),genRev([[-20,96],[25,150],[-15,170],[30,195]]),genRatioS([[240,2,3,7],[180,1,2,3],[300,3,4,5]]),
+  genMix([[3,10,2,20],[4,5,6,15],[5,12,5,20],[2,30,8,10]]),genWorkG([[6,3],[4,12],[10,15],[8,24]]),genAvgSp([[60,120],[40,60],[30,90],[20,30]]),
+  genAge([[3,2,12],[4,2,10],[5,3,8],[4,3,12]]),genCons([[5,85],[7,98],[4,66]]),genAvgRem([[5,12,10],[8,9,8],[6,20,18]]),genUnitG([[72],[54],[108]]),genInvG([[6,10,4],[8,12,6],[5,9,15]])
+).map(function(q,i){q._i=i;return q;}).sort(function(a,b){return a.lv-b.lv||a._i-b._i;});
+
+/* ---------- ACTUAL ---------- */
+var ACTUAL=[
+ {src:'Actual Test PDF · Mathematics Q5 · page 7',q:'Consider the expression 2l − |m · n| + 1. If l = −3, m = −1 and n = 5, what is the value of the expression?',o:['−2','−10','0','−12','2'],a:1,e:'m · n = −5 and |−5| = 5. Then 2(−3) − 5 + 1 = −6 − 5 + 1 = <b>−10</b>: B. Watch the order: the absolute value is of the product, and the minus sign comes outside it.'},
+ {src:'Actual Test PDF · Mathematics Q6 · page 8',q:'Consider the following system in the variables (x, y), where k is a real parameter: 3x + (k − 1)y = 0 and x − ky = 2 − k. If (m, 1) is a solution of the system, what is the value of m?',o:['It is not uniquely determined','0','−5','2','2 − 2k'],a:3,e:'Put y = 1 and x = m. The second equation gives m − k = 2 − k, so m = 2 (k cancels). The first then gives 6 + k − 1 = 0, k = −5, which is consistent. Answer <b>2</b>: D.'},
+ {src:'Otranto Edu sample · Maths Q6 (file “cents_maths_questions”)',q:'Given sin x = 1/2 and 90° &lt; x &lt; 180°, what is the value of tan x?',o:['1/√3','−√3','−1/√3','√3','−1'],a:2,e:'x = 150° (second quadrant). cos 150° = −√3/2, so tan x = (1/2)/(−√3/2) = <b>−1/√3</b>: C.'},
+ {src:'Otranto Edu sample · Maths Q5 (file “cents_maths_questions”)',q:'For the parabola y = x² − 4x + k to be tangent to the x-axis, what must be the value of k?',o:['−4','−2','0','2','4'],a:4,e:'Tangent means one root: Δ = 16 − 4k = 0, so <b>k = 4</b> (the parabola is (x − 2)²): E.'},
+ {src:'Actual Test PDF · Reasoning Q15 · page 16',q:'All the listed expressions represent 225% of x (for each value of the number x), except for one expression. Which one?',o:['(8x + 1)/4','(9/4)x','2x + 0.25x','22.5x/10','2.25x'],a:0,e:'225% = 2.25 = 9/4. B = 2.25x ✓; C = 2.25x ✓; D = 2.25x ✓; E = 2.25x ✓. A = 2x + 1/4, which has an extra constant: <b>A</b> is the exception.'},
+ {src:'Actual Test PDF · Reasoning Q1 · page 18 (also in the “cents_Official_” and “2_cents” photos)',q:'Martin is watching a TV series divided into 4 seasons. The first season consists of 10 episodes, while the other three seasons have 8 episodes each. Additionally, there are 4 special episodes of one hour each. Martin wants to calculate the total duration of the series in minutes, including the special episodes. If he indicates with M the average duration, in minutes, of the episodes of the 4 seasons, which of the proposed expressions certainly gives the correct result?',o:['(10 + 3·8)M + 4·60','(10 + 3·8)4M + 4','(10 + 3·8 + 4)M','4·8·M + 4·60','(4·10)M + 4'],a:0,e:'The 4 seasons contain 10 + 3 · 8 = 34 episodes, each averaging M minutes: 34M. The 4 special episodes last 4 · 60 minutes. Total <b>(10 + 3·8)M + 4·60</b>: A. Note that M does not describe the special episodes.'},
+ {src:'Actual Test PDF · Reasoning Q3 · page 19 (also in the “2_cents” photos)',q:'To promote a film, two different trailers are made. Initially, one is 23 seconds longer than the other. Later, a scene is removed from the longer trailer and added, leaving the scene perfectly identical, to the shorter one. In this way, the trailer that was initially shorter becomes 3 seconds longer than the other. What is the duration of the scene that was moved from one trailer to the other?',o:['10 seconds','20 seconds','26 seconds','13 seconds','It is not possible to determine with the provided information'],a:3,e:'Let the scene last x. Before: long = short + 23. After: (short + x) − (long − x) = 3, so short + x − short − 23 + x = 3, 2x = 26, <b>x = 13</b>: D.'},
+ {src:'“cents_Official_” photos · Reasoning Q7 · page 21',q:'Six friends book an escape room and are told that the quota per person is 20 euros. At the last minute two other friends join them; because of this, the total price to pay goes up by 20%. The quota that each friend has to pay in the end is:',o:['18 euros','20 euros','24 euros','23 euros and 30 cents','17 euros and 50 cents'],a:0,e:'Original total 6 × 20 = 120. After +20%: 144. Eight friends: 144/8 = <b>18 euros</b>: A.'},
+ {src:'“cents_Official_” photos · Reasoning Q11 · page 59',q:'On a package of wallpaper paste powder (250 g), it reads: “Dilute the powder glue with cold water in a 1:24 weight ratio”. This means that, to prepare 1.5 kg of diluted glue (powder + water), you need:',o:['75 g of powder and 1800 g of water','100 g of powder and 1400 g of water','60 g of powder and 1440 g of water','50 g of powder and 1000 g of water','125 g of powder and 1375 g of water'],a:2,e:'1 : 24 means 1 part powder in 25 parts of the mixture. 1 500 g/25 = 60 g of powder, so water = 1 440 g: <b>C</b>. (The 250 g package size is a distraction.)'},
+ {src:'“1_cents_questions (official)” photos · Reasoning Q5 (photo shows options A to D; option E is cut off)',q:'Kate is an amateur cyclist. The table shows her average pace depending on the average gradient: under 7%: 5 min/km; between 7% and 9%: 6 min/km; over 9%: 8 min/km. For instance, it takes her 5 minutes to climb 1 km with an average gradient of 6%. Which of the proposed climbs does Kate take the least time to complete?',o:['8-km climb, with each km at 8%','7-km climb, with 6 km at 8% and 1 km at 12%','6-km climb, with each km at 10%','10-km climb, with 8 km at 5% and 2 km at 8%'],a:1,e:'A: 8 × 6 = 48 min. B: 6 × 6 + 1 × 8 = 44 min. C: 6 × 8 = 48 min. D: 8 × 5 + 2 × 6 = 52 min. The least time is <b>B</b> (44 minutes), and the photo shows B marked.'},
+ {src:'“cents_Official_” photos · Reasoning Q1 · page 1',q:'A machine-learning algorithm is designed to recognize pictures of cats. The training set consists of 500 pictures of cats and 500 pictures of other animals. Among the pictures of cats, the algorithm correctly identifies 450 of them; however, the algorithm also incorrectly labels 150 pictures of other animals as “cats”. If we randomly pick one picture of the training set labelled as “cat” by the algorithm, what is the probability that it actually shows a cat?',o:['90%','60%','30%','75%','45%'],a:3,e:'Pictures labelled “cat”: 450 + 150 = 600. Of these, 450 really are cats: 450/600 = <b>75%</b>: D. The tempting 90% is the share of cats found (450/500), a different quantity.'},
+ {src:'Otranto Edu sample · Maths Q14 (preview of Day 8: probability)',q:'A bag contains 5 red, 4 blue and 3 yellow balls. What is the probability that 3 randomly selected balls are all of different colours?',o:['3/11','12/55','3/10','1/22','6/11'],a:0,e:'Favourable: 5 · 4 · 3 = 60 ways. All draws of 3 from 12: C(12, 3) = 220. 60/220 = <b>3/11</b>: A.'},
+ {src:'Otranto Edu sample · Maths Q7 (revision of Day 1: divisibility)',q:'The 5-digit number 4A2B6 is divisible by 6. What is the maximum possible value of A + B?',o:['12','14','15','16','18'],a:4,e:'It ends in 6, so it is even. For divisibility by 3 the digit sum 12 + A + B must be a multiple of 3, so A + B is a multiple of 3. The largest possible is A = B = 9, giving 18, and 12 + 18 = 30 ✓: <b>18</b>: E.'},
+ {src:'Otranto Edu sample · Maths Q1 (revision of Day 3: absolute value)',q:'For a real number x, how many integer values of x satisfy the inequality |2x − 5| &lt; 7?',o:['5','6','7','8','9'],a:1,e:'−7 &lt; 2x − 5 &lt; 7 → −2 &lt; 2x &lt; 12 → −1 &lt; x &lt; 6. The integers 0 to 5: <b>six</b>: B.'}
+];
+
+/* ---------- READING ---------- */
+var PASSAGES={G:{t:'Passage',x:'A city council reported that the average journey time to work fell from 42 to 38 minutes after a new tram line opened, and credited the tram. Critics pointed out that a major road repair, which had been slowing traffic, was completed in the same year, and that the council had surveyed only people living within two kilometres of the line. The council replied that tram passengers’ own journeys had become shorter by almost a quarter, but conceded that it had no data on commuters living farther away.'}};
+var READ=[
+ {p:'G',lv:2,q:'What is the main point of the passage?',o:['The tram line has clearly cut commuting times across the city','The council’s claim that the tram shortened journeys is disputed, and the evidence has limits','Road repairs always make journeys longer','Commuters prefer trams to cars','The council has refused to publish data'],a:1,e:'The passage gives a claim, two objections, a reply, and an admission of missing data: the claim is <b>disputed and limited</b>: B. A overstates; C, D and E are not said.'},
+ {p:'G',lv:3,q:'Which statement is best supported by the passage?',o:['The average for the whole city may not have fallen as much as the council reports','Tram passengers’ journeys became longer','The road repair was not completed','The council surveyed people living far from the line','Commuters farther away benefited most'],a:0,e:'The survey covered only people within two kilometres, so its average may not describe the whole city: <b>A</b>. D reverses the text.'},
+ {p:'G',lv:2,q:'In the passage, “conceded” most nearly means:',o:['denied','admitted','forgot','proved','demanded'],a:1,e:'The council “conceded that it had no data”: it <b>admitted</b> it.'},
+ {p:'G',lv:3,q:'What is the role of the sentence beginning “The council replied”?',o:['It answers the critics by pointing to a more specific figure, while admitting a gap','It proves that the road repair had no effect','It introduces a new critic','It states the survey method','It summarises the whole passage'],a:0,e:'The council offers the tram passengers’ own figure (nearly a quarter shorter) in reply, then admits what it lacks: <b>A</b>.'},
+ {p:'G',lv:3,q:'Which finding would most weaken the council’s claim that the tram shortened journeys?',o:['Journey times fell by a similar amount in other parts of the city without a tram','Tram passengers said they liked the tram','The tram line cost a lot to build','Fewer people drove after the line opened','The tram runs every five minutes'],a:0,e:'If times fell equally elsewhere, the tram cannot be the cause: <b>A</b>. B, C and E do not touch the causal link, and D could even support the council.'},
+ {p:'G',lv:3,q:'Which best describes the passage’s approach to the council’s claim?',o:['Reports it fairly, with the objections and the council’s own limits','Rejects it with scorn','Endorses it without reservation','Ignores the objections','Attacks the critics'],a:0,e:'The passage presents the claim, objections, reply and concession without taking a side: <b>A</b>.'}
+];
+
+/* ---------- TIMED ---------- */
+var TM=[
+ {q:'What is the slope of the line 2x + 3y = 6?',o:['2/3','−2/3','3/2','−3/2','2'],a:1,e:'3y = −2x + 6, so y = −(2/3)x + 2: slope <b>−2/3</b>.'},
+ {q:'What is sin 60°?',o:['1/2','√2/2','√3/2','1','√3'],a:2,e:'<b>√3/2</b>.'},
+ {q:'What is the centre of the circle x² + y² − 6x + 4y = 0?',o:['(3, −2)','(−3, 2)','(6, −4)','(3, 2)','(0, 0)'],a:0,e:'Centre = (−a/2, −b/2) = (3, −2).'},
+ {q:'Convert π/6 radians to degrees.',o:['15°','30°','45°','60°','6°'],a:1,e:'π/6 × 180/π = <b>30°</b>.'},
+ {q:'What is the midpoint of (1, 1) and (5, 9)?',o:['(3, 5)','(6, 10)','(2, 4)','(4, 8)','(3, 4)'],a:0,e:'(6/2, 10/2) = <b>(3, 5)</b>.'},
+ {q:'Which is the equation of the line through (0, 2) and (4, 0)?',o:['x + 2y = 4','2x + y = 4','x − 2y = −4','x + y = 2','2x − y = 2'],a:0,e:'Intercepts 4 on x and 2 on y: x/4 + y/2 = 1, i.e. <b>x + 2y = 4</b>.'},
+ {q:'cos θ = 3/5 and θ is acute. What is sin θ?',o:['3/4','4/5','5/4','2/5','4/3'],a:1,e:'3-4-5 triangle: sin θ = <b>4/5</b>.'},
+ {q:'What is the area of the triangle with vertices (0, 0), (4, 0) and (0, 5)?',o:['9','10','20','12.5','5'],a:1,e:'½ · 4 · 5 = <b>10</b>.'},
+ {q:'What is 40% of 75?',o:['25','30','35','40','45'],a:1,e:'0.4 × 75 = <b>30</b>.'},
+ {q:'Fifty is divided in the ratio 2 : 3. What is the smaller part?',o:['10','20','25','30','15'],a:1,e:'Five parts of 10: the smaller is <b>20</b>.'},
+ {q:'5 workers finish a job in 8 days. How many days would 10 workers need?',o:['2','4','8','16','10'],a:1,e:'Worker-days = 40, so 40/10 = <b>4 days</b>.'},
+ {q:'A price rises by 25% and then falls by 20%. What is the net change?',o:['+5%','0%','−5%','+2%','−2%'],a:1,e:'1.25 × 0.8 = 1: <b>no change</b>.'},
+ {q:'The sum of three consecutive integers is 72. What is the middle one?',o:['23','24','25','26','21'],a:1,e:'The middle is the average: 72/3 = <b>24</b>.'},
+ {q:'After a 25% discount an item costs €60. What was the original price?',o:['€75','€80','€85','€90','€45'],a:1,e:'60/0.75 = <b>€80</b>.'},
+ {q:'What is 90 km/h in metres per second?',o:['15','20','25','30','35'],a:2,e:'90/3.6 = <b>25 m/s</b>.'},
+ {q:'The mean of 4 numbers is 10. A fifth number is added and the mean becomes 12. What is the fifth number?',o:['12','16','20','22','24'],a:2,e:'New total 60, old total 40: the fifth number is <b>20</b>.'}
+];
+var TIMED=[].concat(
+  TM.slice(0,3),genDist([[2,3,8,11]]),TM.slice(3,5),genMidOther([[4,1,0,-1]]),genLine([[0,1,2,5]]),TM.slice(5,7),genPerp([[4,1,0,1,2]]),genCircR([[-8,0,7]]),TM.slice(7,8),genPointLine([[8,6,-10,3,1]]),genShoe([[0,0,8,0,3,5]]),genQuad([[12,13]]),
+  TM.slice(8,10),genChain([[40,-25]]),genRev([[-30,70]]),TM.slice(10,12),genRatioS([[150,1,4,5]]),genMix([[6,10,4,25]]),genWorkG([[12,6]]),genAvgSp([[60,90]]),TM.slice(12,14),genAge([[6,3,6]]),genCons([[3,48]]),TM.slice(14,16),genInvG([[9,6,3]]),genAvgRem([[7,10,9]])
+);
+var TSEC=TIMED.map(function(q,i){return i<16?'M':'R';});
+var TSEC_N=TIMED.length,TSEC_SEC=TSEC_N*120;
+
+/* ---------- practice engine ---------- */
+var LVN={1:'Level 1 · warm-up',2:'Level 2 · core (real-exam level)',3:'Level 3 · exam-hard',4:'Level 4 · peak, harder than the real exam'};
+var SETS=[
+ {id:'M',bank:MATHS,box:'mBox',stat:'mStat',reset:'mReset',label:'Maths'},
+ {id:'P',bank:PS,box:'pBox',stat:'pStat',reset:'pReset',label:'Problem solving'},
+ {id:'X',bank:ACTUAL,box:'xBox',stat:'xStat',reset:'xReset',label:'Actual',actual:true},
+ {id:'E',bank:READ,box:'eBox',stat:'eStat',reset:'eReset',label:'Reading'}
+];
+function setOf(id){return SETS.filter(function(s){return s.id===id;})[0];}
+function buildSet(cfg){
+  var bank=cfg.bank,box=$(cfg.box),html='',last=0,lastP='';
+  bank.forEach(function(q,i){
+    var id=cfg.id+(i+1);
+    if(q.p){if(q.p!==lastP){html+='<div class="lvl">'+PASSAGES[q.p].t+'</div><div class="passage">'+PASSAGES[q.p].x+'</div>';lastP=q.p;}}
+    else if(!cfg.actual&&q.lv!==last){var cnt=bank.filter(function(z){return z.lv===q.lv;}).length;html+='<div class="lvl">'+LVN[q.lv]+'<span>'+cnt+' question'+(cnt>1?'s':'')+'</span></div>';last=q.lv;}
+    html+='<div class="q'+(cfg.actual?' actual':'')+'" id="q_'+id+'">'+(cfg.actual?'<div class="srcline"><span class="abadge">ACTUAL</span> '+q.src+'</div>':'')+'<div class="qt"><span class="qid">'+id+'</span><div class="qtx">'+q.q+'</div></div><div class="opts">'+
+      q.o.map(function(t,k){return '<button type="button" class="opt" data-q="'+id+'" data-k="'+k+'"><b>'+L[k]+'</b><span>'+t+'</span></button>';}).join('')+
+      '</div><div class="fb" id="fb_'+id+'"></div></div>';
+  });
+  box.innerHTML=html;
+  box.addEventListener('click',function(ev){
+    var b=ev.target.closest('.opt');if(!b)return;
+    var id=b.getAttribute('data-q'),k=+b.getAttribute('data-k');
+    if(S.ans[id]!==undefined)return;
+    S.ans[id]=k;save();paint(cfg,id);stats();
+  });
+  $(cfg.reset).addEventListener('click',function(){
+    bank.forEach(function(q,i){delete S.ans[cfg.id+(i+1)];});save();
+    bank.forEach(function(q,i){paint(cfg,cfg.id+(i+1));});stats();
+  });
+  bank.forEach(function(q,i){paint(cfg,cfg.id+(i+1));});
+}
+function paint(cfg,id){
+  var q=cfg.bank[+id.slice(cfg.id.length)-1],card=$('q_'+id),chosen=S.ans[id],fb=$('fb_'+id);
+  card.querySelectorAll('.opt').forEach(function(b){
+    var k=+b.getAttribute('data-k');b.classList.remove('ok','bad');b.disabled=chosen!==undefined;
+    if(chosen!==undefined){if(k===q.a)b.classList.add('ok');else if(k===chosen)b.classList.add('bad');}
+  });
+  if(chosen===undefined){fb.className='fb';fb.innerHTML='';return;}
+  var good=chosen===q.a;fb.className='fb show';
+  fb.innerHTML='<div class="v '+(good?'ok':'bad')+'">'+(good?'Correct.':'Not quite. Correct answer: '+L[q.a]+'.')+'</div>'+q.e;
+}
+function count(cfg){var a=0,c=0;cfg.bank.forEach(function(q,i){var v=S.ans[cfg.id+(i+1)];if(v!==undefined){a++;if(v===q.a)c++;}});return [a,c];}
+
+/* ---------- side checklist ---------- */
+var CHK=[
+ {t:'Plan and exam blueprint',h:'#plan'},
+ {t:'Coordinates and trig lesson, labs',h:'#mlesson'},
+ {t:'Maths worked examples',h:'#mex'},
+ {t:'Maths practice',h:'#mprac',s:'M'},
+ {t:'Problem-solving lesson',h:'#plesson'},
+ {t:'Problem-solving examples',h:'#pex'},
+ {t:'Problem-solving practice',h:'#pprac',s:'P'},
+ {t:'Actual exam questions',h:'#actual',s:'X'},
+ {t:'Reading drill',h:'#read',s:'E'},
+ {t:'Timed test',h:'#timed'},
+ {t:'Revision sheet',h:'#rev'},
+ {t:'Review my mistakes',h:'#mist'}
+];
+var side=$('side'),sideList=$('sideList');
+sideList.innerHTML=CHK.map(function(c,i){
+  return '<li data-h="'+c.h+'"><label class="sk"><input type="checkbox" data-i="'+i+'"'+(S.chk[i]?' checked':'')+' aria-label="Done: '+c.t+'"></label><a href="'+c.h+'">'+c.t+'</a>'+(c.s?'<small id="cnt_'+c.s+'"></small>':'')+'</li>';
+}).join('');
+sideList.addEventListener('change',function(ev){var c=ev.target;if(c.type!=='checkbox')return;S.chk[c.getAttribute('data-i')]=c.checked;save();stats();});
+sideList.addEventListener('click',function(ev){if(ev.target.tagName==='A'&&window.innerWidth<1100)side.classList.remove('open');});
+$('sideBtn').addEventListener('click',function(){side.classList.toggle('open');});
+$('sideX').addEventListener('click',function(){side.classList.remove('open');});
+if('IntersectionObserver' in window){
+  var secs=CHK.map(function(c){return document.querySelector(c.h);}).filter(Boolean);
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var h='#'+e.target.id;sideList.querySelectorAll('li').forEach(function(li){li.classList.toggle('now',li.getAttribute('data-h')===h);});}});},{rootMargin:'-15% 0px -70% 0px'});
+  secs.forEach(function(s){io.observe(s);});
+}
+
+/* ---------- stats ---------- */
+function stats(){
+  var tot=0,at=0,cor=0;
+  SETS.forEach(function(cfg){
+    var c=count(cfg);tot+=cfg.bank.length;at+=c[0];cor+=c[1];
+    $(cfg.stat).textContent=c[0]+' of '+cfg.bank.length+' answered · '+c[1]+' correct';
+    var el=$('cnt_'+cfg.id);if(el)el.textContent=c[0]+'/'+cfg.bank.length;
+  });
+  var ck=Object.keys(S.chk).filter(function(k){return S.chk[k];}).length;
+  var pct=Math.round(100*(at+ck)/(tot+CHK.length));
+  $('progBar').style.width=pct+'%';$('sideBar').style.width=pct+'%';
+  $('sideTxt').textContent=ck+' of '+CHK.length+' topics ticked · '+at+' of '+tot+' questions answered ('+cor+' correct)';
+  $('sideFab').textContent=ck+'/'+CHK.length;
+  var li='';
+  SETS.forEach(function(cfg){cfg.bank.forEach(function(q,i){var id=cfg.id+(i+1),v=S.ans[id];
+    if(v!==undefined&&v!==q.a){li+='<li><b>'+id+'</b>'+(cfg.actual?' <span class="abadge">ACTUAL</span>':'')+' · '+q.q.replace(/<table[\s\S]*?<\/table>/g,' [table] ')+'<br><span class="stat">Your answer '+L[v]+', correct answer '+L[q.a]+'. <a href="#q_'+id+'">Go to the question</a></span></li>';}});});
+  if(S.t&&S.t.done){TIMED.forEach(function(q,i){var v=S.t.sel[i];if(v!==undefined&&v!==null&&v!==q.a){li+='<li><b>T'+(i+1)+'</b> · '+q.q+'<br><span class="stat">Timed test: your answer '+L[v]+', correct answer '+L[q.a]+'.</span></li>';}});}
+  $('mistList').innerHTML=li||'<li style="border-left-color:var(--ok)">No mistakes logged yet. Keep going.</li>';
+}
+
+/* ---------- timed test (Start at top, Submit at the end) ---------- */
+var timer=null,left=TSEC_SEC;
+var tBox=$('tBox'),tmr=$('tmr'),tStart=$('tStart'),tSubmit=$('tSubmit'),tRes=$('tRes'),tHint=$('tHint');
+function fmt(s){var m=Math.floor(s/60),r=s%60;return (m<10?'0':'')+m+':'+(r<10?'0':'')+r;}
+function renderT(review){
+  var sel=S.t?S.t.sel:{};
+  tBox.innerHTML=TIMED.map(function(q,i){
+    var chosen=sel[i];
+    return '<div class="q '+(TSEC[i]==='R'?'sec-r':'sec-m')+'" id="tq'+i+'"><div class="qt"><span class="qid">T'+(i+1)+'</span><div class="qtx">'+q.q+'</div></div><div class="opts">'+
+      q.o.map(function(t,k){
+        var cls='opt';if(review){if(k===q.a)cls+=' ok';else if(k===chosen)cls+=' bad';}else if(k===chosen)cls+=' sel';
+        return '<button type="button" class="'+cls+'" data-t="'+i+'" data-k="'+k+'"'+(review?' disabled':'')+'><b>'+L[k]+'</b><span>'+t+'</span></button>';}).join('')+
+      '</div>'+(review?'<div class="fb show"><div class="v '+(chosen===q.a?'ok':'bad')+'">'+(chosen===undefined||chosen===null?'Left blank (0 points). Correct answer: '+L[q.a]+'.':(chosen===q.a?'Correct (+1).':'Wrong (−0.25). Correct answer: '+L[q.a]+'.'))+'</div>'+q.e+'</div>':'')+'</div>';
+  }).join('');
+}
+function answeredT(){return S.t?Object.keys(S.t.sel).length:0;}
+function startT(){
+  S.t={sel:{},done:false};left=TSEC_SEC;tRes.className='result';tRes.innerHTML='';
+  renderT(false);tStart.disabled=true;tSubmit.disabled=false;tmr.classList.remove('low');tmr.textContent=fmt(left);
+  tHint.textContent='0 of '+TSEC_N+' answered. Submit when you are done, or when the timer ends.';
+  clearInterval(timer);timer=setInterval(function(){left--;tmr.textContent=fmt(Math.max(left,0));if(left<=180)tmr.classList.add('low');if(left<=0){submitT();}},1000);
+}
+function submitT(){
+  clearInterval(timer);if(!S.t||S.t.done)return;S.t.done=true;
+  var c=0,w=0,b=0;TIMED.forEach(function(q,i){var v=S.t.sel[i];if(v===undefined||v===null)b++;else if(v===q.a)c++;else w++;});
+  var sc=c-0.25*w,used=TSEC_SEC-Math.max(left,0);
+  renderT(true);tStart.disabled=false;tSubmit.disabled=true;tHint.textContent='Submitted. Review your answers above, or press Reset to try again.';
+  tRes.className='result show';
+  tRes.innerHTML='<div class="row" style="justify-content:space-between;align-items:flex-end"><div><div class="stat">Your raw score</div><div class="big">'+sc.toFixed(2)+' <span style="font-size:20px">/ '+TSEC_N+'</span></div></div><div class="stat">Correct '+c+' · Wrong '+w+' · Blank '+b+'<br>Time used '+fmt(used)+' of '+fmt(TSEC_SEC)+'</div></div>'+
+   '<p style="margin:10px 0 0">'+(sc>=0.75*TSEC_N?'Strong. Keep this pace tomorrow.':sc>=0.5*TSEC_N?'Solid base. Review the wrong answers below and note which topic caused each.':'Review the lesson sections for the missed topics, then retry the test tomorrow.')+'</p>';
+  save();stats();
+  try{tRes.scrollIntoView({block:'center'});}catch(e){}
+}
+tStart.addEventListener('click',startT);
+tSubmit.addEventListener('click',submitT);
+$('tReset').addEventListener('click',function(){clearInterval(timer);S.t=null;left=TSEC_SEC;tmr.textContent=fmt(TSEC_SEC);tmr.classList.remove('low');tBox.innerHTML='';tRes.className='result';tRes.innerHTML='';tStart.disabled=false;tSubmit.disabled=true;tHint.textContent='Start the test first.';stats();});
+tBox.addEventListener('click',function(ev){
+  var b=ev.target.closest('.opt');if(!b||!S.t||S.t.done)return;
+  var i=+b.getAttribute('data-t'),k=+b.getAttribute('data-k');
+  if(S.t.sel[i]===k)delete S.t.sel[i];else S.t.sel[i]=k;renderT(false);
+  tHint.textContent=answeredT()+' of '+TSEC_N+' answered. Submit when you are done, or when the timer ends.';
+});
+$('wipe').addEventListener('click',function(){
+  if(!confirm('Clear all Day 7 answers and checklist ticks on this device?'))return;
+  S.ans={};S.chk={};S.t=null;save();location.reload();
+});
+
+/* ---------- labs ---------- */
+function nf(v){var r=Math.round(v*1000)/1000;return String(r).replace('-','−');}
+var EXACT={0:['0','1','0'],30:['1/2','√3/2','√3/3'],45:['√2/2','√2/2','1'],60:['√3/2','1/2','√3'],90:['1','0','undefined'],120:['√3/2','−1/2','−√3'],135:['√2/2','−√2/2','−1'],150:['1/2','−√3/2','−√3/3'],180:['0','−1','0'],210:['−1/2','−√3/2','√3/3'],225:['−√2/2','−√2/2','1'],240:['−√3/2','−1/2','√3'],270:['−1','0','undefined'],300:['−√3/2','1/2','−√3'],315:['−√2/2','√2/2','−1'],330:['−1/2','√3/2','−√3/3'],360:['0','1','0']};
+function drawUc(){
+  var t=+$('ucT').value;$('ucTv').textContent=t;
+  var cx=140,cy=140,R=100,rad=t*Math.PI/180,px=cx+R*Math.cos(rad),py=cy-R*Math.sin(rad);
+  var s='<circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="none" stroke="var(--line)" stroke-width="1.6"/><line x1="20" y1="'+cy+'" x2="260" y2="'+cy+'" stroke="var(--line)"/><line x1="'+cx+'" y1="20" x2="'+cx+'" y2="260" stroke="var(--line)"/>';
+  s+='<line x1="'+cx+'" y1="'+cy+'" x2="'+px+'" y2="'+py+'" stroke="var(--maths)" stroke-width="3"/><line x1="'+px+'" y1="'+py+'" x2="'+px+'" y2="'+cy+'" stroke="var(--chem)" stroke-width="2.5" stroke-dasharray="4 3"/><line x1="'+cx+'" y1="'+cy+'" x2="'+px+'" y2="'+cy+'" stroke="var(--reason)" stroke-width="2.5"/><circle cx="'+px+'" cy="'+py+'" r="5.5" fill="var(--maths)"/>';
+  s+='<text x="'+(px>cx?px+8:px-52)+'" y="'+(py>cy?py+16:py-8)+'" font-size="12">('+nf(Math.cos(rad))+', '+nf(Math.sin(rad))+')</text>';
+  $('ucSvg').innerHTML=s;
+  var q=t%360===0?'on the x-axis':(t<90?'I':t<180?'II':t<270?'III':'IV')+(t%90===0?' (on an axis)':'');
+  var quad=t<90?'I':t<180?'II':t<270?'III':'IV';
+  var sn=Math.sin(rad),cs=Math.cos(rad),tn=Math.abs(cs)<1e-9?'undefined':nf(Math.tan(rad));
+  var ex=EXACT[t];
+  $('ucOut').innerHTML='sin '+t+'° = <b>'+nf(sn)+'</b>'+(ex?' = '+ex[0]:'')+'<br>cos '+t+'° = <b>'+nf(cs)+'</b>'+(ex?' = '+ex[1]:'')+'<br>tan '+t+'° = <b>'+tn+'</b>'+(ex?' = '+ex[2]:'')+'<br>In radians: '+nf(rad)+' ('+(t===0?'0':PI(t/gcd(t,180),180/gcd(t,180)))+'). Quadrant '+quad+(t%90===0?' (on an axis)':'')+': sin '+(sn>=-1e-9?'+':'−')+', cos '+(cs>=-1e-9?'+':'−')+'.';
+}
+$('ucT').addEventListener('input',drawUc);drawUc();
+function showLine(){
+  var x1=parseFloat($('lnX1').value),y1=parseFloat($('lnY1').value),x2=parseFloat($('lnX2').value),y2=parseFloat($('lnY2').value);
+  if([x1,y1,x2,y2].some(isNaN)){$('lnOut').textContent='Enter four numbers.';return;}
+  var dx=x2-x1,dy=y2-y1,d=Math.sqrt(dx*dx+dy*dy),X=function(x){return 140+x*14;},Y=function(y){return 140-y*14;},s='';
+  for(var g=-9;g<=9;g++){s+='<line x1="'+X(g)+'" y1="0" x2="'+X(g)+'" y2="280" stroke="var(--line)" stroke-width="'+(g===0?1.6:.4)+'"/><line x1="0" y1="'+Y(g)+'" x2="280" y2="'+Y(g)+'" stroke="var(--line)" stroke-width="'+(g===0?1.6:.4)+'"/>';}
+  var out;
+  if(dx===0&&dy===0){out='The two points coincide.';}
+  else{
+    if(dx!==0){var m=dy/dx,b=y1-m*x1;s+='<line x1="'+X(-10)+'" y1="'+Y(m*-10+b)+'" x2="'+X(10)+'" y2="'+Y(m*10+b)+'" stroke="var(--maths)" stroke-width="2.2"/>';
+      out='Distance AB = <b>'+nf(d)+'</b><br>Midpoint = <b>('+nf((x1+x2)/2)+', '+nf((y1+y2)/2)+')</b><br>Slope m = <b>'+nf(m)+'</b>, so y = '+nf(m)+'x '+(b<0?'− '+nf(-b):'+ '+nf(b))+'<br>'+(m===0?'Perpendicular line: vertical (x = '+nf(x1)+').':'Perpendicular slope = <b>'+nf(-1/m)+'</b>');}
+    else{s+='<line x1="'+X(x1)+'" y1="0" x2="'+X(x1)+'" y2="280" stroke="var(--maths)" stroke-width="2.2"/>';out='Vertical line x = '+nf(x1)+' (slope undefined). Distance AB = <b>'+nf(d)+'</b>. Perpendicular: horizontal.';}
+  }
+  s+='<circle cx="'+X(x1)+'" cy="'+Y(y1)+'" r="5" fill="var(--chem)"/><circle cx="'+X(x2)+'" cy="'+Y(y2)+'" r="5" fill="var(--reason)"/><text x="'+(X(x1)+7)+'" y="'+(Y(y1)-7)+'" font-size="12">A</text><text x="'+(X(x2)+7)+'" y="'+(Y(y2)-7)+'" font-size="12">B</text>';
+  $('lnSvg').innerHTML=s;$('lnOut').innerHTML=out;
+}
+['lnX1','lnY1','lnX2','lnY2'].forEach(function(id){$(id).addEventListener('input',showLine);});showLine();
+/* plan table: exact counts */
+(function(){var tot=0,hard=0;SETS.forEach(function(c){tot+=c.bank.length;if(!c.actual)c.bank.forEach(function(q){if(q.lv>=3)hard++;});});$('planTot').textContent=tot+' (maths '+MATHS.length+', problem solving '+PS.length+', actual '+ACTUAL.length+', reading '+READ.length+')';$('planHard').textContent=hard+', plus the '+ACTUAL.length+' actual';})();
+
+/* ---------- init ---------- */
+SETS.forEach(buildSet);
+stats();
+})();
+
+</script>
+</body>
+</html>

@@ -57,7 +57,7 @@ a{color:var(--maths)}
 .bar-in nav a:hover{background:var(--card2);color:var(--ink)}
 .tbtn{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:999px;padding:6px 12px;font:600 13px var(--sans);cursor:pointer;white-space:nowrap;flex:none}
 .prog{height:4px;background:var(--line)}
-.prog i{display:block;height:100%;width:30%;background:linear-gradient(90deg,var(--maths),var(--reason),var(--read));transition:width .4s}
+.prog i{display:block;height:100%;width:35%;background:linear-gradient(90deg,var(--maths),var(--reason),var(--read));transition:width .4s}
 
 /* hero */
 .hero{background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;border-bottom:1px solid var(--line)}
@@ -181,7 +181,7 @@ footer{color:var(--mute);font-size:13px;margin-top:40px;border-top:1px solid var
       <h1>20-Day CEnT-S Preparation Programme</h1>
       <p>Structured daily modules built around the official CISIA CEnT-S syllabus. Each lesson pairs concise theory and worked examples with interactive labs, multi-level practice sets, and a timed simulation scored with real exam rules (+1, 0, &minus;0.25).</p>
       <div class="chips">
-        <span class="chip c-m">Days 01&ndash;06 available</span>
+        <span class="chip c-m">Days 01&ndash;07 available</span>
         <span class="chip c-r">Mathematics &middot; Reasoning &amp; Data</span>
         <span class="chip c-c">Chemistry</span>
         <span class="chip c-e">Reading comprehension</span>
@@ -203,8 +203,8 @@ footer{color:var(--mute);font-size:13px;margin-top:40px;border-top:1px solid var
     <div class="overview-grid">
       <div class="stat-card">
         <div class="stat-k">Published lessons</div>
-        <div class="stat-v">6 of 20 Days</div>
-        <div class="stat-s">Days 01&ndash;06 ready to study</div>
+        <div class="stat-v">7 of 20 Days</div>
+        <div class="stat-s">Days 01&ndash;07 ready to study</div>
       </div>
       <div class="stat-card">
         <div class="stat-k">Subjects covered so far</div>
@@ -387,11 +387,37 @@ footer{color:var(--mute);font-size:13px;margin-top:40px;border-top:1px solid var
         </div>
       </a>
 
+      <!-- Day 07 -->
+      <a class="day-card" href="Day-07.html" data-key="cents_day07_v1">
+        <div>
+          <div class="day-top">
+            <span class="day-badge">DAY 07</span>
+            <span class="day-time">About 5 h 30 min</span>
+          </div>
+          <h3 class="day-title">The coordinate plane, trigonometry basics, and problem solving</h3>
+          <div class="chips" style="margin-bottom:12px">
+            <span class="chip c-m">Maths &middot; Coordinates &amp; trig</span>
+            <span class="chip c-r">Reasoning &middot; Problem solving</span>
+            <span class="chip c-e">Reading &middot; Claims &amp; evidence</span>
+            <span class="chip c-a">14 Actual q</span>
+          </div>
+          <ul class="day-topics">
+            <li><b>Coordinates &amp; trig:</b> points, lines, circles, distance, tangents, special angles, quadrant signs, radians.</li>
+            <li><b>Problem solving:</b> translating text into equations, percents, ratios, rates, work, mixtures, averages.</li>
+            <li><b>Reading:</b> claims and evidence (main idea, inference, sentence function, weakening).</li>
+          </ul>
+        </div>
+        <div class="day-foot">
+          <span class="day-meta">Multi-level practice &middot; Timed: 34 q (68 min)</span>
+          <span class="day-go">Open Day 07 &rarr;</span>
+        </div>
+      </a>
+
     </div>
 
     <div class="roadmap-note">
-      <span><strong>Days 07&ndash;20:</strong> Additional daily lessons will be added here progressively as the 20-day programme expands.</span>
-      <span class="chip c-n">6 lessons live now</span>
+      <span><strong>Days 08&ndash;20:</strong> Additional daily lessons will be added here progressively as the 20-day programme expands.</span>
+      <span class="chip c-n">7 lessons live now</span>
     </div>
   </section>
 
@@ -469,7 +495,7 @@ footer{color:var(--mute);font-size:13px;margin-top:40px;border-top:1px solid var
     }catch(e){}
   }
   if(activeDays > 0){
-    document.getElementById('devProg').textContent = activeDays + ' / 6 Started';
+    document.getElementById('devProg').textContent = activeDays + ' / 7 Started';
     document.getElementById('devSub').textContent = totalAns + ' practice answers saved locally';
   }
 })();
